@@ -27,3 +27,10 @@ its own doc, linked from the item.
 - Get a lawyer to review `/rights` and `/constitution`, and affidavit republication (decision 6).
 - Set up the Instagram account, a short web address and advice on posting during polls (decision 7).
 - Review the nine transcribed Rajasthan bye-election returns (decision 9).
+- Archive two stale sessions: local_797feb56 (Side chat, 2026-11-01) and local_9369b308 (New session, 2026-10-25)?
+
+## Sessions
+- local_60e1bdf9: vote-better manager (this note), working.
+- local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
+- local_797feb56: Side chat, idle since 2026-11-01, stale.
+- local_9369b308: New session, idle since 2026-10-25, stale.
