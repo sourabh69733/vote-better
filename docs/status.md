@@ -1,24 +1,25 @@
 # Status
 
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
-- No worker running. Last work (2026-11-16): MPLADS fund works for every Lok Sabha seat, shown on seat, candidate and MP pages.
-- All work sits on branch `phase0`, draft [PR #1](https://github.com/sourabh69733/vote-better/pull/1): 288 commits ahead of `main`, CI green.
+- Phase E rehearsal for the 2027 round: briefed, worker waiting to be started.
+- One profile per MP: planned in [one-mp-profile.md](architecture/one-mp-profile.md), worker waiting to be started.
+- All work sits on branch `phase0`, draft [PR #1](https://github.com/sourabh69733/vote-better/pull/1): CI green on the pushed commits. New commits are local only.
 
 ## Next
-- Get ready for the 2027 round (Goa, Manipur, Punjab, Uttarakhand; schedule likely January 2027): test phase E end to end and prepare share decks. See [platform-plan.md](architecture/platform-plan.md).
+- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027): add the dates and portal codes, then start the candidate sync. See [platform-plan.md](architecture/platform-plan.md).
 - Phase B go-live once hosting exists: merge `phase0` to `main` so the hourly sync starts. Steps in [deploy.md](operations/deploy.md).
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
-- Merge the two profile systems (`/people` and `/mps`) into one MP profile.
 
 ## Blocked
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
 
 ## Need you
+- Start the two worker cards in the manager session (phase E rehearsal, one MP profile).
 - Create the Neon, Cloudflare R2 and Vercel accounts and add the GitHub secrets from [deploy.md](operations/deploy.md) (decision 4).
 - Say when `phase0` (draft PR #1) can merge to `main`.
 - Decide Digital Sansad reuse (decision 5).
