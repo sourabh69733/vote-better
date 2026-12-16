@@ -2,11 +2,11 @@
 // carousels and reels. Every template runs the same way for every seat and party, and every
 // frame carries its source. No photos, no predictions, no opinion about anyone.
 
-import { electionStatus, formatDay, todayIso, type Election } from "../elections";
+import { electionStatus, formatDay, pauseState, todayIso, type Election } from "../elections";
 import { elections as calendar } from "../../records/elections";
 import { heldByeElections } from "../../records/held-bye-elections";
 import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
-import { candidateGroups, findNominationSeat, loadNominations, nominationSeatHref, seatPoll, type Nominations, type NominationSeat } from "../nominations";
+import { ballotIsShareable, candidateGroups, findNominationSeat, loadNominations, nominationSeatHref, seatPoll, sharingPause, type Nominations, type NominationSeat } from "../nominations";
 import { partyColor } from "../party-colors";
 import type { Scene, Story } from "../scenes";
 
@@ -236,11 +236,11 @@ export function upcomingDeck(election: Election, today = todayIso()): Deck | nul
 const BALLOT_ROWS = 6;
 
 // Who is on one seat's ballot, from ECI's final list, in ballot order with the same fields for everyone.
-// There is no deck before the final list is out, while the list could not be re-read, or when one candidate
-// is left and no vote is held.
-export function ballotDeck(election: Election, nominations: Pick<Nominations, "changedOn" | "source">, seat: NominationSeat): Deck | null {
+// There is no deck before the final list is out, while the list could not be re-read, when one candidate
+// is left and no vote is held, or in the quiet period before voting ends.
+export function ballotDeck(election: Election, nominations: Pick<Nominations, "changedOn" | "source">, seat: NominationSeat, today = todayIso()): Deck | null {
+  if (!ballotIsShareable(seat) || pauseState(sharingPause(election, seat), today) === "paused") return null;
   const { ballot } = candidateGroups(seat);
-  if (ballot.length < 2 || seat.unreadSince) return null;
   const poll = seatPoll(election, seat);
   const voting = poll ? formatDay(poll.date) : null;
   const source = `${nominations.source.publisher}, ${nominations.source.title.toLowerCase()} · list as of ${formatDay(nominations.changedOn)}`;

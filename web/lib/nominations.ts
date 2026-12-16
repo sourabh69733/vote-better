@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Election, PollDay } from "./elections";
+import type { Election, PollDay, SharingPause } from "./elections";
 import type { ResultSeat } from "./results";
 
 // Candidate lists during a poll, collected from ECI's candidate affidavit portal by the
@@ -117,6 +117,19 @@ export function seatPoll(election: Pick<Election, "polls">, seat: Pick<Nominatio
   if (election.polls.length === 1) return election.polls[0];
   return seat.phase ? election.polls.find((poll) => poll.covers?.match(/^Phase (\d+)\b/)?.[1] === String(seat.phase)) : undefined;
 }
+
+// The law's quiet period is the 48 hours before voting ends in a seat. Only days are recorded here, not
+// closing times, so the pause runs from the start of the day two days before the poll to the end of the
+// poll day. When the seat's own poll day is not known it covers every day the seat could vote on.
+export function sharingPause(election: Pick<Election, "polls">, seat: Pick<NominationSeat, "phase">): SharingPause | undefined {
+  const own = seatPoll(election, seat);
+  const [first, last] = own ? [own, own] : [election.polls[0], election.polls.at(-1)];
+  if (!first || !last) return undefined;
+  return { from: new Date(Date.parse(`${first.date}T00:00:00Z`) - 2 * 86_400_000).toISOString().slice(0, 10), until: last.date };
+}
+
+// A seat's ballot can be shared once the final list is out, the last reading of it worked, and there is a vote to hold.
+export const ballotIsShareable = (seat: NominationSeat) => contestingCount(seat) > 1 && !seat.unreadSince;
 
 // How far a seat's list has got, for one line in a list of seats. Before the final list is out
 // nobody is on the ballot, so it counts the people who have filed and are still in.

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { elections } from "../records/elections";
-import { findNominationSeat, loadNominations } from "./nominations";
+import { findNominationSeat, loadNominations, sharingPause } from "./nominations";
 import { coverSize } from "./scenes";
 import { ballotDeck, imagePath, quizOptions, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
@@ -128,6 +128,18 @@ test("no ballot deck before the final list, on a stale list, or without a vote",
   assert.equal(resolveDeck(["ballot", "bye-elections-october-2026", "puducherry", "nowhere"]), null);
   assert.equal(resolveDeck(["ballot", "puducherry-assembly-2026", "puducherry", "thattanchavady"]), null);
   assert.equal(resolveDeck(["ballot", "bye-elections-october-2026", "puducherry"]), null);
+});
+
+test("the ballot deck is gone from two days before the poll until the poll day is over", () => {
+  const deckOn = (today: string, election = byeElection, seat = thattanchavady) => Boolean(ballotDeck(election, candidateLists, seat, today));
+  assert.deepEqual(["2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07"].map((today) => deckOn(today)), [true, false, false, false, true]);
+  // With several poll days a seat follows its own, or all of them when its own is not known.
+  const phased = { ...byeElection, polls: [{ date: "2027-02-10", covers: "Phase 1, 20 seats" }, { date: "2027-03-01", covers: "Phase 2, 20 seats" }] };
+  assert.deepEqual(sharingPause(phased, { phase: 2 }), { from: "2027-02-27", until: "2027-03-01" });
+  assert.deepEqual(sharingPause(phased, {}), { from: "2027-02-08", until: "2027-03-01" });
+  assert.ok(deckOn("2027-02-10", phased, { ...thattanchavady, phase: 2 }));
+  assert.ok(!deckOn("2027-02-20", phased));
+  assert.equal(sharingPause({ polls: [] }, {}), undefined);
 });
 
 test("a long one-word seat name is set smaller so it stays in the frame", () => {

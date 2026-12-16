@@ -153,6 +153,14 @@ export function lastCheckedOn(elections: readonly Election[]): string | undefine
   return elections.flatMap((election) => election.sources.map((source) => source.checkedOn)).sort().at(-1);
 }
 
+// The days on which nothing about a seat's candidates is offered for sharing, both included.
+export interface SharingPause { from: string; until: string }
+
+export function pauseState(pause: SharingPause | undefined, today: string): "before" | "paused" | "after" {
+  if (!pause || today < pause.from) return "before";
+  return today <= pause.until ? "paused" : "after";
+}
+
 // The day in India, where every poll here is held. India is 5 hours 30 minutes ahead of UTC all year.
 export function todayIso(now = new Date()): string {
   return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);

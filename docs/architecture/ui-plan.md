@@ -133,7 +133,7 @@ Measure it without cookies: tag each template's links, and count visits from Ins
 
 - **Same rules for everyone.** Templates run on a stated rule, such as every seat or the ten closest. No hand-picked targets.
 - **No predictions.** No opinion polls, exit polls or forecasts. Exit poll results are barred by law during polling (Representation of the People Act, section 126A).
-- **Silence period.** Pause posts about a seat's candidates in the 48 hours before polling ends there (section 126). Confirm the scope with a lawyer.
+- **Silence period.** Pause posts about a seat's candidates in the 48 hours before polling ends there (section 126). Built for the ballot deck on 2026-12-16: from the start of the day two days before the seat's poll day until that day is over, India time, its buttons, share page and images are gone and the seat page says why. If the seat's own poll day is not known, the pause covers every poll day of the election. The candidate list stays up, and so do decks about past results, such as "Seat in 60 seconds", which can name someone who is standing again. A lawyer still has to confirm the scope.
 - **Paid boosting.** Meta requires authorisation and a "paid for by" label for ads about elections or politics in India. Organic posts do not.
 - **Photos.** Initials and party swatch until the right to reuse official photos is settled.
 - **No mockery.** No memes about a person, no edited faces, no AI likenesses.
