@@ -99,8 +99,9 @@ function LastTime({ election }: { election: Election }) {
 const monthYear = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 // Before a poll: who won each seat last time, grouped by Lok Sabha seat so a voter finds their area fast.
+// Once candidate lists are on the page they come first, and this section is folded below them.
 // Seats that held a bye-election since are marked: their results are not on the site, so the MLA may differ.
-function LastWinners({ election }: { election: Election }) {
+function LastWinners({ election, folded }: { election: Election; folded: boolean }) {
   const last = previousResult(election);
   if (!last) return null;
   const year = last.election.countingOn!.slice(0, 4);
@@ -115,9 +116,9 @@ function LastWinners({ election }: { election: Election }) {
     groups.get(key)!.seats.push(seat);
   }
   const ordered = [...groups.values()].sort((a, b) => (a.seats[0].number ?? 0) - (b.seats[0].number ?? 0));
-  return (
-    <section className="mt-8" aria-labelledby="winners-heading">
-      <h2 id="winners-heading" className="text-2xl font-semibold tracking-[-0.025em] text-ink">Who won each seat in {year}</h2>
+  const heading = <h2 id="winners-heading" className="text-2xl font-semibold tracking-[-0.025em] text-ink">Who won each seat in {year}</h2>;
+  const content = (
+    <>
       <p className="mt-1 mb-5 max-w-2xl text-sm text-muted">
         {ordered.length > 1 ? "Grouped by Lok Sabha seat. " : ""}Tap a seat for every candidate and the votes.
         {held.length > 0
@@ -175,6 +176,18 @@ function LastWinners({ election }: { election: Election }) {
           </ul>
         </details>
       )}
+    </>
+  );
+  return (
+    <section className="mt-8" aria-labelledby="winners-heading">
+      {folded ? (
+        <details className="group/winners">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-5 py-4">
+            {heading}<span className="text-subtle transition-transform group-open/winners:rotate-180" aria-hidden="true">⌄</span>
+          </summary>
+          <div className="mt-3">{content}</div>
+        </details>
+      ) : <>{heading}{content}</>}
     </section>
   );
 }
@@ -295,7 +308,7 @@ export default async function ElectionPage({ params }: PageProps) {
 
       {!results && status !== "counted" && <LastTime election={election} />}
       {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={previousResult(election)?.results.seats} />}
-      {!results && !nominations && status !== "counted" && <LastWinners election={election} />}
+      {!results && status !== "counted" && <LastWinners election={election} folded={Boolean(nominations)} />}
       {results ? <Results election={election} results={results} /> : status === "counted" && (
         <NotCollected title="Results not collected on this site yet." className="mt-8">
           {election.resultsUrl ? <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See them on the ECI results site ↗</a> : "They are on the Election Commission's results site."}
