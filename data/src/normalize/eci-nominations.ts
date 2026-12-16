@@ -69,6 +69,20 @@ export function parseSeatOptions(html: string): { number: number; name: string }
   return [...html.matchAll(/<option value="(\d+)">([^<]+)<\/option>/g)].map(([, number, name]) => ({ number: Number(number), name: decode(name) }));
 }
 
+// The page for one state of an election: the state's name, and its phases. The portal numbers phases with
+// ids of its own (Punjab's only phase in 2022 was 3, Manipur's two were 8 and 9); the label counts from 1.
+export function parseStatePage(page: string, state: string): { name: string; phases: { id: number; label: number }[] } {
+  // An older copy of the state picker sits in a comment.
+  const html = page.replace(/<!--[\s\S]*?-->/g, "");
+  const options = (id: string) => [...(html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))?.[1] ?? "").matchAll(/<option value="([^"]+)"[^>]*>([^<]+)/g)]
+    .map(([, value, label]) => ({ value: value.trim(), label: decode(label) }));
+  const name = options("states").find((option) => option.value === state)?.label;
+  if (!name) throw new Error(`the portal does not list ${state} in this election`);
+  const phases = options("phase").map((option) => ({ id: Number(option.value), label: Number(option.label) }));
+  if (!phases.length || phases.some(({ id }) => !Number.isInteger(id))) throw new Error(`the portal lists no phases for ${name}`);
+  return { name, phases };
+}
+
 export type CandidateStatus = "contesting" | "accepted" | "filed" | "withdrawn" | "rejected";
 
 export interface SeatCandidate {

@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { buildPublication, collectNominations, writePublication, type NominationTarget } from "../src/eci-nominations.js";
-import { parseNominationPage, parseSeatOptions, seatCandidates } from "../src/normalize/eci-nominations.js";
+import { buildPublication, collectNominations, describeRun, readPublishedSeats, writePublication, type NominationTarget } from "../src/eci-nominations.js";
+import { parseNominationPage, parseSeatOptions, parseStatePage, seatCandidates } from "../src/normalize/eci-nominations.js";
 
 // The portal's markup, cut down to what the parser reads.
 const counter = (label: string, value: number) => `<button type="submit" name="submitName" value=""><div class="box-inner bg-grn">
@@ -47,6 +47,19 @@ test("reads the seat picker", () => {
     [{ number: 101, name: "DHARAPURAM" }, { number: 35, name: "MADURANTAKAM" }]);
 });
 
+// The portal leaves an older state picker in a comment above the live one.
+const statePage = (state: string, phases: [id: number, label: string][] = [[1, "1"]]) => `
+  <!-- <select id="states" name="states" onchange="allConstList(this.value);"><option value="" selected="selected">Select State</option><option value="U07">Puducherry</option></select> -->
+  <select id="states" name="states" class="form-control" onchange="getElectionPhase(this.value);"><option value="" selected="selected">Select State</option>
+    <option value="S14"${state === "S14" ? ' selected="selected"' : ""}>Manipur</option><option value="U07"${state === "U07" ? ' selected="selected"' : ""}>Puducherry</option></select>
+  <select id="phase" name="phase" class="form-control"><option value="" selected="selected">Select Phase</option>${phases.map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}</select>`;
+
+test("reads a state's name and the portal's own phase ids", () => {
+  assert.deepEqual(parseStatePage(statePage("S14", [[8, "1"], [9, "2"]]), "S14"), { name: "Manipur", phases: [{ id: 8, label: 1 }, { id: 9, label: 2 }] });
+  assert.throws(() => parseStatePage(statePage("S14"), "S19"), /does not list S19/);
+  assert.throws(() => parseStatePage(statePage("S14", []), "S14"), /no phases for Manipur/);
+});
+
 test("turns nomination papers into one row per candidate", () => {
   const card = (name: string, party: string, status: "accepted" | "rejected" | "withdrawn" | "filed", ballot: number | null = null) =>
     ({ name, party, status, state: "Puducherry", constituency: "THATTANCHAVADY", ballot });
@@ -69,15 +82,19 @@ test("turns nomination papers into one row per candidate", () => {
 
 const target: NominationTarget = { electionId: "test-bye-election", title: "test bye-election", electionType: "34-AC-BYE-4-63", contests: [{ election: "34-AC-BYE-4-63", states: ["U07"] }] };
 
-function portal(contestingCount = 2) {
+const today = "2026-09-20";
+
+function portal(contestingCount = 2, phase = 1) {
   const counts = { All: 12, Accepted: 10, Rejected: 2, Withdrawn: 0, Contesting: contestingCount };
   const all: Card[] = Array.from({ length: 12 }, (_, index) => [`CANDIDATE ${index + 1}`, "Independent", index < 10 ? "Accepted" : "Rejected"]);
   const requested: string[] = [];
   const fetchPage = async (url: string) => {
     requested.push(url);
     const { pathname, searchParams } = new URL(url);
-    if (pathname === "/allConstList/U07/34/AC/63/BYE/1") return '<option selected="selected" value="">Select</option><option value="9">THATTANCHAVADY</option>';
+    if (pathname === `/allConstList/U07/34/AC/63/BYE/${phase}`) return '<option selected="selected" value="">Select</option><option value="9">THATTANCHAVADY</option>';
     const pageNumber = Number(searchParams.get("page") ?? 1);
+    if (!searchParams.has("constId")) return statePage("U07", [[phase, "1"]]);
+    if (searchParams.get("phase") !== String(phase)) return page([]);
     if (searchParams.get("submitName") === "100") return page(pageNumber === 1 ? [["1. CANDIDATE 2", "Independent", "Accepted"], ["2. CANDIDATE 1", "Independent", "Accepted"]] : [], counts);
     return page(all.slice((pageNumber - 1) * 10, pageNumber * 10), counts);
   };
@@ -86,8 +103,10 @@ function portal(contestingCount = 2) {
 
 test("collects every page of every seat and checks the totals", async () => {
   const { fetchPage, requested } = portal();
-  const [seat] = await collectNominations(fetchPage, target);
-  assert.equal(requested.length, 4);
+  const { seats: [seat], unread } = await collectNominations(fetchPage, target, { today });
+  assert.deepEqual(unread, []);
+  assert.equal("unreadSince" in seat, false);
+  assert.equal(requested.length, 5);
   assert.equal(seat.name, "Thattanchavady");
   assert.equal(seat.slug, "thattanchavady");
   assert.equal(seat.stateSlug, "puducherry");
@@ -97,16 +116,125 @@ test("collects every page of every seat and checks the totals", async () => {
   assert.deepEqual(seat.candidates.slice(0, 2).map((row) => [row.name, row.sourceName]), [["Candidate 2", "CANDIDATE 2"], ["Candidate 1", "CANDIDATE 1"]]);
   assert.equal(seat.sourceUrl, "https://affidavit.eci.gov.in/CandidateCustomFilter?electionType=34-AC-BYE-4-63&election=34-AC-BYE-4-63&states=U07&phase=1&constId=9");
 
-  await assert.rejects(collectNominations(portal(3).fetchPage, target), /read 2 cards .* counts 3/);
+  await assert.rejects(collectNominations(portal(3).fetchPage, target, { today }), /no seat could be read: read 2 cards .* counts 3/);
+});
+
+test("publishes a seat where nobody has filed yet with an empty list, and does not ask for its final list", async () => {
+  const requested: string[] = [];
+  const { seats: [seat] } = await collectNominations(async (url) => {
+    requested.push(url);
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.startsWith("/allConstList/")) return '<option value="9">THATTANCHAVADY</option>';
+    return searchParams.has("constId") ? page([]) : statePage("U07");
+  }, target, { today });
+  assert.equal(requested.length, 3);
+  assert.deepEqual([seat.name, seat.state, seat.stateSlug], ["Thattanchavady", "Puducherry", "puducherry"]);
+  assert.deepEqual(seat.papers, { all: 0, accepted: 0, rejected: 0, withdrawn: 0 });
+  assert.deepEqual(seat.candidates, []);
+});
+
+test("asks for seats under the portal's phase id, not the phase's place in the schedule", async () => {
+  const { seats: [seat] } = await collectNominations(portal(2, 3).fetchPage, target, { today });
+  assert.equal(seat.candidates.length, 12);
+  assert.match(seat.sourceUrl, /&phase=3&/);
+});
+
+test("records the phase voters know when a state votes in several", async () => {
+  const collect = (phases: [number, string][]) => collectNominations(async (url) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.startsWith("/allConstList/")) return pathname.endsWith("/8") ? '<option value="1">AAA</option>' : '<option value="2">BBB</option>';
+    return searchParams.has("constId") ? page([]) : statePage("U07", phases);
+  }, target, { today });
+  assert.deepEqual((await collect([[8, "1"], [9, "2"]])).seats.map((seat) => [seat.name, seat.phase]), [["Aaa", 1], ["Bbb", 2]]);
+  assert.equal("phase" in (await collect([[8, "1"]])).seats[0], false);
 });
 
 test("rewrites the file only when the lists change", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "nominations-"));
-  const seats = await collectNominations(portal().fetchPage, target);
+  const { seats } = await collectNominations(portal().fetchPage, target, { today });
   assert.equal(await writePublication(buildPublication(target, seats, "2026-09-20"), directory), true);
   assert.equal(await writePublication(buildPublication(target, seats, "2026-09-21"), directory), false);
   const saved = JSON.parse(await readFile(path.join(directory, "test-bye-election.json"), "utf8"));
   assert.equal(saved.changedOn, "2026-09-20");
   seats[0].candidates[0].status = "withdrawn";
   assert.equal(await writePublication(buildPublication(target, seats, "2026-09-22"), directory), true);
+});
+
+// A state of several seats, one candidate each. fail decides, per seat and attempt, what goes wrong.
+type Trouble = "changes" | "down" | "empty" | undefined;
+function state(names: string[], trouble: (name: string, attempt: number) => Trouble = () => undefined) {
+  const attempts = new Map<string, number>();
+  const fetchPage = async (url: string) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.startsWith("/allConstList/")) return names.map((name, index) => `<option value="${index + 1}">${name}</option>`).join("");
+    if (!searchParams.has("constId")) return statePage("U07");
+    const name = names[Number(searchParams.get("constId")) - 1];
+    const final = searchParams.get("submitName") === "100";
+    if (!final) attempts.set(name, (attempts.get(name) ?? 0) + 1);
+    const problem = trouble(name, attempts.get(name)!);
+    if (problem === "down") throw new Error("HTTP 503");
+    if (problem === "empty") return page([]);
+    const counts = { All: 1, Accepted: 1, Rejected: 0, Withdrawn: 0, Contesting: 1 };
+    // Someone files between the full list and the final list.
+    if (problem === "changes" && final) return page([["1. CANDIDATE", "Independent", "Accepted", name]], { ...counts, All: 2 });
+    return page([[final ? "1. CANDIDATE" : "CANDIDATE", "Independent", "Accepted", name]], counts);
+  };
+  return { fetchPage, attempts };
+}
+
+test("a list that changes while it is read is read again after the other seats", async () => {
+  const { fetchPage, attempts } = state(["AAA", "BBB", "CCC"], (name, attempt) => (name === "AAA" && attempt === 1 ? "changes" : undefined));
+  const collection = await collectNominations(fetchPage, target, { today });
+  assert.deepEqual(collection.unread, []);
+  assert.deepEqual(Object.fromEntries(attempts), { AAA: 2, BBB: 1, CCC: 1 });
+  assert.equal(describeRun(collection).outcome, "succeeded");
+});
+
+test("a seat that cannot be read keeps its last list, is marked, and makes the run partial", async () => {
+  const names = ["AAA", "BBB", "CCC"];
+  const { seats: previous } = await collectNominations(state(names).fetchPage, target, { today });
+  const broken = state(names, (name) => (name === "BBB" ? "changes" : undefined));
+  const collection = await collectNominations(broken.fetchPage, target, { previous, today: "2026-09-21" });
+  assert.equal(broken.attempts.get("BBB"), 3);
+  assert.deepEqual(collection.seats.map((seat) => [seat.name, seat.unreadSince, seat.candidates.length]), [["Aaa", undefined, 1], ["Bbb", "2026-09-21", 1], ["Ccc", undefined, 1]]);
+  const run = describeRun(collection);
+  assert.equal(run.outcome, "partial");
+  assert.match(run.detail, /1 not read, last list kept and marked: Bbb \(the list changed while it was being read\)/);
+
+  // The day it was first missed stays, and a good read clears the mark.
+  const later = await collectNominations(broken.fetchPage, target, { previous: collection.seats, today: "2026-09-22" });
+  assert.equal(later.seats[1].unreadSince, "2026-09-21");
+  const recovered = await collectNominations(state(names).fetchPage, target, { previous: later.seats, today: "2026-09-23" });
+  assert.deepEqual(recovered.seats, previous);
+});
+
+test("a seat never read before is marked with no figures, not shown as empty", async () => {
+  const { seats } = await collectNominations(state(["AAA", "BBB"], (name) => (name === "AAA" ? "down" : undefined)).fetchPage, target, { today });
+  assert.deepEqual([seats[0].papers, seats[0].candidates, seats[0].unreadSince], [null, [], today]);
+});
+
+test("a list that empties, or a seat that leaves the portal, is not taken at its word", async () => {
+  const { seats: previous } = await collectNominations(state(["AAA", "BBB", "CCC"]).fetchPage, target, { today });
+  const { seats, unread } = await collectNominations(state(["AAA", "BBB"], (name) => (name === "AAA" ? "empty" : undefined)).fetchPage, target, { previous, today: "2026-09-21" });
+  assert.deepEqual(seats.map((seat) => [seat.name, seat.candidates.length, seat.unreadSince]), [["Aaa", 1, "2026-09-21"], ["Bbb", 1, undefined], ["Ccc", 1, "2026-09-21"]]);
+  assert.deepEqual(unread.map(({ reason }) => reason), ["the portal now counts no nominations, after 1 before", "missing from the portal's list of seats"]);
+});
+
+test("stops asking when the portal goes down, and fails if nothing was read", async () => {
+  const names = Array.from({ length: 40 }, (_, index) => `SEAT ${String.fromCharCode(65 + Math.floor(index / 26))}${String.fromCharCode(65 + (index % 26))}`);
+  const down = state(names, (name) => (names.indexOf(name) >= 10 ? "down" : undefined));
+  const { seats, unread } = await collectNominations(down.fetchPage, target, { today });
+  assert.equal(seats.length, 40);
+  assert.equal(unread.length, 30);
+  assert.equal([...down.attempts.values()].reduce((sum, count) => sum + count, 0), 10 + 3 * 5);
+  assert.match(unread.at(-1)!.reason, /not tried/);
+  await assert.rejects(collectNominations(state(names, () => "down").fetchPage, target, { today }), /no seat could be read: HTTP 503/);
+});
+
+test("reads back the last published seats, and none for a new election", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "nominations-"));
+  assert.deepEqual(await readPublishedSeats(target.electionId, directory), []);
+  const { seats } = await collectNominations(portal().fetchPage, target, { today });
+  await writePublication(buildPublication(target, seats, today), directory);
+  assert.deepEqual(await readPublishedSeats(target.electionId, directory), seats);
 });

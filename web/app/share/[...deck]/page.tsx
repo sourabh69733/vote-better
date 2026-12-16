@@ -8,7 +8,8 @@ import { resolveDeck, type Deck } from "@/lib/share/decks";
 
 interface PageProps { params: Promise<{ deck: string[] }> }
 
-export const revalidate = 86400;
+// Drawn on every request, never from a stored copy: the ballot deck has to stop on time before a poll.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const deck = resolveDeck((await params).deck);
@@ -25,6 +26,7 @@ function related(deck: Deck): { href: string; label: string }[] {
     links.push(template === "seat" ? { href: `/share/quiz/${id}/${state}/${seat}`, label: "Make it a quiz" } : { href: `/share/seat/${id}/${state}/${seat}`, label: "Seat in 60 seconds" });
     links.push({ href: `/share/closest/${id}/${state}`, label: "Closest fights in this state" });
   }
+  if (template === "ballot") links.push({ href: `/elections/${id}`, label: "Candidates in other seats" });
   if (template === "closest") links.push({ href: `/elections/${id}`, label: "Pick a seat from this election" });
   links.push({ href: "/share/first-time-voter", label: "First-time voter guide" }, { href: "/share/mp-role", label: "What does an MP do?" });
   return links.filter((link) => link.href !== `/share/${deck.key}`);

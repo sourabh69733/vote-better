@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import type { Scene as SceneData } from "@/lib/scenes";
+import { coverSize, type Scene as SceneData } from "@/lib/scenes";
 
 // One fact per scene. Shapes animate; numbers are always shown as their real value.
 const step = (order: number): CSSProperties => ({ animationDelay: `${order * 120}ms` });
@@ -160,7 +160,7 @@ export default function Scene({ scene, color, onClose }: { scene: SceneData; col
       return (
         <Frame>
           <Kicker>{scene.kicker}</Kicker>
-          <h2 className={`mt-2 text-[3.2rem] font-semibold leading-[1.02] tracking-[-0.03em] ${enter}`} style={step(1)}>{scene.title}</h2>
+          <h2 className={`mt-2 font-semibold leading-[1.02] tracking-[-0.03em] ${enter}`} style={{ ...step(1), fontSize: `${coverSize(scene.title, 3.2, 19)}rem` }}>{scene.title}</h2>
           <p className={`mt-4 text-xl font-semibold text-[#cdb8ff] ${enter}`} style={step(2)}>{scene.subtitle}</p>
         </Frame>
       );
@@ -180,6 +180,21 @@ export default function Scene({ scene, color, onClose }: { scene: SceneData; col
                 <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white/10">
                   <div className={`h-full rounded-full ${grow}`} style={{ width: `${row.width}%`, background: row.color, animationDelay: `${300 + index * 150}ms` }} />
                 </div>
+              </li>
+            ))}
+          </ol>
+        </Frame>
+      );
+    case "ballot":
+      return (
+        <Frame>
+          <Kicker>{scene.kicker}</Kicker>
+          <h2 className={`mt-1 text-3xl font-semibold tracking-[-0.03em] ${enter}`} style={step(1)}>{scene.title}</h2>
+          <ol className="mt-5 divide-y divide-white/15 border-y border-white/15">
+            {scene.rows.map((row) => (
+              <li key={row.number} className={`flex items-center gap-4 py-2.5 ${enter}`} style={step(2)}>
+                <span className="w-8 shrink-0 text-xl font-semibold tabular-nums text-pop">{row.number}</span>
+                <span className="min-w-0"><span className="block font-semibold leading-snug">{row.name}</span><span className="block text-sm leading-snug text-white/65">{row.party}</span></span>
               </li>
             ))}
           </ol>

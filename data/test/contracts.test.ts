@@ -10,6 +10,7 @@ import {
   assertSnapshot,
   assertSource,
   assertSourceTime,
+  indianDay,
   isUtcInstant,
   type Observation,
   type CoverageStatus,
@@ -143,4 +144,9 @@ test("publication requires a recorded approval for every cited observation", () 
   assert.throws(() => assertPublishedFact({ ...fact, observationIds: [] }, [approval]));
   assert.throws(() => assertPublishedFact(fact, [{ ...approval, reviewedAt: "2026-10-05T12:00:00.000Z" }]));
   assert.doesNotThrow(() => assertPublishedFact(fact, [approval]));
+});
+
+test("the Indian day starts at 18:30 UTC", () => {
+  assert.equal(indianDay(new Date("2027-01-19T18:29:59.000Z")), "2027-01-19");
+  assert.equal(indianDay(new Date("2027-01-19T18:30:00.000Z")), "2027-01-20");
 });

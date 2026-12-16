@@ -264,9 +264,44 @@ Each work gets the furthest step it reached: recommended (the MP asked for it), 
 
 ## Candidates during a poll
 
-The `eci-nominations-<election>` sources read ECI's candidate affidavit portal (affidavit.eci.gov.in) for one election in the site calendar. For each seat they read every nomination paper with its status (filed, accepted, rejected, withdrawn) and the portal's final contesting list, which gives the ballot order. Papers with the same name and party are one candidate. A list whose card count differs from the portal's own counter, or that changes while it is read, fails the run. Each seat's file goes to `web/records/imported/nominations/<election>.json`; raw pages go to the blob store under `eci-nominations/`.
+The `eci-nominations-<election>` sources read ECI's candidate affidavit portal (affidavit.eci.gov.in) for one election in the site calendar. For each seat they read every nomination paper with its status (filed, accepted, rejected, withdrawn) and the portal's final contesting list, which gives the ballot order. Papers with the same name and party are one candidate. Each seat's file goes to `web/records/imported/nominations/<election>.json`; raw pages go to the blob store under `eci-nominations/`. Only names, parties and status are published; affidavit contents wait on decision 6.
 
-To follow a new election, add it to `NOMINATION_TARGETS` in `src/eci-nominations.ts` with the codes from the portal's drop-downs, once ECI has announced it and the portal lists it. The source runs once, then every three hours from the election's announcement to its last poll day (the poll window, taken from `web/records/elections.ts`), so the hourly workflow picks it up. Only names, parties and status are published; affidavit contents wait on decision 6.
+How a run treats a seat:
+
+- **Nobody has filed yet:** every counter is zero, and the seat is published with an empty list.
+- **The list could not be read:** its card count differs from the portal's own counter, it changed while it was being read, or the request failed. The seat is read again after the others, up to three times in all. If it still fails, it keeps its last list and gets `unreadSince`, the day that began, which the site shows on the seat and election pages. A seat never read before gets `papers: null`, not zeros. A seat whose list suddenly empties, or that leaves the portal's list of seats, is treated the same way. The next good read clears the mark.
+- The run is then `partial`, and its detail names each such seat and the reason. After five failures in a row a pass stops asking. The run fails, and the file stays as it was, only when no seat could be read or a state's list of seats could not be read.
+
+The last list is the one in the checked-out file. In the hosted sync that is the last one merged to `main`, so merge the data pull request often during a poll.
+
+The portal gives phases ids of its own (in 2022 Punjab's only phase was 3 and Manipur's were 8 and 9), so the source reads them from the portal. A seat in a state with several phases carries `phase`, counted from 1, and the site matches it to the poll day whose `covers` starts with "Phase <number>".
+
+### Switching on a newly announced election
+
+1. In `web/records/elections.ts`, fill in the election's record from ECI's press note: `announcedOn`, every poll day (with `covers: "Phase 1, 58 seats"` and so on when there are several), `countingOn`, and the press note as a source. The poll days also set when sharing a seat's candidates pauses (the 48 hours before voting ends), so correct them the same day if ECI moves a poll.
+2. Wait until the portal's first drop-down lists the election. Adding it earlier only makes runs fail and back off.
+3. Read the codes from the drop-downs' option values: the first is `electionType`, the second (the "GENERAL" option for a state election) is `election`. The state codes are Goa S05, Manipur S14, Punjab S19, Uttar Pradesh S24 and Uttarakhand S28. Add one entry per calendar election to `NOMINATION_TARGETS` in `src/eci-nominations.ts`, even when several states share the same codes:
+
+   ```ts
+   { electionId: "punjab-assembly-2027", title: "Punjab assembly, 2027", electionType: "<first>", contests: [{ election: "<second>", states: ["S19"] }] },
+   ```
+
+4. Run it once by name, `npm --prefix data run sync -- eci-nominations-punjab-assembly-2027`, and check that the seat count it prints is the state's (Goa 40, Manipur 60, Punjab 117, Uttarakhand 70, Uttar Pradesh 403; a phased state may list later phases only once they are notified).
+5. Run both test suites and merge. The hourly workflow then runs it every three hours from the announcement to the last poll day. Review and merge the data pull request it opens.
+
+### Rehearsal, 16 December 2026
+
+Past elections the portal still lists were read in full, into a scratch folder:
+
+| Election | Seats | Requests | Time | Result |
+| --- | --- | --- | --- | --- |
+| Puducherry 2026 | 30 | 109 | 4 minutes | 294 contesting. 12 requests stalled for about 16 seconds each |
+| Punjab 2022 | 117 | 451 | 4.8 minutes (2.5 s a seat) | 1,304 contesting; every seat's count matches ECI's 2022 result |
+| Manipur 2022, two phases | 60 | 140 | 1.4 minutes | 265 contesting; every seat's count matches ECI's 2022 result |
+
+The stalls are on the portal's side. At Punjab's speed Uttar Pradesh takes about 17 minutes; at the slow Puducherry run's speed (8.5 s a seat) Punjab takes about 17 minutes and Uttar Pradesh about 57. Both are well inside the source's 180 minute limit and 3 hour interval. Saving pages to the hosted bucket adds time that was not measured.
+
+Every portal page carries a fresh token, so each run stores a new copy of every page: about 27 MB a run for Punjab and an estimated 95 MB for Uttar Pradesh.
 
 ## ADR figures for 2024 candidates (local only)
 

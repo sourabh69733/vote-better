@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { Election, PollDay, SharingPause } from "./elections";
+import type { ResultSeat } from "./results";
+
 // Candidate lists during a poll, collected from ECI's candidate affidavit portal by the
 // eci-nominations-* sources in data/src/registry.ts. One file per election.
 
@@ -23,9 +26,14 @@ export interface NominationSeat {
   name: string;
   sourceName: string;
   slug: string;
+  // The phase the seat votes in, when its state votes in more than one.
+  phase?: number;
   sourceUrl: string;
-  papers: { all: number; accepted: number; rejected: number; withdrawn: number };
+  // Null when ECI's list for this seat has never been read here.
+  papers: { all: number; accepted: number; rejected: number; withdrawn: number } | null;
   candidates: NominationCandidate[];
+  // Set when ECI's list could not be read: the day that began. The candidates are then the last list read.
+  unreadSince?: string;
 }
 
 export interface Nominations {
@@ -45,6 +53,11 @@ export const CANDIDATE_STATUS: Record<CandidateStatus, { label: string; meaning:
   rejected: { label: "Rejected", meaning: "Every nomination paper was rejected at scrutiny. Not on the ballot." },
 };
 
+export const NOT_ON_FINAL_LIST = {
+  label: "Not on final list",
+  meaning: "ECI accepted this nomination, but the final list leaves it out. This happens when one person files under two parties, or for a party and as an independent, and stands under only one.",
+};
+
 const STATUSES = Object.keys(CANDIDATE_STATUS);
 const directory = () => join(process.cwd(), "records", "imported", "nominations");
 
@@ -58,6 +71,8 @@ export function validateNominations(value: unknown, electionId: string): asserts
     if (addresses.has(key)) throw new Error(`${electionId} lists ${key} twice`);
     addresses.add(key);
     if (!seat.sourceUrl.startsWith("https://")) throw new Error(`${electionId} ${key} has no source link`);
+    if (seat.unreadSince !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(seat.unreadSince)) throw new Error(`${electionId} ${key} has a malformed unread day`);
+    if (!seat.papers && (!seat.unreadSince || seat.candidates.length)) throw new Error(`${electionId} ${key} has no counts but is not marked as unread`);
     const ballots = seat.candidates.filter((candidate) => candidate.status === "contesting").map((candidate) => candidate.ballot);
     if (ballots.some((ballot, index) => ballot !== index + 1)) throw new Error(`${electionId} ${key} ballot numbers are not 1 to ${ballots.length}`);
     for (const candidate of seat.candidates) {
@@ -97,8 +112,65 @@ export function contestingCount(seat: NominationSeat) {
   return seat.candidates.filter((candidate) => candidate.status === "contesting").length;
 }
 
+// The day this seat votes, or undefined when the election has several poll days and the seat's own is not known.
+export function seatPoll(election: Pick<Election, "polls">, seat: Pick<NominationSeat, "phase">): PollDay | undefined {
+  if (election.polls.length === 1) return election.polls[0];
+  return seat.phase ? election.polls.find((poll) => poll.covers?.match(/^Phase (\d+)\b/)?.[1] === String(seat.phase)) : undefined;
+}
+
+// The law's quiet period is the 48 hours before voting ends in a seat. Only days are recorded here, not
+// closing times, so the pause runs from the start of the day two days before the poll to the end of the
+// poll day. When the seat's own poll day is not known it covers every day the seat could vote on.
+export function sharingPause(election: Pick<Election, "polls">, seat: Pick<NominationSeat, "phase">): SharingPause | undefined {
+  const own = seatPoll(election, seat);
+  const [first, last] = own ? [own, own] : [election.polls[0], election.polls.at(-1)];
+  if (!first || !last) return undefined;
+  return { from: new Date(Date.parse(`${first.date}T00:00:00Z`) - 2 * 86_400_000).toISOString().slice(0, 10), until: last.date };
+}
+
+// A seat's ballot can be shared once the final list is out, the last reading of it worked, and there is a vote to hold.
+export const ballotIsShareable = (seat: NominationSeat) => contestingCount(seat) > 1 && !seat.unreadSince;
+
+// How far a seat's list has got, for one line in a list of seats. Before the final list is out
+// nobody is on the ballot, so it counts the people who have filed and are still in.
+export function seatProgress(seat: NominationSeat): { count: number | null; label: string } {
+  if (!seat.papers) return { count: null, label: "List not read yet" };
+  const { ballot, pending } = candidateGroups(seat);
+  if (ballot.length) return { count: ballot.length, label: "on the ballot" };
+  return { count: pending.length, label: pending.length ? "filed so far" : "filed yet" };
+}
+
+// How many of these seats have ECI's final list of candidates.
+export const finalListCount = (seats: readonly NominationSeat[]) => seats.filter((seat) => contestingCount(seat) > 0).length;
+
+export interface SeatArea { key: string; name: string; seats: NominationSeat[] }
+
+// Assembly seats grouped by the Lok Sabha seat they lie in, taken from the same seat number in the last
+// results, so a voter finds their area fast. A seat with no match there is grouped under its state.
+export function groupByArea(seats: readonly NominationSeat[], last: readonly ResultSeat[] = []): SeatArea[] {
+  const parliament = new Map(last.map((seat) => [`${seat.stateSlug}/${seat.number}`, seat.parliament]));
+  const areas = new Map<string, SeatArea>();
+  for (const seat of seats) {
+    const area = seat.kind === "assembly" ? parliament.get(`${seat.stateSlug}/${seat.number}`) : undefined;
+    const key = `${seat.stateSlug}/${area?.slug ?? ""}`;
+    if (!areas.has(key)) areas.set(key, { key, name: area?.name ?? seat.state, seats: [] });
+    areas.get(key)!.seats.push(seat);
+  }
+  return [...areas.values()];
+}
+
 // Candidates grouped the way the page shows them: the ballot first, then those still waiting, then those out.
+// Once the final list is out nobody is waiting: an accepted paper that is not on it is out. That happens
+// when one person files for a party and again as an independent, and stands under only one of the two.
 export function candidateGroups(seat: NominationSeat) {
   const by = (...statuses: CandidateStatus[]) => seat.candidates.filter((candidate) => statuses.includes(candidate.status));
-  return { ballot: by("contesting"), pending: by("accepted", "filed"), out: by("withdrawn", "rejected") };
+  const ballot = by("contesting");
+  const waiting = by("accepted", "filed");
+  const gone = by("withdrawn", "rejected");
+  return ballot.length ? { ballot, pending: [], out: [...waiting, ...gone] } : { ballot, pending: waiting, out: gone };
+}
+
+// The label beside a candidate who is not on the ballot.
+export function statusLabel(candidate: NominationCandidate, finalListOut: boolean) {
+  return finalListOut && (candidate.status === "accepted" || candidate.status === "filed") ? NOT_ON_FINAL_LIST : CANDIDATE_STATUS[candidate.status];
 }

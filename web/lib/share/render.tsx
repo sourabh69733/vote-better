@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Scene } from "../scenes";
+import { coverSize, type Scene } from "../scenes";
 import { FORMATS, type Deck, type Format } from "./decks";
 
 // Draws one frame for next/og (Satori). Satori lays out with flexbox only, so every
@@ -102,7 +102,7 @@ function Body({ frame, s }: { frame: Scene; s: number }) {
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 36 * s }}>
           {kicker}
-          <div style={{ fontSize: (frame.title.length > 22 ? 104 : 150) * s, fontWeight: 800, lineHeight: 1.0, letterSpacing: -2.5 * s, fontFamily: DISPLAY }}>{frame.title}</div>
+          <div style={{ fontSize: coverSize(frame.title, frame.title.length > 22 ? 104 : 150, 912) * s, fontWeight: 800, lineHeight: 1.0, letterSpacing: -2.5 * s, fontFamily: DISPLAY }}>{frame.title}</div>
           <div style={{ fontSize: 52 * s, fontWeight: 700, color: C.violet }}>{frame.subtitle}</div>
         </div>
       );
@@ -159,6 +159,24 @@ function Body({ frame, s }: { frame: Scene; s: number }) {
               </div>
             </div>
           ))}
+        </div>
+      );
+    case "ballot":
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 30 * s }}>
+          {kicker}
+          <div style={{ fontSize: 84 * s, fontWeight: 800, letterSpacing: -2 * s, lineHeight: 1.05, fontFamily: DISPLAY }}>{frame.title}</div>
+          <div style={{ display: "flex", flexDirection: "column", borderTop: `2px solid ${C.line}` }}>
+            {frame.rows.map((row) => (
+              <div key={row.number} style={{ display: "flex", alignItems: "center", gap: 28 * s, padding: `${20 * s}px 0`, borderBottom: `2px solid ${C.line}` }}>
+                <div style={{ width: 88 * s, flexShrink: 0, fontSize: 56 * s, fontWeight: 800, color: C.mint, fontFamily: DISPLAY }}>{String(row.number)}</div>
+                <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 4 * s }}>
+                  <div style={{ fontSize: 42 * s, fontWeight: 800, lineHeight: 1.15 }}>{row.name}</div>
+                  <div style={{ fontSize: 30 * s, lineHeight: 1.25, color: C.soft }}>{row.party}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       );
     case "quiz":

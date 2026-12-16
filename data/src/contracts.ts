@@ -99,6 +99,11 @@ function requireRecorded(value: { id?: unknown; recordedAt?: unknown }): void {
   requireInstant(value.recordedAt, "recordedAt");
 }
 
+// The day in India. Polls and their candidate lists follow the Indian date, 5 hours 30 minutes ahead of UTC.
+export function indianDay(now = new Date()): string {
+  return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+}
+
 function dayIsReal(value: string): boolean {
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;

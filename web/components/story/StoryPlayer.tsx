@@ -118,6 +118,7 @@ export default function StoryPlayer({ story, onClose }: { story: Story; onClose:
         <div className="relative flex-1" aria-live="polite">
           <Scene key={index} scene={scene} color={story.color} onClose={onClose} />
         </div>
+        {scene.source && <p className="relative z-10 px-7 pb-2 text-center text-xs leading-4 text-white/60">Source: {scene.source}</p>}
         <p className="relative z-10 pb-4 text-center text-xs text-white/45">{index + 1} of {story.scenes.length} · tap to continue</p>
       </div>
 
