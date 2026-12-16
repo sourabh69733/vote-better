@@ -1,14 +1,17 @@
 import { getMemberAttendance } from "./attendance";
-import { getLocalMemberDebates } from "./parliamentary-debates";
+import { getLocalMemberDebates, getParliamentaryDebates } from "./parliamentary-debates";
+import { getParliamentaryWork } from "./parliamentary-work";
 import { getMemberQuestions } from "./parliamentary-work-local";
 import { attendanceForProfile, debatesForProfile, questionsForProfile, type ProfileWork } from "./profile-model";
 
-// A sitting MP's record in Parliament, from the local Digital Sansad archives: attendance, questions and
-// debates. MP pages and the 2024 winner's candidate page both draw it from here, so they always match.
-export function mpWorkRecords(memberId: number, day: (iso: string) => string) {
-  const questions = getMemberQuestions(memberId);
-  const attendance = getMemberAttendance(memberId);
-  const debates = getLocalMemberDebates(memberId);
+// A sitting MP's record in Parliament: attendance, questions and debates. Each comes from the local Digital
+// Sansad archive (by member ID) when it is there, as that is newer, or else from the published file for a
+// hand-checked person (by slug). MP pages and the 2024 winner's candidate page both draw it from here, so
+// they always match.
+export function mpWorkRecords({ memberId, slug }: { memberId?: number; slug?: string }, day: (iso: string) => string) {
+  const questions = (memberId ? getMemberQuestions(memberId) : null) ?? (slug ? getParliamentaryWork(slug) : null);
+  const attendance = memberId ? getMemberAttendance(memberId) : null;
+  const debates = (memberId ? getLocalMemberDebates(memberId) : null) ?? (slug ? getParliamentaryDebates(slug) : null);
   const missing = [...(attendance ? [] : ["attendance"]), ...(questions ? [] : ["questions"]), ...(debates ? [] : ["debates"])];
   const work: Pick<ProfileWork, "attendance" | "questions" | "debates"> = {
     ...(attendance ? { attendance: attendanceForProfile(attendance, day) } : {}),
@@ -23,6 +26,7 @@ export function mpWorkRecords(memberId: number, day: (iso: string) => string) {
     noQuestions: Boolean(questions && !questions.questions.length),
     sources: [
       ...(attendance ? [{ title: "Member attendance, Digital Sansad", url: attendance.sourceUrl, checkedOn: day(attendance.collectedAt) }] : []),
+      ...(questions ? [{ title: "Questions, Digital Sansad", url: questions.directoryUrl, checkedOn: day(questions.collectedOn) }] : []),
       ...(debates ? [{ title: "Debates, Digital Sansad", url: debates.directoryUrl, checkedOn: day(debates.collectedOn) }] : []),
     ],
   };

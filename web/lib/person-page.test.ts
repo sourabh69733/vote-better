@@ -5,6 +5,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import PersonPage from "../app/people/[slug]/page";
 import { listPersonSlugs } from "./verified-profile";
 
+// The page uses local Sansad files when they exist. Hide them, so these tests check the public page.
+process.env.VOTE_BETTER_MP_EXPORT = "/nonexistent/hidden.json";
+
 const render = async (slug: string) => renderToStaticMarkup(await PersonPage({ params: Promise.resolve({ slug }) }));
 const sections = (html: string) => [...html.matchAll(/<section id="([a-z]+)"/g)].map((match) => match[1]);
 
