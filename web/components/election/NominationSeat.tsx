@@ -127,7 +127,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
 
       <p className="mt-8 text-xs leading-5 text-subtle">
         From the <a href={seat.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{nominations.source.publisher}&apos;s {nominations.source.title.toLowerCase()}, {seat.sourceName} ↗</a>.
-        List last changed on this site on {formatDay(nominations.changedOn)}. {nominations.source.disclaimer}
+        {papers && `List last changed on this site on ${formatDay(nominations.changedOn)}. `}{nominations.source.disclaimer}
       </p>
       <p className="mt-2 text-sm"><Link href={`/elections/${election.id}`} className="font-semibold text-link underline underline-offset-4">Other seats in this election</Link></p>
     </div>

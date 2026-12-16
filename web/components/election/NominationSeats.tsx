@@ -54,12 +54,14 @@ export default function NominationSeats({ electionId, nominations, last }: { ele
       <div id="candidate-list" className="mt-4 grid gap-3">
         {groups.map((group) => {
           const groupFinal = finalListCount(group.seats);
+          const groupUnread = group.seats.filter((seat) => seat.unreadSince).length;
           return (
             <details key={group.key} data-state-group className="group rounded-[20px] border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink">
                 <span>
                   {group.name} <span className="ml-2 text-sm font-normal text-subtle">{group.seats.length} {group.seats.length === 1 ? "seat" : "seats"}</span>
                   {groupFinal < group.seats.length && <span className="block text-xs font-normal text-muted">{groupFinal ? `Final list out in ${groupFinal}` : "Final lists not out yet"}</span>}
+                  {groupUnread > 0 && <span className="block text-xs font-semibold text-you">{groupUnread} {groupUnread === 1 ? "list" : "lists"} could not be read</span>}
                 </span>
                 <span className="text-subtle transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
               </summary>

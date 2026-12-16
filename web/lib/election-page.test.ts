@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import test, { mock } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import ElectionPage from "../app/elections/[id]/page";
@@ -27,6 +27,8 @@ mkdirSync(join(folder, "records", "imported", "nominations"), { recursive: true 
 symlinkSync(join(process.cwd(), "records", "generated"), join(folder, "records", "generated"));
 writeFileSync(join(folder, "records", "imported", "nominations", "punjab-assembly-2027.json"), JSON.stringify(punjab));
 process.chdir(folder);
+// A day before the 2027 polls, whenever this runs.
+mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-16T06:00:00Z") });
 
 test("a state with candidate lists is searchable by area and still shows last time's winners", async () => {
   const html = await render("punjab-assembly-2027");
