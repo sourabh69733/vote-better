@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listPublicMps } from "@/lib/public-mps";
 import { paginateMpResults, sortMpsByName } from "@/lib/mp-directory";
+import { mpProfileHref } from "@/lib/profile-address";
 
 export const metadata: Metadata = { title: "MP profiles | Vote Better" };
 
@@ -37,7 +38,7 @@ export default async function MpDirectory({ searchParams }: PageProps) {
     </header>
     <p className="mt-6 text-sm text-muted">{profiles.length} {profiles.length === 1 ? "profile" : "profiles"} found{profiles.length > 0 ? ` · Showing ${results.first}-${results.last}` : ""}</p>
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {results.items.map((profile) => <Link key={profile.memberId} href={`/mps/${profile.memberId}`}
+      {results.items.map((profile) => <Link key={profile.memberId} href={mpProfileHref(profile)}
         className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_26px_rgba(28,64,40,.04)] hover:border-[#8bbf98]">
         <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#5e8268]">{profile.constituency}, {profile.state}</p>
         <h2 className="mt-3 text-xl font-semibold tracking-[-0.03em] text-ink">{profile.name}</h2>

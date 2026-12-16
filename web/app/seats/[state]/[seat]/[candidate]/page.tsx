@@ -4,6 +4,7 @@ import { findCandidate, formatNumber, requireResults, seatHref, summaryOf } from
 import { findCandidacy2024, findMpForSeat } from "@/lib/mp-seat-link";
 import { adrMoney, findAdrCandidate, readAdrCandidates } from "@/lib/adr-winners";
 import { eciChip, moneyStats, partyOf, resultStats, type ProfileModel } from "@/lib/profile-model";
+import { mpProfileHref } from "@/lib/profile-address";
 import { getPersonProfile, listPersonSlugs } from "@/lib/verified-profile";
 import { getMpFunds } from "@/lib/mp-funds";
 import { getSeatFunds } from "@/lib/mp-funds-local";
@@ -94,7 +95,7 @@ export default async function CandidatePage({ params }: PageProps) {
     links: [],
     related: [
       ...(curatedPerson ? [{ label: "Open the hand-checked profile: affidavit, career and parliamentary work", href: `/people/${curatedPerson.slug}` }] : []),
-      ...(sittingMp && !curatedPerson ? [{ label: "Open the full MP profile: career and committees", href: `/mps/${sittingMp.memberId}` }] : []),
+      ...(sittingMp && !curatedPerson ? [{ label: "Open the full MP profile: career and committees", href: mpProfileHref(sittingMp) }] : []),
     ],
     sources: [
       ...(adrFigures ? [

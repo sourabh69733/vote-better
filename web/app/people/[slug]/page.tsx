@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { sortableMpName } from "@/lib/mp-directory";
 import { personProfileModel } from "@/lib/person-profile";
-import { getPublicMp } from "@/lib/public-mps";
+import { findProfile } from "@/lib/profile-address";
 import { requireResults } from "@/lib/results";
-import { getPersonProfile, listPersonSlugs } from "@/lib/verified-profile";
+import { listPersonSlugs } from "@/lib/verified-profile";
 import ProfileView from "@/components/profile/ProfileView";
 
 interface PageProps {
@@ -13,20 +14,24 @@ interface PageProps {
 // Pages are saved once drawn. An MP's age is worked out on the day, so redraw daily.
 export const revalidate = 86400;
 
+// Hand-checked people only. Other MPs come from a local export and are drawn on first visit.
 export function generateStaticParams() {
   return listPersonSlugs().map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const profile = getPersonProfile(slug);
-  return { title: profile ? `${profile.name} | Vote Better` : "Profile not found" };
+  const found = await findProfile(slug);
+  if (found?.person) return { title: `${found.person.name} | Vote Better` };
+  if (found?.mp) return { title: `${sortableMpName(found.mp.name)}, MP for ${found.mp.constituency} | Vote Better` };
+  return { title: "Profile not found" };
 }
 
 export default async function PersonPage({ params }: PageProps) {
   const { slug } = await params;
-  const person = getPersonProfile(slug);
-  if (!person) notFound();
-  const mp = person.sansadMemberId ? await getPublicMp(person.sansadMemberId) : undefined;
-  return <ProfileView model={await personProfileModel({ person, mp })} data={requireResults("lok-sabha-2024")} />;
+  const found = await findProfile(slug);
+  if (!found) notFound();
+  // The member ID was right but the rest was not. Temporary, as the spelling of a name can change.
+  if (found.slug !== slug) redirect(`/people/${found.slug}`);
+  return <ProfileView model={await personProfileModel(found)} data={requireResults("lok-sabha-2024")} />;
 }
