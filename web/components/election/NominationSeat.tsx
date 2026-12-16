@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
 import { BODY_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
-import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, seatProgress, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
+import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, seatPoll, seatProgress, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 
 const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
@@ -38,9 +38,13 @@ function OtherRow({ candidate }: { candidate: NominationCandidate }) {
 export default function NominationSeat({ election, nominations, seat }: { election: Election; nominations: Nominations; seat: Seat }) {
   const { ballot, pending, out } = candidateGroups(seat);
   const { papers } = seat;
-  const status = electionStatus(election, todayIso());
-  const voted = status === "counting" || status === "counted";
-  const days = election.polls.map((poll) => formatDay(poll.date)).join(", ");
+  const today = todayIso();
+  const status = electionStatus(election, today);
+  const poll = seatPoll(election, seat);
+  const voted = poll ? today > poll.date : status === "counting" || status === "counted";
+  const when = poll
+    ? `on ${formatDay(poll.date)}${seat.phase ? `, phase ${seat.phase} of ${election.polls.length}` : ""}`
+    : election.polls.length ? `between ${formatDay(election.polls[0].date)} and ${formatDay(election.polls.at(-1)!.date)}` : "";
 
   function summary() {
     if (!papers) return <><strong className="text-ink">This seat&apos;s list is not here yet.</strong> This site could not read it from ECI.</>;
@@ -64,7 +68,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">{summary()}</p>
         {election.polls.length > 0 && (
           <p className="mt-2 text-sm text-muted">
-            {voted ? `Voted on ${days}. Results are not on this site yet. ` : `Polling on ${days}.`}
+            {voted ? `Voted ${when}. Results are not on this site yet. ` : `Polling ${when}.`}
             {voted && election.resultsUrl && <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See the result on ECI ↗</a>}
           </p>
         )}

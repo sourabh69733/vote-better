@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { Election, PollDay } from "./elections";
+
 // Candidate lists during a poll, collected from ECI's candidate affidavit portal by the
 // eci-nominations-* sources in data/src/registry.ts. One file per election.
 
@@ -23,6 +25,8 @@ export interface NominationSeat {
   name: string;
   sourceName: string;
   slug: string;
+  // The phase the seat votes in, when its state votes in more than one.
+  phase?: number;
   sourceUrl: string;
   // Null when ECI's list for this seat has never been read here.
   papers: { all: number; accepted: number; rejected: number; withdrawn: number } | null;
@@ -100,6 +104,12 @@ export const nominationSeatHref = (electionId: string, seat: Pick<NominationSeat
 
 export function contestingCount(seat: NominationSeat) {
   return seat.candidates.filter((candidate) => candidate.status === "contesting").length;
+}
+
+// The day this seat votes, or undefined when the election has several poll days and the seat's own is not known.
+export function seatPoll(election: Pick<Election, "polls">, seat: Pick<NominationSeat, "phase">): PollDay | undefined {
+  if (election.polls.length === 1) return election.polls[0];
+  return seat.phase ? election.polls.find((poll) => poll.covers?.match(/^Phase (\d+)\b/)?.[1] === String(seat.phase)) : undefined;
 }
 
 // How far a seat's list has got, for one line in a list of seats. Before the final list is out

@@ -139,6 +139,16 @@ test("asks for seats under the portal's phase id, not the phase's place in the s
   assert.match(seat.sourceUrl, /&phase=3&/);
 });
 
+test("records the phase voters know when a state votes in several", async () => {
+  const collect = (phases: [number, string][]) => collectNominations(async (url) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.startsWith("/allConstList/")) return pathname.endsWith("/8") ? '<option value="1">AAA</option>' : '<option value="2">BBB</option>';
+    return searchParams.has("constId") ? page([]) : statePage("U07", phases);
+  }, target, { today });
+  assert.deepEqual((await collect([[8, "1"], [9, "2"]])).seats.map((seat) => [seat.name, seat.phase]), [["Aaa", 1], ["Bbb", 2]]);
+  assert.equal("phase" in (await collect([[8, "1"]])).seats[0], false);
+});
+
 test("rewrites the file only when the lists change", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "nominations-"));
   const { seats } = await collectNominations(portal().fetchPage, target, { today });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, seatProgress, validateNominations } from "./nominations";
+import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, seatPoll, seatProgress, validateNominations } from "./nominations";
 
 test("the October 2026 bye-election candidate lists load and pass validation", () => {
   assert.ok(nominationElectionIds().includes("bye-elections-october-2026"));
@@ -49,4 +49,12 @@ test("a seat that could not be read must be marked, and is never shown as a zero
   data.seats[0].unreadSince = "2026-09-20";
   assert.doesNotThrow(() => validateNominations(data, "bye-elections-october-2026"));
   assert.deepEqual(seatProgress(data.seats[0]), { count: null, label: "List not read yet" });
+});
+
+test("a seat in a phased election gets its own poll day, and never a guess", () => {
+  const polls = [{ date: "2022-02-28", covers: "Phase 1, 38 seats" }, { date: "2022-03-05", covers: "Phase 2, 22 seats" }];
+  assert.equal(seatPoll({ polls }, { phase: 2 })?.date, "2022-03-05");
+  assert.equal(seatPoll({ polls }, {}), undefined);
+  assert.equal(seatPoll({ polls }, { phase: 3 }), undefined);
+  assert.equal(seatPoll({ polls: [{ date: "2027-02-14" }] }, {})?.date, "2027-02-14");
 });
