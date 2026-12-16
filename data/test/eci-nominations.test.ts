@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { buildPublication, collectNominations, writePublication, type NominationTarget } from "../src/eci-nominations.js";
-import { parseNominationPage, parseSeatOptions, seatCandidates } from "../src/normalize/eci-nominations.js";
+import { parseNominationPage, parseSeatOptions, parseStatePage, seatCandidates } from "../src/normalize/eci-nominations.js";
 
 // The portal's markup, cut down to what the parser reads.
 const counter = (label: string, value: number) => `<button type="submit" name="submitName" value=""><div class="box-inner bg-grn">
@@ -47,6 +47,19 @@ test("reads the seat picker", () => {
     [{ number: 101, name: "DHARAPURAM" }, { number: 35, name: "MADURANTAKAM" }]);
 });
 
+// The portal leaves an older state picker in a comment above the live one.
+const statePage = (state: string, phases: [id: number, label: string][] = [[1, "1"]]) => `
+  <!-- <select id="states" name="states" onchange="allConstList(this.value);"><option value="" selected="selected">Select State</option><option value="U07">Puducherry</option></select> -->
+  <select id="states" name="states" class="form-control" onchange="getElectionPhase(this.value);"><option value="" selected="selected">Select State</option>
+    <option value="S14"${state === "S14" ? ' selected="selected"' : ""}>Manipur</option><option value="U07"${state === "U07" ? ' selected="selected"' : ""}>Puducherry</option></select>
+  <select id="phase" name="phase" class="form-control"><option value="" selected="selected">Select Phase</option>${phases.map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}</select>`;
+
+test("reads a state's name and the portal's own phase ids", () => {
+  assert.deepEqual(parseStatePage(statePage("S14", [[8, "1"], [9, "2"]]), "S14"), { name: "Manipur", phases: [{ id: 8, label: 1 }, { id: 9, label: 2 }] });
+  assert.throws(() => parseStatePage(statePage("S14"), "S19"), /does not list S19/);
+  assert.throws(() => parseStatePage(statePage("S14", []), "S14"), /no phases for Manipur/);
+});
+
 test("turns nomination papers into one row per candidate", () => {
   const card = (name: string, party: string, status: "accepted" | "rejected" | "withdrawn" | "filed", ballot: number | null = null) =>
     ({ name, party, status, state: "Puducherry", constituency: "THATTANCHAVADY", ballot });
@@ -69,15 +82,17 @@ test("turns nomination papers into one row per candidate", () => {
 
 const target: NominationTarget = { electionId: "test-bye-election", title: "test bye-election", electionType: "34-AC-BYE-4-63", contests: [{ election: "34-AC-BYE-4-63", states: ["U07"] }] };
 
-function portal(contestingCount = 2) {
+function portal(contestingCount = 2, phase = 1) {
   const counts = { All: 12, Accepted: 10, Rejected: 2, Withdrawn: 0, Contesting: contestingCount };
   const all: Card[] = Array.from({ length: 12 }, (_, index) => [`CANDIDATE ${index + 1}`, "Independent", index < 10 ? "Accepted" : "Rejected"]);
   const requested: string[] = [];
   const fetchPage = async (url: string) => {
     requested.push(url);
     const { pathname, searchParams } = new URL(url);
-    if (pathname === "/allConstList/U07/34/AC/63/BYE/1") return '<option selected="selected" value="">Select</option><option value="9">THATTANCHAVADY</option>';
+    if (pathname === `/allConstList/U07/34/AC/63/BYE/${phase}`) return '<option selected="selected" value="">Select</option><option value="9">THATTANCHAVADY</option>';
     const pageNumber = Number(searchParams.get("page") ?? 1);
+    if (!searchParams.has("constId")) return statePage("U07", [[phase, "1"]]);
+    if (searchParams.get("phase") !== String(phase)) return page([]);
     if (searchParams.get("submitName") === "100") return page(pageNumber === 1 ? [["1. CANDIDATE 2", "Independent", "Accepted"], ["2. CANDIDATE 1", "Independent", "Accepted"]] : [], counts);
     return page(all.slice((pageNumber - 1) * 10, pageNumber * 10), counts);
   };
@@ -87,7 +102,7 @@ function portal(contestingCount = 2) {
 test("collects every page of every seat and checks the totals", async () => {
   const { fetchPage, requested } = portal();
   const [seat] = await collectNominations(fetchPage, target);
-  assert.equal(requested.length, 4);
+  assert.equal(requested.length, 5);
   assert.equal(seat.name, "Thattanchavady");
   assert.equal(seat.slug, "thattanchavady");
   assert.equal(seat.stateSlug, "puducherry");
@@ -98,6 +113,12 @@ test("collects every page of every seat and checks the totals", async () => {
   assert.equal(seat.sourceUrl, "https://affidavit.eci.gov.in/CandidateCustomFilter?electionType=34-AC-BYE-4-63&election=34-AC-BYE-4-63&states=U07&phase=1&constId=9");
 
   await assert.rejects(collectNominations(portal(3).fetchPage, target), /read 2 cards .* counts 3/);
+});
+
+test("asks for seats under the portal's phase id, not the phase's place in the schedule", async () => {
+  const [seat] = await collectNominations(portal(2, 3).fetchPage, target);
+  assert.equal(seat.candidates.length, 12);
+  assert.match(seat.sourceUrl, /&phase=3&/);
 });
 
 test("rewrites the file only when the lists change", async () => {

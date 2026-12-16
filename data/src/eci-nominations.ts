@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { BlobStore } from "./blob-store.js";
 import { readableName } from "./export-lok-sabha-2024.js";
 import { slugify } from "./normalize/eci-ge2024-detailed-result.js";
-import { parseNominationPage, parseSeatOptions, seatCandidates, type NominationCard, type NominationCounts, type SeatCandidate } from "./normalize/eci-nominations.js";
+import { parseNominationPage, parseSeatOptions, parseStatePage, seatCandidates, type NominationCard, type NominationCounts, type SeatCandidate } from "./normalize/eci-nominations.js";
 
 // Candidate lists during a poll, from ECI's candidate affidavit portal. Returning officers enter
 // each nomination as it is filed, then mark it accepted, rejected or withdrawn; the portal also
@@ -21,7 +21,7 @@ export interface NominationTarget {
   // The portal's first drop-down, e.g. "34-AC-BYE-4-63".
   electionType: string;
   // The portal's second drop-down, one per kind of seat, with the ECI state codes that vote.
-  contests: { election: string; states: string[]; phases?: number }[];
+  contests: { election: string; states: string[] }[];
 }
 
 export interface NominationSeat {
@@ -68,6 +68,11 @@ function codes(election: string) {
   return { number, kind, type, database };
 }
 
+export function statePageUrl(target: NominationTarget, election: string, state: string) {
+  return `${PORTAL}/CandidateCustomFilter?${new URLSearchParams({ electionType: target.electionType, election, states: state })}`;
+}
+
+// phase is the portal's own id for the phase, not its place in the schedule.
 export function seatListUrl(target: NominationTarget, election: string, state: string, number: number, phase: number, status: "" | "100", page = 1) {
   const query = new URLSearchParams({ electionType: target.electionType, election, states: state, phase: String(phase), constId: String(number) });
   if (status) query.set("submitName", status);
@@ -115,9 +120,10 @@ export async function collectNominations(fetchPage: Fetcher, target: NominationT
     const { number, kind, type, database } = codes(contest.election);
     for (const state of contest.states) {
       const before = seats.length;
-      for (let phase = 1; phase <= (contest.phases ?? 1); phase++) {
-        const options = parseSeatOptions(await fetchPage(`${PORTAL}/allConstList/${state}/${number}/${kind}/${database}/${type}/${phase}`));
-        for (const option of options) seats.push(await collectSeat(fetchPage, target, contest.election, state, option, phase));
+      const { phases } = parseStatePage(await fetchPage(statePageUrl(target, contest.election, state)), state);
+      for (const { id } of phases) {
+        const options = parseSeatOptions(await fetchPage(`${PORTAL}/allConstList/${state}/${number}/${kind}/${database}/${type}/${id}`));
+        for (const option of options) seats.push(await collectSeat(fetchPage, target, contest.election, state, option, id));
       }
       if (seats.length === before) throw new Error(`${contest.election} lists no seats for ${state}`);
     }
