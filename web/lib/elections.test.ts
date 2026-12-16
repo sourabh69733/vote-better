@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { byElectionsFor, electionStatus, formatDay, groupElections, lastCheckedOn, validateElections, type Election } from "./elections";
+import { byElectionsFor, electionStatus, formatDay, groupElections, lastCheckedOn, todayIso, validateElections, type Election } from "./elections";
 import { elections } from "@/records/elections";
 
 const source = { title: "Press note", publisher: "ECI", url: "https://example.org/note", checkedOn: "2026-10-31" };
@@ -18,6 +18,11 @@ test("status follows the schedule day by day", () => {
   assert.equal(electionStatus(base, "2026-05-04"), "counting");
   assert.equal(electionStatus(base, "2026-05-05"), "counted");
   assert.equal(electionStatus({ polls: [] }, "2026-10-31"), "due");
+});
+
+test("today is the day in India, which starts at 18:30 UTC", () => {
+  assert.equal(todayIso(new Date("2027-02-13T18:29:59Z")), "2027-02-13");
+  assert.equal(todayIso(new Date("2027-02-13T18:30:00Z")), "2027-02-14");
 });
 
 test("elections are grouped into now, upcoming and recent", () => {

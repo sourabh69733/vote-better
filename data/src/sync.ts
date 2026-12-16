@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
+import { indianDay } from "./contracts.js";
 import type { CalendarElection } from "./elections/link.js";
 import { loadCalendar } from "./export-elections.js";
 import { migrate } from "./migrate.js";
@@ -19,7 +20,6 @@ export type RunOutcome = (RunResult & { timedOut?: boolean }) | { outcome: "skip
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
-const IST_OFFSET_MS = 5.5 * HOUR_MS;
 export const DEFAULT_TIMEOUT_MINUTES = 90;
 export const MAX_BACKOFF_MS = 7 * DAY_MS;
 
@@ -50,7 +50,7 @@ export function backoffMs(consecutiveFailures: number): number {
 
 // Elections between their announcement and their last poll day (India time), when candidate lists change.
 export function openPollWindows(calendar: readonly CalendarElection[], now = new Date()): Set<string> {
-  const today = new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+  const today = indianDay(now);
   return new Set(calendar
     .filter((election) => election.announcedOn && election.lastPollOn && election.announcedOn <= today && today <= election.lastPollOn)
     .map((election) => election.id));

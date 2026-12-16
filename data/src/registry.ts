@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import type pg from "pg";
 
 import { openBlobStore } from "./blob-store.js";
+import { indianDay } from "./contracts.js";
 import { runAllBiographyBatches, rosterIds, missingBiographyIds } from "./batch-sansad-biographies.js";
 import { collectEciGe2024References, importEciGe2024 } from "./import-eci-2024.js";
 import { ECI_HISTORY, importEciHistory } from "./import-eci-history.js";
@@ -172,7 +173,7 @@ export const registry: SourceDefinition[] = [
     review: "file-export",
     timeoutMinutes: 180,
     async run({ log }) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = indianDay();
       const collection = await collectNominations(portalFetcher(openBlobStore(`eci-nominations/${target.electionId}/`)), target, { previous: await readPublishedSeats(target.electionId), today });
       const changed = await writePublication(buildPublication(target, collection.seats, today));
       log(changed ? "list changed; file rewritten" : "no change since the last check");

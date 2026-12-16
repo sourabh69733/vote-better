@@ -153,8 +153,9 @@ export function lastCheckedOn(elections: readonly Election[]): string | undefine
   return elections.flatMap((election) => election.sources.map((source) => source.checkedOn)).sort().at(-1);
 }
 
+// The day in India, where every poll here is held. India is 5 hours 30 minutes ahead of UTC all year.
 export function todayIso(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 }
 
 // Bye-elections held in an assembly seat after a given day, newest first.
