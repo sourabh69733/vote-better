@@ -12,6 +12,9 @@ import { elections } from "@/records/elections";
 
 interface PageProps { params: Promise<{ id: string; state: string; seat: string }> }
 
+// A candidate page says when the seat votes and when sharing is paused, so it follows today's date.
+export const revalidate = 3600;
+
 // 2024 seats have their own pages under /seats; this route serves the older elections, and
 // the candidate lists of elections whose results are not on the site yet.
 export function generateStaticParams() {

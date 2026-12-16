@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import ContestPage from "../app/elections/[id]/[state]/[seat]/page";
+import ContestPage, { revalidate } from "../app/elections/[id]/[state]/[seat]/page";
 
 // Thattanchavady voted on 6 Oct 2026. Times are UTC; the day changes in India at 18:30.
 async function pageAt(now: string) {
@@ -31,4 +31,8 @@ test("sharing a seat's ballot stops for the quiet period, with the reason, while
   assert.doesNotMatch(after, SHARE);
   assert.doesNotMatch(after, PAUSED);
   assert.match(after, /Voted on 6 Oct 2026/);
+});
+
+test("the seat page is redrawn at least hourly, so its dates and buttons keep up", () => {
+  assert.ok(revalidate <= 3600);
 });
