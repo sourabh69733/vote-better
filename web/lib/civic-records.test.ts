@@ -37,3 +37,10 @@ test("background and career claims require a known person and source", () => {
   assert.ok(errors.some((error) => error.includes("career-1") && error.includes("missing-person")));
   assert.ok(errors.some((error) => error.includes("career-1") && error.includes("missing-source")));
 });
+
+test("one Sansad member cannot be linked to two people", () => {
+  const person = (id: string, sansadMemberId: number) => ({ id, name: id, reviewedOn: "2026-10-03", sansadMemberId });
+  assert.deepEqual(validateCivicDataset({ ...empty, people: [person("a", 11), person("b", 12)] }), []);
+  assert.ok(validateCivicDataset({ ...empty, people: [person("a", 11), person("b", 11)] }).some((error) => error.includes("more than one person")));
+  assert.ok(validateCivicDataset({ ...empty, people: [person("a", 0)] }).some((error) => error.includes("invalid Sansad member ID")));
+});

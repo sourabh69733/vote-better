@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getPersonProfile, listPersonSlugs } from "./verified-profile";
+import { getPersonByMemberId, getPersonProfile, listPersonSlugs } from "./verified-profile";
 
 test("person profiles resolve by slug without route-specific names", () => {
   assert.equal(listPersonSlugs().length, 14);
@@ -105,4 +105,16 @@ test("Manju's dated life record excludes uncorroborated party claims", () => {
   ]);
   assert.ok(profile.timeline.every((event) => profile.sources.some((source) => source.id === event.sourceId)));
   assert.ok(!profile.sources.some((source) => source.url === "https://manjusharma.in/about-us/"));
+});
+
+test("a Sansad member finds their hand-checked person by member ID, as cited in their own source", () => {
+  for (const slug of ["manju-sharma", "rao-rajendra-singh"]) {
+    const profile = getPersonProfile(slug)!;
+    assert.ok(profile.sansadMemberId);
+    assert.equal(getPersonByMemberId(profile.sansadMemberId)?.slug, slug);
+    assert.ok(profile.sources.some((source) => source.url.includes(`/members/biography/${profile.sansadMemberId}?`)), slug);
+  }
+  assert.equal(getPersonByMemberId(999999), null);
+  // Losing candidates have no member ID, so no Sansad record can attach to them.
+  assert.equal(getPersonProfile("jaipur-lok-sabha-2024-candidate-row-01")?.sansadMemberId, undefined);
 });

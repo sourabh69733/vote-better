@@ -22,6 +22,8 @@ export interface CivicOffice {
 export interface PersonRecord {
   id: string;
   name: string;
+  // The member ID Digital Sansad gives an MP. It links this person to Sansad records; a name never does.
+  sansadMemberId?: number;
   reviewedOn: string;
 }
 
@@ -130,6 +132,14 @@ export function validateCivicDataset(data: CivicDataset): string[] {
   for (const source of data.sources) {
     if (!/^https:\/\//.test(source.url)) errors.push(`Source ${source.id} needs an HTTPS URL`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(source.checkedOn)) errors.push(`Source ${source.id} needs a checked date`);
+  }
+
+  const memberIds = new Set<number>();
+  for (const { id, sansadMemberId } of data.people) {
+    if (sansadMemberId === undefined) continue;
+    if (!Number.isSafeInteger(sansadMemberId) || sansadMemberId < 1) errors.push(`Person ${id} has an invalid Sansad member ID`);
+    if (memberIds.has(sansadMemberId)) errors.push(`Sansad member ${sansadMemberId} is linked to more than one person`);
+    memberIds.add(sansadMemberId);
   }
 
   const currentSeats = new Set<string>();

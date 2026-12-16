@@ -48,6 +48,7 @@ export interface PublicProfileLink {
 export interface PersonProfile {
   slug: string;
   name: string;
+  sansadMemberId?: number;
   reviewedOn: string;
   officeTerms: OfficeTerm[];
   candidacies: ElectionCandidacy[];
@@ -105,6 +106,7 @@ export function getPersonProfile(slug: string): PersonProfile | null {
   return {
     slug: person.id,
     name: person.name,
+    sansadMemberId: person.sansadMemberId,
     reviewedOn: [person.reviewedOn, ...dataset.sources.filter((source) => sourceIds.has(source.id)).map((source) => source.checkedOn)].sort().at(-1)!,
     officeTerms: terms.map(toOfficeTerm),
     candidacies: candidacies.map(({ election, status, resultDate, votes, sourceId, party }) => ({ election, status, resultDate, votes, sourceId, party })),
@@ -129,6 +131,12 @@ export function getPersonProfile(slug: string): PersonProfile | null {
     } : null,
     career: career.map(({ kind, title, period, sortOn, partyAtEvent, sourceId }) => ({ kind, title, period, sortOn, partyAtEvent, sourceId })),
   };
+}
+
+// The hand-checked person behind a Digital Sansad member, matched by member ID only.
+export function getPersonByMemberId(memberId: number): PersonProfile | null {
+  const person = dataset.people.find((item) => item.sansadMemberId === memberId);
+  return person ? getPersonProfile(person.id) : null;
 }
 
 export function getProfileSource(profile: PersonProfile, id: string): SourceRecord {

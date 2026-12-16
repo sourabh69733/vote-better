@@ -5,6 +5,7 @@ import { lokSabhaOffice } from "./offices";
 export const jaipurRuralPerson: PersonRecord = {
   id: "rao-rajendra-singh",
   name: "Rao Rajendra Singh",
+  sansadMemberId: 5632,
   reviewedOn: "2026-10-03",
 };
 

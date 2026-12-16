@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { adrMoney, findAdrWinner, readAdrWinners } from "@/lib/adr-winners";
-import { listAreaOverviews } from "@/lib/civic-area";
 import { formatShort, requireResults, seatHref, summaryOf } from "@/lib/results";
 import { sortableMpName } from "@/lib/mp-directory";
 import { getMpFunds } from "@/lib/mp-funds";
@@ -10,6 +9,7 @@ import { linkMpToSeat } from "@/lib/mp-seat-link";
 import { NO_QUESTIONS_NOTE, WORK_NOTE, joinList, missingNote, mpWorkRecords } from "@/lib/mp-work";
 import { eciChip, moneyStats, partyOf, resultStats, type ProfileModel, type ProfileMoney, type ProfileStat } from "@/lib/profile-model";
 import { getPublicMp, publicMpFact, type PublicMp, type PublicMpFact } from "@/lib/public-mps";
+import { getPersonByMemberId } from "@/lib/verified-profile";
 import type { ChipSource } from "@/components/profile/SourceChip";
 import ProfileView from "@/components/profile/ProfileView";
 
@@ -60,7 +60,7 @@ export default async function MpProfilePage({ params }: PageProps) {
   const winner = link.status === "won-2024" ? link.candidate : null;
   const seat = link.status === "unlinked" ? undefined : link.seat;
   const eci = winner ? eciChip(data, winner, day(winner.reviewedAt)) : undefined;
-  const curated = listAreaOverviews().flatMap(({ links }) => links).find((item) => item.person.name.toLowerCase() === name.toLowerCase())?.person;
+  const curated = getPersonByMemberId(profile.memberId);
   const seatLine = `${profile.constituency}, ${profile.state}`;
   const terms = positions.filter((position) => lokSabhaTerm.test(position.title)).length;
   const educationText = text(education)?.replace(/^[\s;,.]+|[\s;,]+$/g, "") || undefined;
