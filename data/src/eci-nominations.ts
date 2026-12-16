@@ -80,13 +80,15 @@ export function seatListUrl(target: NominationTarget, election: string, state: s
   return `${PORTAL}/CandidateCustomFilter?${query}`;
 }
 
+const CHANGED = "the list changed while it was being read";
+
 // Every page of one list. The portal pages ten cards at a time and repeats its counters on each page.
 async function readList(fetchPage: Fetcher, url: (page: number) => string, expected: (counts: NominationCounts) => number) {
   const cards: NominationCard[] = [];
   let counts: NominationCounts | undefined;
   for (let page = 1; page <= 100; page++) {
     const parsed = parseNominationPage(await fetchPage(url(page)));
-    if (counts && !isDeepStrictEqual(counts, parsed.counts)) throw new Error("the list changed while it was being read; try again");
+    if (counts && !isDeepStrictEqual(counts, parsed.counts)) throw new Error(CHANGED);
     counts = parsed.counts;
     cards.push(...parsed.cards);
     if (!parsed.cards.length || cards.length >= expected(counts)) break;
@@ -95,14 +97,20 @@ async function readList(fetchPage: Fetcher, url: (page: number) => string, expec
   return { cards, counts: counts! };
 }
 
-export async function collectSeat(fetchPage: Fetcher, target: NominationTarget, election: string, state: string, seat: { number: number; name: string }, phase: number): Promise<NominationSeat> {
+// A seat in the state's list, before its nominations are read.
+export interface ListedSeat { election: string; state: string; stateName: string; phase: number; number: number; name: string }
+
+// Before anyone files, a seat has no cards and every counter is zero; it is published with an empty list.
+export async function collectSeat(fetchPage: Fetcher, target: NominationTarget, seat: ListedSeat): Promise<NominationSeat> {
+  const { election, state, stateName, phase } = seat;
   const all = await readList(fetchPage, (page) => seatListUrl(target, election, state, seat.number, phase, "", page), (counts) => counts.all);
-  const contesting = await readList(fetchPage, (page) => seatListUrl(target, election, state, seat.number, phase, "100", page), (counts) => counts.contesting);
-  const cards = [...all.cards, ...contesting.cards];
-  const stray = cards.find((card) => card.constituency.toUpperCase() !== seat.name.toUpperCase() || card.state !== cards[0].state);
+  // With no contesting candidate on the counter there is no list to read.
+  const contesting = all.counts.contesting
+    ? await readList(fetchPage, (page) => seatListUrl(target, election, state, seat.number, phase, "100", page), (counts) => counts.contesting)
+    : { cards: [], counts: all.counts };
+  if (!isDeepStrictEqual(all.counts, contesting.counts)) throw new Error(CHANGED);
+  const stray = [...all.cards, ...contesting.cards].find((card) => card.constituency.toUpperCase() !== seat.name.toUpperCase() || card.state.toUpperCase() !== stateName.toUpperCase());
   if (stray) throw new Error(`seat ${seat.number} ${seat.name} lists a card for ${stray.constituency}, ${stray.state}`);
-  const stateName = cards[0]?.state;
-  if (!stateName) throw new Error(`seat ${seat.number} ${seat.name} has no nominations yet`);
   const name = readableName(seat.name);
   const { contesting: _contesting, ...papers } = all.counts;
   return {
@@ -120,10 +128,10 @@ export async function collectNominations(fetchPage: Fetcher, target: NominationT
     const { number, kind, type, database } = codes(contest.election);
     for (const state of contest.states) {
       const before = seats.length;
-      const { phases } = parseStatePage(await fetchPage(statePageUrl(target, contest.election, state)), state);
+      const { name, phases } = parseStatePage(await fetchPage(statePageUrl(target, contest.election, state)), state);
       for (const { id } of phases) {
         const options = parseSeatOptions(await fetchPage(`${PORTAL}/allConstList/${state}/${number}/${kind}/${database}/${type}/${id}`));
-        for (const option of options) seats.push(await collectSeat(fetchPage, target, contest.election, state, option, id));
+        for (const option of options) seats.push(await collectSeat(fetchPage, target, { election: contest.election, state, stateName: name, phase: id, ...option }));
       }
       if (seats.length === before) throw new Error(`${contest.election} lists no seats for ${state}`);
     }

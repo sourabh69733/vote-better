@@ -115,6 +115,20 @@ test("collects every page of every seat and checks the totals", async () => {
   await assert.rejects(collectNominations(portal(3).fetchPage, target), /read 2 cards .* counts 3/);
 });
 
+test("publishes a seat where nobody has filed yet with an empty list, and does not ask for its final list", async () => {
+  const requested: string[] = [];
+  const [seat] = await collectNominations(async (url) => {
+    requested.push(url);
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.startsWith("/allConstList/")) return '<option value="9">THATTANCHAVADY</option>';
+    return searchParams.has("constId") ? page([]) : statePage("U07");
+  }, target);
+  assert.equal(requested.length, 3);
+  assert.deepEqual([seat.name, seat.state, seat.stateSlug], ["Thattanchavady", "Puducherry", "puducherry"]);
+  assert.deepEqual(seat.papers, { all: 0, accepted: 0, rejected: 0, withdrawn: 0 });
+  assert.deepEqual(seat.candidates, []);
+});
+
 test("asks for seats under the portal's phase id, not the phase's place in the schedule", async () => {
   const [seat] = await collectNominations(portal(2, 3).fetchPage, target);
   assert.equal(seat.candidates.length, 12);

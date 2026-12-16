@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
 import { BODY_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
-import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
+import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, seatProgress, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 
 const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
@@ -49,10 +49,12 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         <Eyebrow>{BODY_LABEL[election.body]} · {KIND_LABEL[seat.kind]} {seat.number} · {seat.state}</Eyebrow>
         <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">{seat.name}</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">
+          {papers.all === 0 ? <><strong className="text-ink">Nobody has filed a nomination here yet.</strong> Names appear here after candidates file their papers with the returning officer.</> : <>
           <strong className="text-ink">
             {ballot.length ? `${ballot.length} ${ballot.length === 1 ? "candidate" : "candidates"} ${voted ? (ballot.length === 1 ? "was" : "were") : (ballot.length === 1 ? "is" : "are")} on the ballot.` : "No candidate is on the ballot yet."}
           </strong>{" "}
           {papers.all} nomination papers were filed: {papers.accepted} accepted, {papers.rejected} rejected and {papers.withdrawn} withdrawn. One person can file up to four papers.
+          </>}
         </p>
         {election.polls.length > 0 && (
           <p className="mt-2 text-sm text-muted">
@@ -80,10 +82,10 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         </section>
       )}
 
-      <NotCollected title="Age, education, assets and criminal cases are not shown yet." className="mt-8">
+      {seat.candidates.length > 0 && <NotCollected title="Age, education, assets and criminal cases are not shown yet." className="mt-8">
         They come from each candidate&apos;s sworn affidavit. This site will add them once each affidavit has been checked by hand.
         Until then, <a href={seat.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">read the affidavits on ECI&apos;s portal ↗</a>
-      </NotCollected>
+      </NotCollected>}
 
       {out.length > 0 && (
         <details className="mt-8 rounded-2xl border border-line bg-surface">
@@ -119,7 +121,7 @@ export function NominationSeats({ electionId, nominations }: { electionId: strin
       <SectionHeading id="candidates-heading" title="Candidates" lead={`Who filed nominations in each seat, and who is on the ballot. From ECI, last changed here on ${formatDay(nominations.changedOn)}.`} />
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {nominations.seats.map((seat) => {
-          const { ballot } = candidateGroups(seat);
+          const progress = seatProgress(seat);
           return (
             <li key={`${seat.stateSlug}/${seat.slug}`}>
               <Link href={nominationSeatHref(electionId, seat)} className="group flex items-center justify-between gap-3 rounded-2xl border border-line-soft bg-surface p-4 hover:border-line-strong">
@@ -128,7 +130,7 @@ export function NominationSeats({ electionId, nominations }: { electionId: strin
                   <span className="block truncate text-sm text-body">{KIND_LABEL[seat.kind]}, {seat.state}</span>
                 </span>
                 <span className="shrink-0 text-right text-sm text-muted">
-                  <span className="block text-lg font-semibold tabular-nums text-ink">{ballot.length}</span>on the ballot
+                  <span className="block text-lg font-semibold tabular-nums text-ink">{progress.count || "None"}</span>{progress.label}
                 </span>
               </Link>
             </li>

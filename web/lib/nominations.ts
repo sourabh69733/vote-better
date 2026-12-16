@@ -97,6 +97,14 @@ export function contestingCount(seat: NominationSeat) {
   return seat.candidates.filter((candidate) => candidate.status === "contesting").length;
 }
 
+// How far a seat's list has got, for one line in a list of seats. Before the final list is out
+// nobody is on the ballot, so it counts the people who have filed and are still in.
+export function seatProgress(seat: NominationSeat): { count: number; label: string } {
+  const { ballot, pending } = candidateGroups(seat);
+  if (ballot.length) return { count: ballot.length, label: "on the ballot" };
+  return { count: pending.length, label: pending.length ? "filed so far" : "filed yet" };
+}
+
 // Candidates grouped the way the page shows them: the ballot first, then those still waiting, then those out.
 export function candidateGroups(seat: NominationSeat) {
   const by = (...statuses: CandidateStatus[]) => seat.candidates.filter((candidate) => statuses.includes(candidate.status));

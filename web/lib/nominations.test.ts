@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, validateNominations } from "./nominations";
+import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, seatProgress, validateNominations } from "./nominations";
 
 test("the October 2026 bye-election candidate lists load and pass validation", () => {
   assert.ok(nominationElectionIds().includes("bye-elections-october-2026"));
@@ -23,4 +23,20 @@ test("validation rejects a list with a gap in the ballot numbers", () => {
   broken.seats[0].candidates[1].ballot = 9;
   assert.throws(() => validateNominations(broken, "bye-elections-october-2026"), /ballot numbers/);
   assert.throws(() => validateNominations(broken, "another-election"), /not for another-election/);
+});
+
+test("a seat's progress line never calls people who only filed \"on the ballot\"", () => {
+  const seat = structuredClone(findNominationSeat("bye-elections-october-2026", "puducherry", "thattanchavady")!);
+  const ballot = seat.candidates.filter((candidate) => candidate.status === "contesting").length;
+  assert.deepEqual(seatProgress(seat), { count: ballot, label: "on the ballot" });
+  const filed = { ...seat, candidates: seat.candidates.map((candidate, index) => ({ ...candidate, status: index ? "filed" as const : "withdrawn" as const, ballot: null })) };
+  assert.deepEqual(seatProgress(filed), { count: seat.candidates.length - 1, label: "filed so far" });
+  const empty = { ...seat, papers: { all: 0, accepted: 0, rejected: 0, withdrawn: 0 }, candidates: [] };
+  assert.deepEqual(seatProgress(empty), { count: 0, label: "filed yet" });
+});
+
+test("a seat where nobody has filed yet is valid", () => {
+  const data = structuredClone(loadNominations("bye-elections-october-2026")!);
+  Object.assign(data.seats[0], { candidates: [], papers: { all: 0, accepted: 0, rejected: 0, withdrawn: 0 } });
+  assert.doesNotThrow(() => validateNominations(data, "bye-elections-october-2026"));
 });
