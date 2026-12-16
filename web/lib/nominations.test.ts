@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, seatPoll, seatProgress, validateNominations } from "./nominations";
+import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, seatPoll, seatProgress, statusLabel, validateNominations } from "./nominations";
 
 test("the October 2026 bye-election candidate lists load and pass validation", () => {
   assert.ok(nominationElectionIds().includes("bye-elections-october-2026"));
@@ -57,4 +57,17 @@ test("a seat in a phased election gets its own poll day, and never a guess", () 
   assert.equal(seatPoll({ polls }, {}), undefined);
   assert.equal(seatPoll({ polls }, { phase: 3 }), undefined);
   assert.equal(seatPoll({ polls: [{ date: "2027-02-14" }] }, {})?.date, "2027-02-14");
+});
+
+test("an accepted paper left off the final list is out, not still being checked", () => {
+  const seat = structuredClone(findNominationSeat("bye-elections-october-2026", "puducherry", "thattanchavady")!);
+  const spare = { ...seat.candidates[0], party: "Independent", status: "accepted" as const, ballot: null };
+  seat.candidates.push(spare);
+  const groups = candidateGroups(seat);
+  assert.deepEqual(groups.pending, []);
+  assert.ok(groups.out.includes(spare));
+  assert.equal(statusLabel(spare, true).label, "Not on final list");
+  const before = candidateGroups({ ...seat, candidates: [spare] });
+  assert.deepEqual([before.pending, before.out], [[spare], []]);
+  assert.equal(statusLabel(spare, false).label, "Accepted");
 });

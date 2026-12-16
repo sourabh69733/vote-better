@@ -52,6 +52,11 @@ export const CANDIDATE_STATUS: Record<CandidateStatus, { label: string; meaning:
   rejected: { label: "Rejected", meaning: "Every nomination paper was rejected at scrutiny. Not on the ballot." },
 };
 
+export const NOT_ON_FINAL_LIST = {
+  label: "Not on final list",
+  meaning: "ECI accepted this nomination, but the final list leaves it out. This happens when one person files under two parties, or for a party and as an independent, and stands under only one.",
+};
+
 const STATUSES = Object.keys(CANDIDATE_STATUS);
 const directory = () => join(process.cwd(), "records", "imported", "nominations");
 
@@ -122,7 +127,17 @@ export function seatProgress(seat: NominationSeat): { count: number | null; labe
 }
 
 // Candidates grouped the way the page shows them: the ballot first, then those still waiting, then those out.
+// Once the final list is out nobody is waiting: an accepted paper that is not on it is out. That happens
+// when one person files for a party and again as an independent, and stands under only one of the two.
 export function candidateGroups(seat: NominationSeat) {
   const by = (...statuses: CandidateStatus[]) => seat.candidates.filter((candidate) => statuses.includes(candidate.status));
-  return { ballot: by("contesting"), pending: by("accepted", "filed"), out: by("withdrawn", "rejected") };
+  const ballot = by("contesting");
+  const waiting = by("accepted", "filed");
+  const gone = by("withdrawn", "rejected");
+  return ballot.length ? { ballot, pending: [], out: [...waiting, ...gone] } : { ballot, pending: waiting, out: gone };
+}
+
+// The label beside a candidate who is not on the ballot.
+export function statusLabel(candidate: NominationCandidate, finalListOut: boolean) {
+  return finalListOut && (candidate.status === "accepted" || candidate.status === "filed") ? NOT_ON_FINAL_LIST : CANDIDATE_STATUS[candidate.status];
 }

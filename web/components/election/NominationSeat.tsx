@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
 import { BODY_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
-import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, seatPoll, seatProgress, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
+import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, NOT_ON_FINAL_LIST, seatPoll, seatProgress, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 
 const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
@@ -21,8 +21,8 @@ function BallotCard({ candidate }: { candidate: NominationCandidate }) {
   );
 }
 
-function OtherRow({ candidate }: { candidate: NominationCandidate }) {
-  const status = CANDIDATE_STATUS[candidate.status];
+function OtherRow({ candidate, finalListOut }: { candidate: NominationCandidate; finalListOut: boolean }) {
+  const status = statusLabel(candidate, finalListOut);
   return (
     <li className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
       <span className="min-w-0">
@@ -95,7 +95,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         <section className="mt-8" aria-labelledby="pending-heading">
           <SectionHeading id="pending-heading" title="Still being checked" lead="Their nominations are filed or accepted, but the final list is not out yet." />
           <ul className="mt-4 divide-y divide-line-soft rounded-2xl border border-line-soft bg-surface">
-            {pending.map((candidate) => <OtherRow key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} />)}
+            {pending.map((candidate) => <OtherRow key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} finalListOut={ballot.length > 0} />)}
           </ul>
         </section>
       )}
@@ -111,7 +111,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         <details className="mt-8 rounded-2xl border border-line bg-surface">
           <summary className="cursor-pointer px-5 py-4 font-semibold text-ink">Not on the ballot ({out.length})</summary>
           <ul className="divide-y divide-line-soft border-t border-line-soft">
-            {out.map((candidate) => <OtherRow key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} />)}
+            {out.map((candidate) => <OtherRow key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} finalListOut={ballot.length > 0} />)}
           </ul>
         </details>
       )}
@@ -119,7 +119,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
       <details className="mt-4 rounded-2xl border border-line bg-surface text-sm">
         <summary className="cursor-pointer px-5 py-4 font-semibold text-ink">What these words mean</summary>
         <dl className="grid gap-3 border-t border-line-soft px-5 py-4">
-          {Object.values(CANDIDATE_STATUS).map((status) => (
+          {[...Object.values(CANDIDATE_STATUS), NOT_ON_FINAL_LIST].map((status) => (
             <div key={status.label}><dt className="font-semibold text-ink">{status.label}</dt><dd className="text-body">{status.meaning}</dd></div>
           ))}
         </dl>
