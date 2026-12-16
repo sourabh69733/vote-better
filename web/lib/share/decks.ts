@@ -2,10 +2,10 @@
 // carousels and reels. Every template runs the same way for every seat and party, and every
 // frame carries its source. No photos, no predictions, no opinion about anyone.
 
-import { formatDay } from "../elections";
+import { electionStatus, formatDay, todayIso, type Election } from "../elections";
 import { elections as calendar } from "../../records/elections";
 import { heldByeElections } from "../../records/held-bye-elections";
-import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
+import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
 import { partyColor } from "../party-colors";
 import type { Scene, Story } from "../scenes";
 
@@ -194,18 +194,18 @@ function closestDeck(id: ResultElectionId, stateSlug: string): Deck | null {
 }
 
 // A state that votes next: who won last time, by seats and votes, the closest fight, the seats that have
-// voted again since, and turnout. Built only from the last result and official notices.
-function upcomingDeck(electionId: string): Deck | null {
-  const election = calendar.find((item) => item.id === electionId);
-  const last = election && previousResult(election);
-  if (!election || !last || election.countingOn) return null;
+// voted again since, and turnout. Built only from the last result and official notices. ECI sets the counting
+// day along with the poll days, so the deck lasts until the votes are counted, not until that day is known.
+export function upcomingDeck(election: Election, today = todayIso()): Deck | null {
+  const last = previousResult(election);
+  if (!last || electionStatus(election, today) === "counted") return null;
   const state = election.states.join(", ");
   const year = last.election.countingOn!.slice(0, 4);
   const nextYear = (election.polls[0]?.date ?? election.termEndsOn ?? "").slice(0, 4);
   const results = last.results;
   const total = results.seats.length;
   const source = resultSource(results);
-  const top = last.parties.filter((party) => party.seats > 0).slice(0, 4);
+  const top = leadingParties(last.parties);
   const margins = marginsInState(results, results.seats[0].stateSlug).reverse();
   const closest = margins[0];
   const closestWinner = closest && seatWinner(closest.seat);
@@ -322,7 +322,10 @@ export function resolveDeck(parts: readonly string[]): Deck | null {
   if (template === "mp-role" && !id) return mpRoleDeck();
   if (template === "first-time-voter" && !id) return firstTimeVoterDeck();
   if (template === "reps") return id && state && !seat ? repsDeck(id, state) : null;
-  if (template === "upcoming") return id && !state ? upcomingDeck(id) : null;
+  if (template === "upcoming") {
+    const election = calendar.find((item) => item.id === id);
+    return election && !state ? upcomingDeck(election) : null;
+  }
   if (!id || !isResultElection(id) || !state) return null;
   if (template === "seat" && seat) return seatDeck(id, state, seat);
   if (template === "quiz" && seat) return quizDeck(id, state, seat);

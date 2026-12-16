@@ -8,7 +8,7 @@ import ScheduleTimeline from "@/components/election/ScheduleTimeline";
 import SeatFilter from "@/components/election/SeatFilter";
 import { Breadcrumb, Eyebrow, NotCollected } from "@/components/ui";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
-import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
+import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
 import { loadNominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { elections } from "@/records/elections";
@@ -53,8 +53,7 @@ function Sources({ election }: { election: Election }) {
 function LastTime({ election }: { election: Election }) {
   const last = previousResult(election);
   if (!last) return null;
-  // The four biggest by seats, plus any party with a tenth of the vote, so a big vote with few seats shows.
-  const top = last.parties.filter((party, index) => (index < 4 && party.seats > 0) || (party.share ?? 0) >= 10);
+  const top = leadingParties(last.parties);
   const others = last.parties.filter((party) => !top.includes(party));
   const rest = others.reduce((sum, party) => sum + party.seats, 0);
   const restShare = others.reduce((sum, party) => sum + (party.share ?? 0), 0);

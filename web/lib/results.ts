@@ -331,6 +331,12 @@ export function previousResult(election: Pick<Election, "id" | "body" | "states"
   return undefined;
 }
 
+// The parties to name from a last result: the four biggest by seats, plus any with a tenth of the vote,
+// so a big vote with few seats shows.
+export function leadingParties<T extends { seats: number; share: number | null }>(parties: readonly T[]): T[] {
+  return parties.filter((party, index) => (index < 4 && party.seats > 0) || (party.share ?? 0) >= 10);
+}
+
 // The newest published result for a seat within one body: a reviewed bye-election beats the general election.
 export function latestResult(stateSlug: string, seatSlug: string, body: ResultBody) {
   for (const id of RESULT_ELECTIONS) {

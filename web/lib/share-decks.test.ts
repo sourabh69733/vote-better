@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { imagePath, quizOptions, resolveDeck, type Deck } from "./share/decks";
+import { elections } from "../records/elections";
+import { imagePath, quizOptions, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
 const factFrames = (deck: Deck) => deck.scenes.filter((frame) => frame.kind !== "cta" && frame.kind !== "quiz");
 
@@ -69,4 +70,25 @@ test("the my-representatives deck names the MP and MLA for an assembly seat", ()
   assert.equal(deck.link, "/elections/rajasthan-assembly-2023/rajasthan/54-malviya-nagar");
   assert.equal(resolveDeck(["reps", "rajasthan"]), null);
   assert.equal(resolveDeck(["reps", "rajasthan", "999-nowhere"]), null);
+});
+
+test("each 2027 state has a deck, and it outlives the announcement of its dates", () => {
+  for (const state of ["goa", "manipur", "punjab", "uttarakhand", "uttar-pradesh"]) {
+    const deck = resolveDeck(["upcoming", `${state}-assembly-2027`])!;
+    assert.ok(deck, state);
+    assert.ok(factFrames(deck).every((frame) => frame.source), `${state} frames are sourced`);
+  }
+  const punjab = elections.find((election) => election.id === "punjab-assembly-2027")!;
+  const announced = { ...punjab, announcedOn: "2027-01-08", polls: [{ date: "2027-02-14" }], countingOn: "2027-03-10" };
+  const deck = upcomingDeck(announced, "2027-01-09");
+  const cover = deck?.scenes[0];
+  assert.ok(cover?.kind === "cover" && cover.subtitle.startsWith("Polling from 14 Feb 2027."));
+  assert.ok(upcomingDeck(announced, "2027-03-10"));
+  assert.equal(upcomingDeck(announced, "2027-03-11"), null);
+});
+
+test("a party with a tenth of the vote is named even with few seats", () => {
+  const list = resolveDeck(["upcoming", "uttar-pradesh-assembly-2027"])!.scenes[1];
+  assert.ok(list.kind === "list");
+  assert.deepEqual(list.rows.map((row) => row.label), ["Bharatiya Janata Party", "Samajwadi Party", "Apna Dal (Soneylal)", "Rashtriya Lok Dal", "Bahujan Samaj Party"]);
 });
