@@ -41,6 +41,19 @@ export default function NominationSeat({ election, nominations, seat }: { electi
   const status = electionStatus(election, todayIso());
   const voted = status === "counting" || status === "counted";
   const days = election.polls.map((poll) => formatDay(poll.date)).join(", ");
+
+  function summary() {
+    if (!papers) return <><strong className="text-ink">This seat&apos;s list is not here yet.</strong> This site could not read it from ECI.</>;
+    if (!papers.all) return <><strong className="text-ink">Nobody has filed a nomination here yet.</strong> Names appear here after candidates file their papers with the returning officer.</>;
+    const [people, verb] = ballot.length === 1 ? ["candidate", voted ? "was" : "is"] : ["candidates", voted ? "were" : "are"];
+    return (
+      <>
+        <strong className="text-ink">{ballot.length ? `${ballot.length} ${people} ${verb} on the ballot.` : "No candidate is on the ballot yet."}</strong>{" "}
+        {papers.all} nomination papers were filed: {papers.accepted} accepted, {papers.rejected} rejected and {papers.withdrawn} withdrawn. One person can file up to four papers.
+      </>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
       <Breadcrumb items={[{ href: "/elections", label: "Elections" }, { href: `/elections/${election.id}`, label: election.name }]} />
@@ -48,14 +61,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
       <header className="mt-6">
         <Eyebrow>{BODY_LABEL[election.body]} · {KIND_LABEL[seat.kind]} {seat.number} · {seat.state}</Eyebrow>
         <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">{seat.name}</h1>
-        <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">
-          {papers.all === 0 ? <><strong className="text-ink">Nobody has filed a nomination here yet.</strong> Names appear here after candidates file their papers with the returning officer.</> : <>
-          <strong className="text-ink">
-            {ballot.length ? `${ballot.length} ${ballot.length === 1 ? "candidate" : "candidates"} ${voted ? (ballot.length === 1 ? "was" : "were") : (ballot.length === 1 ? "is" : "are")} on the ballot.` : "No candidate is on the ballot yet."}
-          </strong>{" "}
-          {papers.all} nomination papers were filed: {papers.accepted} accepted, {papers.rejected} rejected and {papers.withdrawn} withdrawn. One person can file up to four papers.
-          </>}
-        </p>
+        <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">{summary()}</p>
         {election.polls.length > 0 && (
           <p className="mt-2 text-sm text-muted">
             {voted ? `Voted on ${days}. Results are not on this site yet. ` : `Polling on ${days}.`}
@@ -63,6 +69,14 @@ export default function NominationSeat({ election, nominations, seat }: { electi
           </p>
         )}
       </header>
+
+      {seat.unreadSince && (
+        <p role="note" className="mt-6 rounded-2xl border border-you/30 bg-you-soft/40 p-4 text-sm leading-6 text-body">
+          <strong className="text-ink">{papers ? "This list may be out of date." : "ECI's list could not be read."}</strong>{" "}
+          {papers ? `ECI's list for this seat could not be read since ${formatDay(seat.unreadSince)}, so this is the last one this site read. ` : `This site has been trying since ${formatDay(seat.unreadSince)}. `}
+          <a href={seat.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See ECI&apos;s list ↗</a>
+        </p>
+      )}
 
       {ballot.length > 0 && (
         <section className="mt-8" aria-labelledby="ballot-heading">
@@ -82,10 +96,12 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         </section>
       )}
 
-      {seat.candidates.length > 0 && <NotCollected title="Age, education, assets and criminal cases are not shown yet." className="mt-8">
-        They come from each candidate&apos;s sworn affidavit. This site will add them once each affidavit has been checked by hand.
-        Until then, <a href={seat.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">read the affidavits on ECI&apos;s portal ↗</a>
-      </NotCollected>}
+      {seat.candidates.length > 0 && (
+        <NotCollected title="Age, education, assets and criminal cases are not shown yet." className="mt-8">
+          They come from each candidate&apos;s sworn affidavit. This site will add them once each affidavit has been checked by hand.
+          Until then, <a href={seat.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">read the affidavits on ECI&apos;s portal ↗</a>
+        </NotCollected>
+      )}
 
       {out.length > 0 && (
         <details className="mt-8 rounded-2xl border border-line bg-surface">
@@ -128,9 +144,10 @@ export function NominationSeats({ electionId, nominations }: { electionId: strin
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink group-hover:underline">{seat.name}</span>
                   <span className="block truncate text-sm text-body">{KIND_LABEL[seat.kind]}, {seat.state}</span>
+                  {seat.unreadSince && seat.papers && <span className="mt-1 block text-xs font-semibold text-you">May be out of date, not re-read since {formatDay(seat.unreadSince)}</span>}
                 </span>
                 <span className="shrink-0 text-right text-sm text-muted">
-                  <span className="block text-lg font-semibold tabular-nums text-ink">{progress.count || "None"}</span>{progress.label}
+                  {progress.count !== null && <span className="block text-lg font-semibold tabular-nums text-ink">{progress.count || "None"}</span>}{progress.label}
                 </span>
               </Link>
             </li>

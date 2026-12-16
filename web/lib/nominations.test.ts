@@ -39,4 +39,14 @@ test("a seat where nobody has filed yet is valid", () => {
   const data = structuredClone(loadNominations("bye-elections-october-2026")!);
   Object.assign(data.seats[0], { candidates: [], papers: { all: 0, accepted: 0, rejected: 0, withdrawn: 0 } });
   assert.doesNotThrow(() => validateNominations(data, "bye-elections-october-2026"));
+  assert.equal(seatProgress(data.seats[0]).label, "filed yet");
+});
+
+test("a seat that could not be read must be marked, and is never shown as a zero", () => {
+  const data = structuredClone(loadNominations("bye-elections-october-2026")!);
+  Object.assign(data.seats[0], { candidates: [], papers: null });
+  assert.throws(() => validateNominations(data, "bye-elections-october-2026"), /not marked as unread/);
+  data.seats[0].unreadSince = "2026-09-20";
+  assert.doesNotThrow(() => validateNominations(data, "bye-elections-october-2026"));
+  assert.deepEqual(seatProgress(data.seats[0]), { count: null, label: "List not read yet" });
 });

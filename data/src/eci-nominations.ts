@@ -33,8 +33,11 @@ export interface NominationSeat {
   sourceName: string;
   slug: string;
   sourceUrl: string;
-  papers: Omit<NominationCounts, "contesting">;
+  // Null when this seat's list has never been read; its candidates are then empty.
+  papers: Omit<NominationCounts, "contesting"> | null;
   candidates: SeatCandidate[];
+  // Set when the list could not be read: the day that began. The seat then holds the last list that was read.
+  unreadSince?: string;
 }
 
 export interface NominationPublication {
@@ -111,38 +114,100 @@ export async function collectSeat(fetchPage: Fetcher, target: NominationTarget, 
   if (!isDeepStrictEqual(all.counts, contesting.counts)) throw new Error(CHANGED);
   const stray = [...all.cards, ...contesting.cards].find((card) => card.constituency.toUpperCase() !== seat.name.toUpperCase() || card.state.toUpperCase() !== stateName.toUpperCase());
   if (stray) throw new Error(`seat ${seat.number} ${seat.name} lists a card for ${stray.constituency}, ${stray.state}`);
-  const name = readableName(seat.name);
   const { contesting: _contesting, ...papers } = all.counts;
+  return { ...seatDetails(target, seat), papers, candidates: seatCandidates(all.cards, contesting.cards, readableName) };
+}
+
+// Every seat the portal lists for the election, by phase.
+async function listSeats(fetchPage: Fetcher, target: NominationTarget): Promise<ListedSeat[]> {
+  const seats: ListedSeat[] = [];
+  for (const { election, states } of target.contests) {
+    const { number, kind, type, database } = codes(election);
+    for (const state of states) {
+      const before = seats.length;
+      const { name, phases } = parseStatePage(await fetchPage(statePageUrl(target, election, state)), state);
+      for (const { id } of phases) {
+        const options = parseSeatOptions(await fetchPage(`${PORTAL}/allConstList/${state}/${number}/${kind}/${database}/${type}/${id}`));
+        for (const option of options) seats.push({ election, state, stateName: name, phase: id, ...option });
+      }
+      if (seats.length === before) throw new Error(`${election} lists no seats for ${state}`);
+    }
+  }
+  return seats;
+}
+
+// A seat's fixed details, the same whether or not its list could be read.
+function seatDetails(target: NominationTarget, seat: ListedSeat) {
+  const name = readableName(seat.name);
   return {
-    kind: codes(election).kind === "PC" ? "lok-sabha" : "assembly",
-    state: stateName, stateSlug: slugify(stateName), number: seat.number, name, sourceName: seat.name, slug: slugify(name),
-    sourceUrl: seatListUrl(target, election, state, seat.number, phase, ""),
-    papers,
-    candidates: seatCandidates(all.cards, contesting.cards, readableName),
+    kind: codes(seat.election).kind === "PC" ? "lok-sabha" as const : "assembly" as const,
+    state: seat.stateName, stateSlug: slugify(seat.stateName), number: seat.number, name, sourceName: seat.name, slug: slugify(name),
+    sourceUrl: seatListUrl(target, seat.election, seat.state, seat.number, seat.phase, ""),
   };
 }
 
-export async function collectNominations(fetchPage: Fetcher, target: NominationTarget): Promise<NominationSeat[]> {
-  const seats: NominationSeat[] = [];
-  for (const contest of target.contests) {
-    const { number, kind, type, database } = codes(contest.election);
-    for (const state of contest.states) {
-      const before = seats.length;
-      const { name, phases } = parseStatePage(await fetchPage(statePageUrl(target, contest.election, state)), state);
-      for (const { id } of phases) {
-        const options = parseSeatOptions(await fetchPage(`${PORTAL}/allConstList/${state}/${number}/${kind}/${database}/${type}/${id}`));
-        for (const option of options) seats.push(await collectSeat(fetchPage, target, { election: contest.election, state, stateName: name, phase: id, ...option }));
+export interface NominationCollection {
+  seats: NominationSeat[];
+  // Seats whose list could not be read this time, and why. Each is in seats too, marked with unreadSince.
+  unread: { seat: string; reason: string }[];
+}
+
+const PASSES = 3;
+const GIVE_UP_AFTER = 5;
+const seatKey = (seat: Pick<NominationSeat, "stateSlug" | "kind" | "number">) => `${seat.stateSlug}/${seat.kind}/${seat.number}`;
+
+// Reads every seat. During filing hours some lists change while they are read, so a seat that fails is
+// tried again after the others, up to three times in all. One that still fails keeps its last list from
+// `previous` and is marked; it never stops the rest. The run fails only if no seat could be read.
+export async function collectNominations(fetchPage: Fetcher, target: NominationTarget, { previous = [], today }: { previous?: readonly NominationSeat[]; today: string }): Promise<NominationCollection> {
+  const listed = await listSeats(fetchPage, target);
+  const last = new Map(previous.map((seat) => [seatKey(seat), seat]));
+  const read = new Map<ListedSeat, NominationSeat>();
+  const reasons = new Map<ListedSeat, string>();
+
+  for (let pass = 1; pass <= PASSES; pass++) {
+    let failuresInARow = 0;
+    const pending = listed.filter((seat) => !read.has(seat));
+    for (const listing of [...pending.filter((seat) => !reasons.has(seat)), ...pending.filter((seat) => reasons.has(seat))]) {
+      // The portal is down or has changed; asking for hundreds more seats would only use up the run's time.
+      if (failuresInARow === GIVE_UP_AFTER) break;
+      try {
+        const seat = await collectSeat(fetchPage, target, listing);
+        const before = last.get(seatKey(seat))?.papers?.all;
+        if (before && !seat.papers!.all) throw new Error(`the portal now counts no nominations, after ${before} before`);
+        read.set(listing, seat);
+        failuresInARow = 0;
+      } catch (error) {
+        reasons.set(listing, error instanceof Error ? error.message : String(error));
+        failuresInARow++;
       }
-      if (seats.length === before) throw new Error(`${contest.election} lists no seats for ${state}`);
     }
   }
+  if (!read.size) throw new Error(`no seat could be read: ${[...reasons.values()][0]}`);
+
+  const unread: NominationCollection["unread"] = [];
+  const seats = listed.map((listing): NominationSeat => {
+    const seat = read.get(listing);
+    if (seat) return seat;
+    const details = seatDetails(target, listing);
+    const before = last.get(seatKey(details));
+    unread.push({ seat: details.name, reason: reasons.get(listing) ?? "not tried, because the portal kept failing" });
+    return { ...details, papers: before?.papers ?? null, candidates: before?.candidates ?? [], unreadSince: before?.unreadSince ?? today };
+  });
+  const found = new Set(seats.map(seatKey));
+  for (const seat of previous) {
+    if (found.has(seatKey(seat))) continue;
+    unread.push({ seat: seat.name, reason: "missing from the portal's list of seats" });
+    seats.push({ ...seat, unreadSince: seat.unreadSince ?? today });
+  }
+
   const keys = new Set<string>();
   for (const seat of seats) {
     const key = `${seat.stateSlug}/${seat.slug}`;
     if (keys.has(key)) throw new Error(`two seats share the address ${key}`);
     keys.add(key);
   }
-  return seats.sort((a, b) => a.state.localeCompare(b.state) || a.kind.localeCompare(b.kind) || a.number - b.number);
+  return { seats: seats.sort((a, b) => a.state.localeCompare(b.state) || a.kind.localeCompare(b.kind) || a.number - b.number), unread };
 }
 
 export function buildPublication(target: NominationTarget, seats: NominationSeat[], today: string): NominationPublication {
@@ -160,6 +225,25 @@ export function buildPublication(target: NominationTarget, seats: NominationSeat
 
 const outputDirectory = fileURLToPath(new URL("../../web/records/imported/nominations/", import.meta.url));
 export const nominationFile = (electionId: string, directory = outputDirectory) => path.join(directory, `${electionId}.json`);
+
+// The seats in the election's file, or none if it has not been collected before.
+export async function readPublishedSeats(electionId: string, directory = outputDirectory): Promise<NominationSeat[]> {
+  const text = await readFile(nominationFile(electionId, directory), "utf8").catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  return text === null ? [] : (JSON.parse(text) as NominationPublication).seats;
+}
+
+// What the run log says: partial, with each seat named, when some lists could not be read.
+export function describeRun({ seats, unread }: NominationCollection): { outcome: "succeeded" | "partial"; items: number; detail: string } {
+  const candidates = seats.reduce((sum, seat) => sum + seat.candidates.length, 0);
+  const contesting = seats.reduce((sum, seat) => sum + seat.candidates.filter((candidate) => candidate.status === "contesting").length, 0);
+  return {
+    outcome: unread.length ? "partial" : "succeeded", items: candidates,
+    detail: `${seats.length} seats, ${candidates} candidates, ${contesting} contesting${unread.length ? `; ${unread.length} not read, last list kept and marked: ${unread.map(({ seat, reason }) => `${seat} (${reason})`).join("; ")}` : ""}`,
+  };
+}
 
 // Writes the election's file unless only the day would change, so an unchanged list opens no pull request.
 export async function writePublication(publication: NominationPublication, directory = outputDirectory): Promise<boolean> {

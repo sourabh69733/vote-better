@@ -24,8 +24,11 @@ export interface NominationSeat {
   sourceName: string;
   slug: string;
   sourceUrl: string;
-  papers: { all: number; accepted: number; rejected: number; withdrawn: number };
+  // Null when ECI's list for this seat has never been read here.
+  papers: { all: number; accepted: number; rejected: number; withdrawn: number } | null;
   candidates: NominationCandidate[];
+  // Set when ECI's list could not be read: the day that began. The candidates are then the last list read.
+  unreadSince?: string;
 }
 
 export interface Nominations {
@@ -58,6 +61,8 @@ export function validateNominations(value: unknown, electionId: string): asserts
     if (addresses.has(key)) throw new Error(`${electionId} lists ${key} twice`);
     addresses.add(key);
     if (!seat.sourceUrl.startsWith("https://")) throw new Error(`${electionId} ${key} has no source link`);
+    if (seat.unreadSince !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(seat.unreadSince)) throw new Error(`${electionId} ${key} has a malformed unread day`);
+    if (!seat.papers && (!seat.unreadSince || seat.candidates.length)) throw new Error(`${electionId} ${key} has no counts but is not marked as unread`);
     const ballots = seat.candidates.filter((candidate) => candidate.status === "contesting").map((candidate) => candidate.ballot);
     if (ballots.some((ballot, index) => ballot !== index + 1)) throw new Error(`${electionId} ${key} ballot numbers are not 1 to ${ballots.length}`);
     for (const candidate of seat.candidates) {
@@ -99,7 +104,8 @@ export function contestingCount(seat: NominationSeat) {
 
 // How far a seat's list has got, for one line in a list of seats. Before the final list is out
 // nobody is on the ballot, so it counts the people who have filed and are still in.
-export function seatProgress(seat: NominationSeat): { count: number; label: string } {
+export function seatProgress(seat: NominationSeat): { count: number | null; label: string } {
+  if (!seat.papers) return { count: null, label: "List not read yet" };
   const { ballot, pending } = candidateGroups(seat);
   if (ballot.length) return { count: ballot.length, label: "on the ballot" };
   return { count: pending.length, label: pending.length ? "filed so far" : "filed yet" };

@@ -17,7 +17,7 @@ import { listCollectedBiographyIds } from "./profile-draft.js";
 import { updateAllMembersFunds } from "./mplads-all-members.js";
 import { collectWorks } from "./mplads-works.js";
 import { AFFIDAVIT_SEATS, collectSeatAffidavits, writeWorklist } from "./eci-affidavits.js";
-import { buildPublication, collectNominations, NOMINATION_TARGETS, portalFetcher, writePublication } from "./eci-nominations.js";
+import { buildPublication, collectNominations, describeRun, NOMINATION_TARGETS, portalFetcher, readPublishedSeats, writePublication } from "./eci-nominations.js";
 import { collectDebates } from "./sansad-debates.js";
 import { collectQuestionArchive } from "./sansad-question-archive.js";
 import { collectQuestions } from "./sansad-questions.js";
@@ -172,12 +172,11 @@ export const registry: SourceDefinition[] = [
     review: "file-export",
     timeoutMinutes: 180,
     async run({ log }) {
-      const seats = await collectNominations(portalFetcher(openBlobStore(`eci-nominations/${target.electionId}/`)), target);
-      const changed = await writePublication(buildPublication(target, seats, new Date().toISOString().slice(0, 10)));
-      const candidates = seats.reduce((sum, seat) => sum + seat.candidates.length, 0);
-      const contesting = seats.reduce((sum, seat) => sum + seat.candidates.filter((candidate) => candidate.status === "contesting").length, 0);
+      const today = new Date().toISOString().slice(0, 10);
+      const collection = await collectNominations(portalFetcher(openBlobStore(`eci-nominations/${target.electionId}/`)), target, { previous: await readPublishedSeats(target.electionId), today });
+      const changed = await writePublication(buildPublication(target, collection.seats, today));
       log(changed ? "list changed; file rewritten" : "no change since the last check");
-      return { outcome: "succeeded", items: candidates, detail: `${seats.length} seats, ${candidates} candidates, ${contesting} contesting` };
+      return describeRun(collection);
     },
   })),
   {
