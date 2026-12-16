@@ -31,7 +31,7 @@ Everything below serves these six screens. Nothing is published that cannot be t
 | Elections | Curated calendar (18 records) stored as database entities; election pages with schedule and seats | No assembly or local body results yet |
 | Seats and areas | 543 Lok Sabha seats, 2 Jaipur areas, PIN preview | Assembly seats, wards, boundaries, "find my area" |
 | Results | Lok Sabha 2024, 2019 and 2014 published and linked as contests and candidacies; each seat shows its history | Assembly results; reviewed aliases for renamed seats |
-| People | 8,359 candidate stubs, 540 MPs (local), 2 curated Jaipur profiles | MLAs, councillors; one profile system instead of two |
+| People | 8,359 candidate stubs, 540 MPs (local), 2 curated Jaipur profiles | MLAs, councillors |
 | Declarations | Jaipur affidavits by hand; scans, portal age and abstract page for Jaipur and Jaipur Rural 2024 (local) | A way to read the figures: OCR failed the Jaipur test, see `data/README.md` |
 | Work | Questions, attendance and debates for all 544 MPs (local until decision 5) | Committees; state assembly work |
 | Outcomes | MPLADS works with milestone badges for the 2 Jaipur MPs, on their profiles, seat pages and area pages | All MPs; MLALAD; ground checks; area timeline |
@@ -122,7 +122,7 @@ Timeline of the schedule, phases, counting. Below it the seats, with a filter fo
 Side by side cards for every candidate in one contest: party, age, education as declared, assets, liabilities, cases as declared, previous contests and results. Every cell has its source chip. No composite score. Sorting only on declared numbers, with the definition shown.
 
 ### 4. Person profile (exists, unify)
-Merge `/people/[slug]` and `/mps/[id]` into one profile model fed by approved facts. Sections in the fixed order from the profile framework. Add a "what this office is for" panel from the Office and Duty entities so the record is read against the job.
+Every person has one profile at `/people/[slug]` (see [one-mp-profile.md](one-mp-profile.md)). Next, feed it from approved facts. Sections in the fixed order from the profile framework. Add a "what this office is for" panel from the Office and Duty entities so the record is read against the job.
 
 ### 5. Work and outcomes (new section in profile, plus `/work/[id]`)
 A vertical timeline. Each entry is a work record: question asked, fund released, work sanctioned, work completed, audit finding. Entries carry one of four badges, each with a strict meaning: announced, sanctioned, completed, verified. Area tags let the same timeline show on the area page as "what happened here".
@@ -147,7 +147,7 @@ Source chips everywhere. A coverage page per area and per person listing what is
 | A. Election as entity (done 2026-10-31; 2022 results for Goa, Manipur, Punjab, Uttarakhand and Uttar Pradesh, which vote in 2027, added 2026-11-06) | `election`, `contest`, `seat` entities in the data layer; calendar records import into them; `/elections/[id]` page; 2024 results attached; 2019 and 2014 published | A Jaipur voter opens the 2024 election page and reaches their seat and winner |
 | B. Unattended sync (scheduled sync, export, data PR and alerts built 2026-11-01; waits on Neon, R2 and Vercel setup, see `docs/operations/deploy.md`) | Scheduled `sync --due`, hosting, alerts, PR publish, single bundle exporter | A week passes with no manual run and the site shows updated "checked on" dates |
 | C. Area first (built 2026-11-01 for Rajasthan; PIN search waits on decision 8) | PIN and map to PC and AC; assembly seats for Rajasthan; area home with three cards and coverage | A Jaipur PIN shows the MP and MLA with sources |
-| D. Deep profiles (questions for all MPs built 2026-11-01, attendance and debates 2026-11-07, all local only; affidavit scans, portal age and abstract pages collected for the two Jaipur seats 2026-11-02, reading the figures still open) | Affidavit adapter for 2024 winners, then all 2024 candidates; Sansad work for all MPs; attendance; unified profile; office duties | Every sitting MP has a filing, work timeline and duties panel |
+| D. Deep profiles (questions for all MPs built 2026-11-01, attendance and debates 2026-11-07, one profile page per MP 2026-12-16, all local only except the checked records of the two Jaipur MPs; affidavit scans, portal age and abstract pages collected for the two Jaipur seats 2026-11-02, reading the figures still open) | Affidavit adapter for 2024 winners, then all 2024 candidates; Sansad work for all MPs; attendance; unified profile; office duties | Every sitting MP has a filing, work timeline and duties panel |
 | E. Candidates during a poll (nomination adapter, seat candidate page and poll-window schedule built 2026-11-01, tried on the October 2026 bye-elections; affidavit fields wait on decision 6) | Nomination adapter (ECI candidate lists), comparison page, poll-window scheduling | Tested end to end on the first announced election after launch (2027 round) |
 | F. Outcomes (MPLADS for the Jaipur MPs built 2026-11-01, shown on the Jaipur seat and area pages) | MPLADS and MLALAD works, milestone badges, area timeline | Jaipur area page lists funded works with status and source |
 | G. City | Rajasthan SEC results, Jaipur wards and councillors, municipal works | The third card on the Jaipur area page is filled |

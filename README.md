@@ -18,11 +18,11 @@ An open-source project to help people in India understand who represents them, w
 | `/seats/[state]/[seat]` | Who won, the margin, every candidate's votes and share, NOTA, turnout, ECI source rows | Public |
 | `/seats/[state]/[seat]/[candidate]` | Each of the 8,359 candidates: party, age, gender, category, votes, margin, rivals, source row | Public |
 | `/areas/[areaId]` | Jaipur and Jaipur Rural Lok Sabha: office holders, 2024 results, relationship map | Public |
-| `/people/[slug]` | Sitting MPs and all 2024 Jaipur candidates: office, results, affidavit details, career, parliamentary work | Public |
+| `/people/[slug]` | One profile per person: office, results, affidavit details, career, parliamentary work. Covers the two Jaipur MPs, the 2024 Jaipur candidates and, at `<name>-<member ID>`, every other MP in the Digital Sansad export | Public for hand-checked people. Other MPs, and the Sansad facts added to hand-checked ones, show only when a local export exists |
 | `/facts/[factId]` | Source trail for each published election fact | Public |
 | `/constitution` | Plain-language Constitution questions, topics and animations | Public, expert review pending |
 | `/rights` | Protest, police, arrest and legal aid guide for Delhi, with BNSS citations | Public, legal review pending |
-| `/mps` | 540 MP profiles from Digital Sansad | Shown only when a local export exists; reuse rights under review |
+| `/mps` | Searchable list of 540 MPs from Digital Sansad, each linking to their `/people` profile. Old `/mps/[memberId]` links redirect there | Shown only when a local export exists; reuse rights under review |
 | `/delhi` | Delhi offices and office holders | Preview data in development; empty in production until a reviewed export is supplied |
 | `/research/*` | PIN lookup and draft MP profiles | Development only |
 
