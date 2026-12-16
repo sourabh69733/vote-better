@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Election, PollDay } from "./elections";
+import type { ResultSeat } from "./results";
 
 // Candidate lists during a poll, collected from ECI's candidate affidavit portal by the
 // eci-nominations-* sources in data/src/registry.ts. One file per election.
@@ -124,6 +125,25 @@ export function seatProgress(seat: NominationSeat): { count: number | null; labe
   const { ballot, pending } = candidateGroups(seat);
   if (ballot.length) return { count: ballot.length, label: "on the ballot" };
   return { count: pending.length, label: pending.length ? "filed so far" : "filed yet" };
+}
+
+// How many of these seats have ECI's final list of candidates.
+export const finalListCount = (seats: readonly NominationSeat[]) => seats.filter((seat) => contestingCount(seat) > 0).length;
+
+export interface SeatArea { key: string; name: string; seats: NominationSeat[] }
+
+// Assembly seats grouped by the Lok Sabha seat they lie in, taken from the same seat number in the last
+// results, so a voter finds their area fast. A seat with no match there is grouped under its state.
+export function groupByArea(seats: readonly NominationSeat[], last: readonly ResultSeat[] = []): SeatArea[] {
+  const parliament = new Map(last.map((seat) => [`${seat.stateSlug}/${seat.number}`, seat.parliament]));
+  const areas = new Map<string, SeatArea>();
+  for (const seat of seats) {
+    const area = seat.kind === "assembly" ? parliament.get(`${seat.stateSlug}/${seat.number}`) : undefined;
+    const key = `${seat.stateSlug}/${area?.slug ?? ""}`;
+    if (!areas.has(key)) areas.set(key, { key, name: area?.name ?? seat.state, seats: [] });
+    areas.get(key)!.seats.push(seat);
+  }
+  return [...areas.values()];
 }
 
 // Candidates grouped the way the page shows them: the ballot first, then those still waiting, then those out.

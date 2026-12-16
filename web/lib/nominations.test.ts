@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { candidateGroups, findNominationSeat, loadNominations, nominationElectionIds, nominationSeatHref, seatPoll, seatProgress, statusLabel, validateNominations } from "./nominations";
+import { candidateGroups, finalListCount, findNominationSeat, groupByArea, loadNominations, nominationElectionIds, nominationSeatHref, seatPoll, seatProgress, statusLabel, validateNominations } from "./nominations";
+import { loadResults } from "./results";
 
 test("the October 2026 bye-election candidate lists load and pass validation", () => {
   assert.ok(nominationElectionIds().includes("bye-elections-october-2026"));
@@ -70,4 +71,18 @@ test("an accepted paper left off the final list is out, not still being checked"
   const before = candidateGroups({ ...seat, candidates: [spare] });
   assert.deepEqual([before.pending, before.out], [[spare], []]);
   assert.equal(statusLabel(spare, false).label, "Accepted");
+});
+
+test("a whole state is grouped by Lok Sabha seat, and no seat is lost", () => {
+  const last = loadResults("uttar-pradesh-assembly-2022")!.seats;
+  const template = findNominationSeat("bye-elections-october-2026", "puducherry", "thattanchavady")!;
+  // The portal's seat carries the same number and state as last time, under a slug of its own.
+  const seats = last.map((seat) => ({ ...template, state: seat.state, stateSlug: seat.stateSlug, number: seat.number!, name: seat.name, slug: seat.name }));
+  const areas = groupByArea(seats, last);
+  assert.equal(areas.length, 80);
+  assert.equal(areas.reduce((sum, area) => sum + area.seats.length, 0), 403);
+  assert.equal(areas[0].name, last[0].parliament!.name);
+  assert.deepEqual(groupByArea([{ ...seats[0], number: 999 }, seats[1]], last).map((area) => area.name), ["Uttar Pradesh", last[1].parliament!.name]);
+  assert.deepEqual(groupByArea(seats).map((area) => [area.name, area.seats.length]), [["Uttar Pradesh", 403]]);
+  assert.equal(finalListCount([template, { ...template, candidates: [] }]), 1);
 });

@@ -2,10 +2,10 @@ import Link from "next/link";
 
 import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
 import { BODY_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
-import { CANDIDATE_STATUS, candidateGroups, nominationSeatHref, NOT_ON_FINAL_LIST, seatPoll, seatProgress, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
+import { CANDIDATE_STATUS, candidateGroups, NOT_ON_FINAL_LIST, seatPoll, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 
-const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
+export const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
 
 function BallotCard({ candidate }: { candidate: NominationCandidate }) {
   return (
@@ -131,33 +131,5 @@ export default function NominationSeat({ election, nominations, seat }: { electi
       </p>
       <p className="mt-2 text-sm"><Link href={`/elections/${election.id}`} className="font-semibold text-link underline underline-offset-4">Other seats in this election</Link></p>
     </div>
-  );
-}
-
-// The seats in an election that have candidate lists, for the election page.
-export function NominationSeats({ electionId, nominations }: { electionId: string; nominations: Nominations }) {
-  return (
-    <section className="mt-8" aria-labelledby="candidates-heading">
-      <SectionHeading id="candidates-heading" title="Candidates" lead={`Who filed nominations in each seat, and who is on the ballot. From ECI, last changed here on ${formatDay(nominations.changedOn)}.`} />
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {nominations.seats.map((seat) => {
-          const progress = seatProgress(seat);
-          return (
-            <li key={`${seat.stateSlug}/${seat.slug}`}>
-              <Link href={nominationSeatHref(electionId, seat)} className="group flex items-center justify-between gap-3 rounded-2xl border border-line-soft bg-surface p-4 hover:border-line-strong">
-                <span className="min-w-0">
-                  <span className="block font-semibold text-ink group-hover:underline">{seat.name}</span>
-                  <span className="block truncate text-sm text-body">{KIND_LABEL[seat.kind]}, {seat.state}</span>
-                  {seat.unreadSince && seat.papers && <span className="mt-1 block text-xs font-semibold text-you">May be out of date, not re-read since {formatDay(seat.unreadSince)}</span>}
-                </span>
-                <span className="shrink-0 text-right text-sm text-muted">
-                  {progress.count !== null && <span className="block text-lg font-semibold tabular-nums text-ink">{progress.count || "None"}</span>}{progress.label}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }

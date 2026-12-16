@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import MarginStrip from "@/components/election/MarginStrip";
-import { NominationSeats } from "@/components/election/NominationSeat";
+import NominationSeats from "@/components/election/NominationSeats";
 import ScheduleTimeline from "@/components/election/ScheduleTimeline";
 import SeatFilter from "@/components/election/SeatFilter";
 import { Breadcrumb, Eyebrow, NotCollected } from "@/components/ui";
@@ -294,7 +294,7 @@ export default async function ElectionPage({ params }: PageProps) {
       </section>
 
       {!results && status !== "counted" && <LastTime election={election} />}
-      {nominations && <NominationSeats electionId={election.id} nominations={nominations} />}
+      {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={previousResult(election)?.results.seats} />}
       {!results && !nominations && status !== "counted" && <LastWinners election={election} />}
       {results ? <Results election={election} results={results} /> : status === "counted" && (
         <NotCollected title="Results not collected on this site yet." className="mt-8">
