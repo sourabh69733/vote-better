@@ -10,6 +10,8 @@ export type Scene = { source?: string } & (
   | { kind: "money"; kicker: string; title: string; assets?: string; liabilities?: string; assetShare?: number; cases?: number }
   | { kind: "work"; kicker: string; title: string; questions?: number; debates?: number; topics: { name: string; width: number }[] }
   | { kind: "list"; kicker: string; title: string; note?: string; rows: { label: string; detail: string; value: string; width: number; color: string }[] }
+  // The candidates on one ballot, in ballot order. Every row has the same fields and the same look: no colours, photos or figures.
+  | { kind: "ballot"; kicker: string; title: string; rows: { number: number; name: string; party: string }[] }
   | { kind: "timeline"; kicker: string; title: string; items: { when: string; text: string }[] }
   | { kind: "quiz"; kicker: string; question: string; options: string[]; hint: string }
   | { kind: "points"; kicker: string; title: string; points: { title: string; text: string }[] }

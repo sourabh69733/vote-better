@@ -161,6 +161,24 @@ function Body({ frame, s }: { frame: Scene; s: number }) {
           ))}
         </div>
       );
+    case "ballot":
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 30 * s }}>
+          {kicker}
+          <div style={{ fontSize: 84 * s, fontWeight: 800, letterSpacing: -2 * s, lineHeight: 1.05, fontFamily: DISPLAY }}>{frame.title}</div>
+          <div style={{ display: "flex", flexDirection: "column", borderTop: `2px solid ${C.line}` }}>
+            {frame.rows.map((row) => (
+              <div key={row.number} style={{ display: "flex", alignItems: "center", gap: 28 * s, padding: `${20 * s}px 0`, borderBottom: `2px solid ${C.line}` }}>
+                <div style={{ width: 88 * s, flexShrink: 0, fontSize: 56 * s, fontWeight: 800, color: C.mint, fontFamily: DISPLAY }}>{String(row.number)}</div>
+                <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 4 * s }}>
+                  <div style={{ fontSize: 42 * s, fontWeight: 800, lineHeight: 1.15 }}>{row.name}</div>
+                  <div style={{ fontSize: 30 * s, lineHeight: 1.25, color: C.soft }}>{row.party}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
     case "quiz":
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 40 * s }}>

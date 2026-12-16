@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { elections } from "../records/elections";
+import { findNominationSeat, loadNominations } from "./nominations";
 import { coverSize } from "./scenes";
-import { imagePath, quizOptions, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
+import { ballotDeck, imagePath, quizOptions, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
 const factFrames = (deck: Deck) => deck.scenes.filter((frame) => frame.kind !== "cta" && frame.kind !== "quiz");
 
@@ -92,6 +93,41 @@ test("a party with a tenth of the vote is named even with few seats", () => {
   const list = upcomingDeck(elections.find((election) => election.id === "uttar-pradesh-assembly-2027")!, "2026-12-16")!.scenes[1];
   assert.ok(list.kind === "list");
   assert.deepEqual(list.rows.map((row) => row.label), ["Bharatiya Janata Party", "Samajwadi Party", "Apna Dal (Soneylal)", "Rashtriya Lok Dal", "Bahujan Samaj Party"]);
+});
+
+const byeElection = elections.find((election) => election.id === "bye-elections-october-2026")!;
+const candidateLists = loadNominations("bye-elections-october-2026")!;
+const thattanchavady = findNominationSeat("bye-elections-october-2026", "puducherry", "thattanchavady")!;
+
+test("the ballot deck lists every contesting candidate in ballot order, each with the same fields", () => {
+  const deck = resolveDeck(["ballot", "bye-elections-october-2026", "puducherry", "thattanchavady"])!;
+  const contesting = thattanchavady.candidates.filter((candidate) => candidate.status === "contesting");
+  const rows = deck.scenes.flatMap((scene) => (scene.kind === "ballot" ? scene.rows : []));
+  assert.deepEqual(rows, contesting.map((candidate, index) => ({ number: index + 1, name: candidate.name, party: candidate.party })));
+  assert.ok(deck.scenes.every((scene) => scene.source?.startsWith("Election Commission of India, candidate affidavit portal")), "every frame names its source");
+  for (let total = 2; total <= 80; total++) {
+    const candidates = Array.from({ length: total }, (_, index) => ({ ...contesting[0], ballot: index + 1 }));
+    const sizes = ballotDeck(byeElection, candidateLists, { ...thattanchavady, candidates })!.scenes.flatMap((scene) => (scene.kind === "ballot" ? [scene.rows.length] : []));
+    assert.equal(sizes.reduce((sum, size) => sum + size, 0), total);
+    assert.ok(Math.max(...sizes) <= 6 && Math.max(...sizes) - Math.min(...sizes) <= 1, `${total} candidates are shared out evenly: ${sizes}`);
+  }
+  assert.equal(deck.link, "/elections/bye-elections-october-2026/puducherry/thattanchavady");
+  for (const caption of Object.values(deck.caption)) {
+    assert.match(caption, new RegExp(`${contesting.length} candidates`));
+    assert.match(caption, /6 Oct 2026/);
+    for (const candidate of contesting) assert.ok(!caption.includes(candidate.name), "a caption singles nobody out");
+  }
+});
+
+test("no ballot deck before the final list, on a stale list, or without a vote", () => {
+  const deckFor = (change: Partial<typeof thattanchavady>) => ballotDeck(byeElection, candidateLists, { ...thattanchavady, ...change });
+  assert.ok(deckFor({}));
+  assert.equal(deckFor({ candidates: thattanchavady.candidates.map((candidate) => ({ ...candidate, status: "accepted", ballot: null })) }), null);
+  assert.equal(deckFor({ unreadSince: "2026-10-01" }), null);
+  assert.equal(deckFor({ candidates: thattanchavady.candidates.slice(0, 1) }), null);
+  assert.equal(resolveDeck(["ballot", "bye-elections-october-2026", "puducherry", "nowhere"]), null);
+  assert.equal(resolveDeck(["ballot", "puducherry-assembly-2026", "puducherry", "thattanchavady"]), null);
+  assert.equal(resolveDeck(["ballot", "bye-elections-october-2026", "puducherry"]), null);
 });
 
 test("a long one-word seat name is set smaller so it stays in the frame", () => {

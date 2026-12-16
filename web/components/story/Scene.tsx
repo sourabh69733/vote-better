@@ -185,6 +185,21 @@ export default function Scene({ scene, color, onClose }: { scene: SceneData; col
           </ol>
         </Frame>
       );
+    case "ballot":
+      return (
+        <Frame>
+          <Kicker>{scene.kicker}</Kicker>
+          <h2 className={`mt-1 text-3xl font-semibold tracking-[-0.03em] ${enter}`} style={step(1)}>{scene.title}</h2>
+          <ol className="mt-5 divide-y divide-white/15 border-y border-white/15">
+            {scene.rows.map((row) => (
+              <li key={row.number} className={`flex items-center gap-4 py-2.5 ${enter}`} style={step(2)}>
+                <span className="w-8 shrink-0 text-xl font-semibold tabular-nums text-pop">{row.number}</span>
+                <span className="min-w-0"><span className="block font-semibold leading-snug">{row.name}</span><span className="block text-sm leading-snug text-white/65">{row.party}</span></span>
+              </li>
+            ))}
+          </ol>
+        </Frame>
+      );
     case "quiz":
       return (
         <Frame>

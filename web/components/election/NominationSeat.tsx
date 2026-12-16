@@ -1,9 +1,11 @@
 import Link from "next/link";
 
-import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
+import StoryLauncher from "@/components/story/StoryLauncher";
+import { Breadcrumb, ButtonLink, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
 import { BODY_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
 import { CANDIDATE_STATUS, candidateGroups, NOT_ON_FINAL_LIST, seatPoll, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
+import { ballotDeck } from "@/lib/share/decks";
 
 export const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
 
@@ -46,6 +48,9 @@ export default function NominationSeat({ election, nominations, seat }: { electi
     ? `on ${formatDay(poll.date)}${seat.phase ? `, phase ${seat.phase} of ${election.polls.length}` : ""}`
     : election.polls.length ? `between ${formatDay(election.polls[0].date)} and ${formatDay(election.polls.at(-1)!.date)}` : "";
 
+  // The deck is for voters choosing; after the seat has voted the page shows the list only.
+  const deck = voted ? null : ballotDeck(election, nominations, seat);
+
   function summary() {
     if (!papers) return <><strong className="text-ink">This seat&apos;s list is not here yet.</strong> This site could not read it from ECI.</>;
     if (!papers.all) return <><strong className="text-ink">Nobody has filed a nomination here yet.</strong> Names appear here after candidates file their papers with the returning officer.</>;
@@ -71,6 +76,12 @@ export default function NominationSeat({ election, nominations, seat }: { electi
             {voted ? `Voted ${when}. Results are not on this site yet. ` : `Polling ${when}.`}
             {voted && election.resultsUrl && <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See the result on ECI ↗</a>}
           </p>
+        )}
+        {deck && (
+          <div className="mt-5 flex flex-wrap gap-3">
+            <StoryLauncher story={deck} variant="brand" />
+            <ButtonLink href={`/share/${deck.key}`}>Share on Instagram</ButtonLink>
+          </div>
         )}
       </header>
 
