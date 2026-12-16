@@ -1,13 +1,13 @@
 # Status
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
-- Phase E rehearsal for the 2027 round: briefed, worker waiting to be started.
-- One profile per MP: planned in [one-mp-profile.md](architecture/one-mp-profile.md), worker waiting to be started.
+- Phase E rehearsal for the 2027 round, on a full past state election: worker local_2cd5c43c running, in its own worktree.
+- One profile per MP: planned in [one-mp-profile.md](architecture/one-mp-profile.md), worker local_1c5a60e8 running, on `phase0`.
 - All work sits on branch `phase0`, draft [PR #1](https://github.com/sourabh69733/vote-better/pull/1): CI green on the pushed commits. New commits are local only.
 
 ## Next
@@ -19,7 +19,6 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
 
 ## Need you
-- Start the two worker cards in the manager session (phase E rehearsal, one MP profile).
 - Create the Neon, Cloudflare R2 and Vercel accounts and add the GitHub secrets from [deploy.md](operations/deploy.md) (decision 4).
 - Say when `phase0` (draft PR #1) can merge to `main`.
 - Decide Digital Sansad reuse (decision 5).
@@ -32,6 +31,8 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, working.
+- local_1c5a60e8: Give each MP one profile page, working.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
 - local_9369b308: New session, idle since 2026-10-25, stale.
