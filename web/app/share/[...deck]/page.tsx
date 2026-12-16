@@ -8,7 +8,8 @@ import { resolveDeck, type Deck } from "@/lib/share/decks";
 
 interface PageProps { params: Promise<{ deck: string[] }> }
 
-export const revalidate = 86400;
+// Drawn on every request, never from a stored copy: the ballot deck has to stop on time before a poll.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const deck = resolveDeck((await params).deck);

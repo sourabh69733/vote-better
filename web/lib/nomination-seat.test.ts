@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { dynamic as sharePage } from "../app/share/[...deck]/page";
+import { GET as shareImage } from "../app/share/image/[format]/[frame]/[...deck]/route";
 import ContestPage, { revalidate } from "../app/elections/[id]/[state]/[seat]/page";
 
 // Thattanchavady voted on 6 Oct 2026. Times are UTC; the day changes in India at 18:30.
@@ -35,4 +37,27 @@ test("sharing a seat's ballot stops for the quiet period, with the reason, while
 
 test("the seat page is redrawn at least hourly, so its dates and buttons keep up", () => {
   assert.ok(revalidate <= 3600);
+});
+
+test("the ballot deck's page and images stop within an hour; other decks keep their long cache", async () => {
+  const image = async (now: string, ...deck: string[]) => {
+    mock.timers.enable({ apis: ["Date"], now: new Date(now) });
+    try {
+      return await shareImage(new Request("https://example.org/"), { params: Promise.resolve({ format: "story", frame: "1", deck }) });
+    } finally {
+      mock.timers.reset();
+    }
+  };
+  const ballot = ["ballot", "bye-elections-october-2026", "puducherry", "thattanchavady"];
+  const seconds = (response: Response, name: string) => Number(new RegExp(`(?:^|[ ,])${name}=(\\d+)`).exec(response.headers.get("cache-control")!)?.[1] ?? 0);
+
+  const open = await image("2026-10-03T18:29:00Z", ...ballot);
+  assert.equal(open.status, 200);
+  // The host's copy can be handed out on its last second, and the browser then keeps it for its own time.
+  assert.ok(seconds(open, "s-maxage") > 0 && seconds(open, "s-maxage") + seconds(open, "max-age") <= 3600);
+  assert.equal(seconds(open, "stale-while-revalidate"), 0);
+  assert.equal((await image("2026-10-03T18:30:00Z", ...ballot)).status, 404);
+  assert.equal(sharePage, "force-dynamic");
+
+  assert.equal(seconds(await image("2026-10-05T06:00:00Z", "mp-role"), "s-maxage"), 86400);
 });

@@ -278,7 +278,7 @@ The portal gives phases ids of its own (in 2022 Punjab's only phase was 3 and Ma
 
 ### Switching on a newly announced election
 
-1. In `web/records/elections.ts`, fill in the election's record from ECI's press note: `announcedOn`, every poll day (with `covers: "Phase 1, 58 seats"` and so on when there are several), `countingOn`, and the press note as a source.
+1. In `web/records/elections.ts`, fill in the election's record from ECI's press note: `announcedOn`, every poll day (with `covers: "Phase 1, 58 seats"` and so on when there are several), `countingOn`, and the press note as a source. The poll days also set when sharing a seat's candidates pauses (the 48 hours before voting ends), so correct them the same day if ECI moves a poll.
 2. Wait until the portal's first drop-down lists the election. Adding it earlier only makes runs fail and back off.
 3. Read the codes from the drop-downs' option values: the first is `electionType`, the second (the "GENERAL" option for a state election) is `election`. The state codes are Goa S05, Manipur S14, Punjab S19, Uttar Pradesh S24 and Uttarakhand S28. Add one entry per calendar election to `NOMINATION_TARGETS` in `src/eci-nominations.ts`, even when several states share the same codes:
 
