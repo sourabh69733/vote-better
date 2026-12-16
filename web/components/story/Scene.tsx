@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import type { Scene as SceneData } from "@/lib/scenes";
+import { coverSize, type Scene as SceneData } from "@/lib/scenes";
 
 // One fact per scene. Shapes animate; numbers are always shown as their real value.
 const step = (order: number): CSSProperties => ({ animationDelay: `${order * 120}ms` });
@@ -160,7 +160,7 @@ export default function Scene({ scene, color, onClose }: { scene: SceneData; col
       return (
         <Frame>
           <Kicker>{scene.kicker}</Kicker>
-          <h2 className={`mt-2 text-[3.2rem] font-semibold leading-[1.02] tracking-[-0.03em] ${enter}`} style={step(1)}>{scene.title}</h2>
+          <h2 className={`mt-2 font-semibold leading-[1.02] tracking-[-0.03em] ${enter}`} style={{ ...step(1), fontSize: `${coverSize(scene.title, 3.2, 19)}rem` }}>{scene.title}</h2>
           <p className={`mt-4 text-xl font-semibold text-[#cdb8ff] ${enter}`} style={step(2)}>{scene.subtitle}</p>
         </Frame>
       );

@@ -25,3 +25,10 @@ export interface Story {
   color: string;
   scenes: Scene[];
 }
+
+// The size for a cover title, so a long one-word seat name such as Thattanchavady stays inside the frame.
+// `width` is the room in the same unit as `size`; a letter takes about 0.56 of the type size.
+export function coverSize(title: string, size: number, width: number) {
+  const longest = Math.max(...title.split(/\s+/).map((word) => word.length), 1);
+  return Math.min(size, Math.floor((width / (longest * 0.56)) * 100) / 100);
+}

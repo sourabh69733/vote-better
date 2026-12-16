@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { elections } from "../records/elections";
+import { coverSize } from "./scenes";
 import { imagePath, quizOptions, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
 const factFrames = (deck: Deck) => deck.scenes.filter((frame) => frame.kind !== "cta" && frame.kind !== "quiz");
@@ -74,7 +75,7 @@ test("the my-representatives deck names the MP and MLA for an assembly seat", ()
 
 test("each 2027 state has a deck, and it outlives the announcement of its dates", () => {
   for (const state of ["goa", "manipur", "punjab", "uttarakhand", "uttar-pradesh"]) {
-    const deck = resolveDeck(["upcoming", `${state}-assembly-2027`])!;
+    const deck = upcomingDeck(elections.find((election) => election.id === `${state}-assembly-2027`)!, "2026-12-16")!;
     assert.ok(deck, state);
     assert.ok(factFrames(deck).every((frame) => frame.source), `${state} frames are sourced`);
   }
@@ -88,7 +89,14 @@ test("each 2027 state has a deck, and it outlives the announcement of its dates"
 });
 
 test("a party with a tenth of the vote is named even with few seats", () => {
-  const list = resolveDeck(["upcoming", "uttar-pradesh-assembly-2027"])!.scenes[1];
+  const list = upcomingDeck(elections.find((election) => election.id === "uttar-pradesh-assembly-2027")!, "2026-12-16")!.scenes[1];
   assert.ok(list.kind === "list");
   assert.deepEqual(list.rows.map((row) => row.label), ["Bharatiya Janata Party", "Samajwadi Party", "Apna Dal (Soneylal)", "Rashtriya Lok Dal", "Bahujan Samaj Party"]);
+});
+
+test("a long one-word seat name is set smaller so it stays in the frame", () => {
+  assert.equal(coverSize("Jaipur", 150, 912), 150);
+  assert.equal(coverSize("Uttar Pradesh votes in 2027", 104, 912), 104);
+  const size = coverSize("Thattanchavady", 150, 912);
+  assert.ok(size < 150 && size * 0.56 * "Thattanchavady".length <= 912);
 });

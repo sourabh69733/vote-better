@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Scene } from "../scenes";
+import { coverSize, type Scene } from "../scenes";
 import { FORMATS, type Deck, type Format } from "./decks";
 
 // Draws one frame for next/og (Satori). Satori lays out with flexbox only, so every
@@ -102,7 +102,7 @@ function Body({ frame, s }: { frame: Scene; s: number }) {
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 36 * s }}>
           {kicker}
-          <div style={{ fontSize: (frame.title.length > 22 ? 104 : 150) * s, fontWeight: 800, lineHeight: 1.0, letterSpacing: -2.5 * s, fontFamily: DISPLAY }}>{frame.title}</div>
+          <div style={{ fontSize: coverSize(frame.title, frame.title.length > 22 ? 104 : 150, 912) * s, fontWeight: 800, lineHeight: 1.0, letterSpacing: -2.5 * s, fontFamily: DISPLAY }}>{frame.title}</div>
           <div style={{ fontSize: 52 * s, fontWeight: 700, color: C.violet }}>{frame.subtitle}</div>
         </div>
       );
