@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-16
+Updated: 2026-12-17
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
@@ -8,7 +8,7 @@ its own doc, linked from the item.
 ## Now
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
-- All work sits on branch `phase0`, draft [PR #1](https://github.com/sourabh69733/vote-better/pull/1): CI green on the pushed commits. New commits are local only.
+- All work sits on branch `phase0`, draft [PR #1](https://github.com/sourabh69733/vote-better/pull/1): pushed 2026-12-17 with the profile and rehearsal work. CI results are on the PR.
 
 ## Next
 - When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-16): follow the switch-on steps in `data/README.md`.
