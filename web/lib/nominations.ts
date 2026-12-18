@@ -120,11 +120,13 @@ export function contestingCount(seat: NominationSeat) {
 
 // When ECI's final list holds one candidate. It is uncontested only if everyone else who filed withdrew or
 // was rejected, as in Surat in 2024. Another nomination still filed or accepted, or a list that could not be
-// re-read, leaves doubt, so the seat is then "unconfirmed". Neither says who won: ECI declares that.
+// re-read, leaves doubt, so the seat is then "unconfirmed". So does a count of accepted papers above the
+// number that candidate filed: some are then somebody else's. Neither says who won: ECI declares that.
 export function soleCandidate(seat: NominationSeat): "uncontested" | "unconfirmed" | null {
-  if (contestingCount(seat) !== 1) return null;
+  const [only, second] = seat.candidates.filter((candidate) => candidate.status === "contesting");
+  if (!only || second) return null;
   const settled = seat.candidates.every(({ status }) => status === "contesting" || status === "withdrawn" || status === "rejected");
-  return settled && !seat.unreadSince ? "uncontested" : "unconfirmed";
+  return settled && !seat.unreadSince && seat.papers && seat.papers.accepted <= only.nominations ? "uncontested" : "unconfirmed";
 }
 
 // The day this seat votes, or undefined when the election has several poll days and the seat's own is not known.

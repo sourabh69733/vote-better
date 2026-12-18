@@ -97,7 +97,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
 
       {ballot.length > 0 && (
         <section className="mt-8" aria-labelledby="ballot-heading">
-          <SectionHeading id="ballot-heading" title={sole ? "On ECI's final list" : "On the ballot"} lead={sole ? "From the Election Commission's list of contesting candidates." : "In ballot order, the order on the voting machine. Set by law: recognised parties first, then other registered parties, then independents."} />
+          <SectionHeading id="ballot-heading" title={sole === "uncontested" ? "On ECI's final list" : sole ? "On ECI's list" : "On the ballot"} lead={sole ? "From the Election Commission's list of contesting candidates." : "In ballot order, the order on the voting machine. Set by law: recognised parties first, then other registered parties, then independents."} />
           <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {ballot.map((candidate) => <BallotCard key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} numbered={!sole} />)}
           </ol>

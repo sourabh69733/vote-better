@@ -71,7 +71,8 @@ const listed = loadNominations("bye-elections-october-2026")!;
 const bye = elections.find((election) => election.id === listed.electionId)!;
 const contested = listed.seats.find((seat) => seat.slug === "thattanchavady")!;
 const [first, ...others] = contested.candidates;
-const withOthers = (status: CandidateStatus, change: Partial<Seat> = {}): Seat => ({ ...contested, candidates: [{ ...first, ballot: 1 }, ...others.map((candidate, index) => ({ ...candidate, ballot: null, status: index ? "withdrawn" as const : status }))], ...change });
+const withOthers = (status: CandidateStatus, change: Partial<Seat> = {}): Seat => ({ ...contested, candidates: [{ ...first, ballot: 1 }, ...others.map((candidate, index) => ({ ...candidate, ballot: null, status: index ? "withdrawn" as const : status }))],
+  papers: { all: 15, accepted: first.nominations, rejected: 4, withdrawn: 11 - first.nominations }, ...change });
 
 function seatPageAt(now: string, seat: Seat) {
   mock.timers.enable({ apis: ["Date"], now: new Date(now) });
@@ -94,7 +95,7 @@ test("a seat with one candidate left is called uncontested, with no poll day and
 });
 
 test("one candidate on the list is not called uncontested while ECI's data leaves room for doubt", () => {
-  for (const seat of [withOthers("accepted"), withOthers("filed"), withOthers("rejected", { unreadSince: "2026-09-24" })]) {
+  for (const seat of [withOthers("accepted"), withOthers("filed"), withOthers("rejected", { unreadSince: "2026-09-24" }), withOthers("rejected", { papers: contested.papers })]) {
     const html = seatPageAt("2026-09-25T06:00:00Z", seat);
     assert.doesNotMatch(html, /This seat is uncontested|Polling on/);
     assert.match(html, /cannot say whether the seat is uncontested/);
