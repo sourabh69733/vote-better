@@ -137,6 +137,12 @@ async function listSeats(fetchPage: Fetcher, target: NominationTarget): Promise<
       if (seats.length === before) throw new Error(`${election} lists no seats for ${state}`);
     }
   }
+  const keys = new Set<string>();
+  for (const seat of seats) {
+    const details = seatDetails(target, seat);
+    if (keys.has(seatKey(details))) throw new Error(`the portal lists seat ${details.number} ${details.name} in ${details.stateSlug} twice`);
+    keys.add(seatKey(details));
+  }
   return seats;
 }
 
@@ -151,6 +157,29 @@ function seatDetails(target: NominationTarget, seat: ListedSeat) {
   };
 }
 
+const seatKey = (seat: Pick<NominationSeat, "stateSlug" | "kind" | "number">) => `${seat.stateSlug}/${seat.kind}/${seat.number}`;
+
+// Gives every seat its page address within its state. A seat already published keeps its address for good.
+// A new one is addressed by its name, or, when another seat in the state has that name, by its official
+// number and name ("42-shahpura"), the way result pages are; the kind of seat settles what is left.
+function withAddresses(seats: readonly NominationSeat[], last: ReadonlyMap<string, NominationSeat>): NominationSeat[] {
+  const known = seats.map((seat) => {
+    const name = slugify(seat.name);
+    return { state: seat.stateSlug, kept: last.get(seatKey(seat))?.slug, forms: [name, `${seat.number}-${name}`, `${seat.kind}-${seat.number}-${name}`] };
+  });
+  const addresses = known.map((seat) => {
+    const others = known.filter((other) => other !== seat && other.state === seat.state);
+    return seat.kept ?? seat.forms.find((form, index) => others.every((other) => other.kept !== form && other.forms[index] !== form));
+  });
+  const used = new Set<string>();
+  return seats.map((seat, index) => {
+    const slug = addresses[index];
+    if (!slug || used.has(`${seat.stateSlug}/${slug}`)) throw new Error(`no address of its own for seat ${seat.number} ${seat.name} in ${seat.stateSlug}`);
+    used.add(`${seat.stateSlug}/${slug}`);
+    return { ...seat, slug };
+  });
+}
+
 export interface NominationCollection {
   seats: NominationSeat[];
   // Seats whose list could not be read this time, and why. Each is in seats too, marked with unreadSince.
@@ -159,7 +188,6 @@ export interface NominationCollection {
 
 const PASSES = 3;
 const GIVE_UP_AFTER = 5;
-const seatKey = (seat: Pick<NominationSeat, "stateSlug" | "kind" | "number">) => `${seat.stateSlug}/${seat.kind}/${seat.number}`;
 
 // Reads every seat. During filing hours some lists change while they are read, so a seat that fails is
 // tried again after the others, up to three times in all. One that still fails keeps its last list from
@@ -206,13 +234,7 @@ export async function collectNominations(fetchPage: Fetcher, target: NominationT
     seats.push({ ...seat, unreadSince: seat.unreadSince ?? today });
   }
 
-  const keys = new Set<string>();
-  for (const seat of seats) {
-    const key = `${seat.stateSlug}/${seat.slug}`;
-    if (keys.has(key)) throw new Error(`two seats share the address ${key}`);
-    keys.add(key);
-  }
-  return { seats: seats.sort((a, b) => a.state.localeCompare(b.state) || a.kind.localeCompare(b.kind) || a.number - b.number), unread };
+  return { seats: withAddresses(seats, last).sort((a, b) => a.state.localeCompare(b.state) || a.kind.localeCompare(b.kind) || a.number - b.number), unread };
 }
 
 export function buildPublication(target: NominationTarget, seats: NominationSeat[], today: string): NominationPublication {

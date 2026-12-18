@@ -6,7 +6,7 @@ import { electionStatus, formatDay, pauseState, todayIso, type Election } from "
 import { elections as calendar } from "../../records/elections";
 import { heldByeElections } from "../../records/held-bye-elections";
 import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
-import { ballotIsShareable, candidateGroups, findNominationSeat, loadNominations, nominationSeatHref, seatPoll, sharingPause, type Nominations, type NominationSeat } from "../nominations";
+import { ballotIsShareable, candidateGroups, findNominationSeat, loadNominations, nominationSeatHref, seatName, seatPoll, sharingPause, type Nominations, type NominationSeat } from "../nominations";
 import { partyColor } from "../party-colors";
 import type { Scene, Story } from "../scenes";
 
@@ -238,21 +238,22 @@ const BALLOT_ROWS = 6;
 // Who is on one seat's ballot, from ECI's final list, in ballot order with the same fields for everyone.
 // There is no deck before the final list is out, while the list could not be re-read, when one candidate
 // is left and no vote is held, or in the quiet period before voting ends.
-export function ballotDeck(election: Election, nominations: Pick<Nominations, "changedOn" | "source">, seat: NominationSeat, today = todayIso()): Deck | null {
+export function ballotDeck(election: Election, nominations: Pick<Nominations, "changedOn" | "source" | "seats">, seat: NominationSeat, today = todayIso()): Deck | null {
   if (!ballotIsShareable(seat) || pauseState(sharingPause(election, seat), today) === "paused") return null;
   const { ballot } = candidateGroups(seat);
+  const name = seatName(nominations.seats, seat);
   const poll = seatPoll(election, seat);
   const voting = poll ? formatDay(poll.date) : null;
   const source = `${nominations.source.publisher}, ${nominations.source.title.toLowerCase()} · list as of ${formatDay(nominations.changedOn)}`;
-  const kicker = `${seat.name.toUpperCase()} · ${seat.state.toUpperCase()}`;
+  const kicker = `${name.toUpperCase()} · ${seat.state.toUpperCase()}`;
   // Shared out evenly, so no candidate stands alone on a frame.
   const count = Math.ceil(ballot.length / BALLOT_ROWS);
   const frames = Array.from({ length: count }, (_, index) => ballot.slice(Math.round((index * ballot.length) / count), Math.round(((index + 1) * ballot.length) / count)));
   const year = (poll ?? election.polls[0])?.date.slice(0, 4);
   return {
-    key: `ballot/${election.id}/${seat.stateSlug}/${seat.slug}`, template: "ballot", title: `On the ballot: ${seat.name}`, link: nominationSeatHref(election.id, seat), name: seat.name, color: BRAND,
+    key: `ballot/${election.id}/${seat.stateSlug}/${seat.slug}`, template: "ballot", title: `On the ballot: ${name}`, link: nominationSeatHref(election.id, seat), name, color: BRAND,
     scenes: [
-      { kind: "cover", kicker: voting ? `${seat.state} · Voting ${voting}` : seat.state, title: seat.name, subtitle: `Who is on the ballot? All ${ballot.length} candidates, in ballot order.`, source },
+      { kind: "cover", kicker: voting ? `${seat.state} · Voting ${voting}` : seat.state, title: name, subtitle: `Who is on the ballot? All ${ballot.length} candidates, in ballot order.`, source },
       ...frames.map((rows): Scene => ({
         kind: "ballot", kicker, title: frames.length === 1 ? "On the ballot" : `On the ballot, ${rows[0].ballot} to ${rows.at(-1)!.ballot}`, source,
         rows: rows.map((candidate) => ({ number: candidate.ballot!, name: candidate.name, party: candidate.party })),
@@ -260,8 +261,8 @@ export function ballotDeck(election: Election, nominations: Pick<Nominations, "c
       { ...cta("Who is on your ballot?", "Find your seat and every candidate in it, with a link to the Election Commission's list."), source },
     ],
     caption: {
-      en: `On the ballot in ${seat.name}, ${seat.state}: all ${ballot.length} candidates, in ballot order.${voting ? ` Voting: ${voting}.` : ""} See who is on yours on Vote Better. Source: ${nominations.source.publisher}. The returning officer's list is final.`,
-      hi: `${seat.name}, ${seat.state} ke ballot par kaun hai? Saare ${ballot.length} candidates, ballot ke order mein.${voting ? ` Voting: ${voting}.` : ""} Apni seat ke candidates Vote Better par dekho. Source: ${nominations.source.publisher}. Returning officer ki list hi final hai.`,
+      en: `On the ballot in ${name}, ${seat.state}: all ${ballot.length} candidates, in ballot order.${voting ? ` Voting: ${voting}.` : ""} See who is on yours on Vote Better. Source: ${nominations.source.publisher}. The returning officer's list is final.`,
+      hi: `${name}, ${seat.state} ke ballot par kaun hai? Saare ${ballot.length} candidates, ballot ke order mein.${voting ? ` Voting: ${voting}.` : ""} Apni seat ke candidates Vote Better par dekho. Source: ${nominations.source.publisher}. Returning officer ki list hi final hai.`,
     },
     hashtags: ["#VoteBetter", "#OnTheBallot", ...(election.body === "assembly" && year ? [tag(`${seat.state}Elections${year}`)] : []), tag(seat.state), tag(seat.name)],
   };

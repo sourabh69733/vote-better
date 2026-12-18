@@ -264,7 +264,7 @@ Each work gets the furthest step it reached: recommended (the MP asked for it), 
 
 ## Candidates during a poll
 
-The `eci-nominations-<election>` sources read ECI's candidate affidavit portal (affidavit.eci.gov.in) for one election in the site calendar. For each seat they read every nomination paper with its status (filed, accepted, rejected, withdrawn) and the portal's final contesting list, which gives the ballot order. Papers with the same name and party are one candidate. Each seat's file goes to `web/records/imported/nominations/<election>.json`; raw pages go to the blob store under `eci-nominations/`. Only names, parties and status are published; affidavit contents wait on decision 6.
+The `eci-nominations-<election>` sources read ECI's candidate affidavit portal (affidavit.eci.gov.in) for one election in the site calendar. For each seat they read every nomination paper with its status (filed, accepted, rejected, withdrawn) and the portal's final contesting list, which gives the ballot order. Papers with the same name and party are one candidate. When two seats in a state have one name, as Rajasthan's two Shahpuras do, each is addressed by its official number and name (`42-shahpura`); an address already published never changes. Each seat's file goes to `web/records/imported/nominations/<election>.json`; raw pages go to the blob store under `eci-nominations/`. Only names, parties and status are published; affidavit contents wait on decision 6.
 
 How a run treats a seat:
 

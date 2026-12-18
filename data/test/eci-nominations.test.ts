@@ -238,3 +238,42 @@ test("reads back the last published seats, and none for a new election", async (
   await writePublication(buildPublication(target, seats, today), directory);
   assert.deepEqual(await readPublishedSeats(target.electionId, directory), seats);
 });
+
+// Seats as [number, name], each with one candidate on the final list.
+const numbered = (list: [number, string][]) => async (url: string) => {
+  const { pathname, searchParams } = new URL(url);
+  if (pathname.startsWith("/allConstList/")) return list.map(([number, name]) => `<option value="${number}">${name}</option>`).join("");
+  if (!searchParams.has("constId")) return statePage("U07");
+  const name = list.find(([number]) => String(number) === searchParams.get("constId"))![1];
+  return page([[searchParams.get("submitName") === "100" ? "1. CANDIDATE" : "CANDIDATE", "Independent", "Accepted", name]], { All: 1, Accepted: 1, Rejected: 0, Withdrawn: 0, Contesting: 1 });
+};
+
+test("two seats with one name in a state are kept apart by their official number, whatever their order", async () => {
+  // Rajasthan has two Shahpuras, seats 42 and 181.
+  const addresses = async (list: [number, string][], previous?: Awaited<ReturnType<typeof collectNominations>>["seats"]) =>
+    (await collectNominations(numbered(list), target, { previous, today })).seats.map((seat) => [seat.number, seat.name, seat.slug]);
+  const expected = [[7, "Aaa", "aaa"], [42, "Shahpura", "42-shahpura"], [181, "Shahpura", "181-shahpura"]];
+  assert.deepEqual(await addresses([[7, "AAA"], [42, "SHAHPURA"], [181, "SHAHPURA"]]), expected);
+  assert.deepEqual(await addresses([[181, "SHAHPURA"], [42, "SHAHPURA"], [7, "AAA"]]), expected);
+});
+
+test("a seat keeps the address it was published under when a namesake appears or leaves", async () => {
+  const collect = (list: [number, string][], previous: Awaited<ReturnType<typeof collectNominations>>["seats"] = []) => collectNominations(numbered(list), target, { previous, today });
+  const { seats: alone } = await collect([[42, "SHAHPURA"]]);
+  assert.equal(alone[0].slug, "shahpura");
+  const { seats: both } = await collect([[181, "SHAHPURA"], [42, "SHAHPURA"]], alone);
+  assert.deepEqual(both.map((seat) => [seat.number, seat.slug]), [[42, "shahpura"], [181, "181-shahpura"]]);
+  // Seat 42 leaves the portal's list: it stays published under its address, and 181 does not take it over.
+  const { seats: after } = await collect([[181, "SHAHPURA"]], both);
+  assert.deepEqual(after.map((seat) => [seat.number, seat.slug]), [[42, "shahpura"], [181, "181-shahpura"]]);
+});
+
+test("a Lok Sabha and an assembly seat with one name and number still get an address each", async () => {
+  const mixed = { ...target, contests: [...target.contests, { election: "34-PC-BYE-2-64", states: ["U07"] }] };
+  const { seats } = await collectNominations(numbered([[9, "SHAHPURA"]]), mixed, { today });
+  assert.deepEqual(seats.map((seat) => [seat.kind, seat.slug]), [["assembly", "assembly-9-shahpura"], ["lok-sabha", "lok-sabha-9-shahpura"]]);
+});
+
+test("one seat listed twice is an error, not two pages", async () => {
+  await assert.rejects(collectNominations(numbered([[42, "SHAHPURA"], [42, "SHAHPURA"]]), target, { today }), /lists seat 42 Shahpura in puducherry twice/);
+});

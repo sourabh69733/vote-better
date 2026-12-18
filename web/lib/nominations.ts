@@ -108,6 +108,12 @@ export function findNominationSeat(electionId: string, stateSlug: string, slug: 
 
 export const nominationSeatHref = (electionId: string, seat: Pick<NominationSeat, "stateSlug" | "slug">) => `/elections/${electionId}/${seat.stateSlug}/${seat.slug}`;
 
+// The seat's name, with its kind and official number when another seat in the state has the same name.
+export function seatName(seats: readonly NominationSeat[], seat: NominationSeat): string {
+  const namesake = seats.some((other) => other.slug !== seat.slug && other.stateSlug === seat.stateSlug && other.name === seat.name);
+  return namesake ? `${seat.name} (${seat.kind === "assembly" ? "assembly" : "Lok Sabha"} seat ${seat.number})` : seat.name;
+}
+
 export function contestingCount(seat: NominationSeat) {
   return seat.candidates.filter((candidate) => candidate.status === "contesting").length;
 }
