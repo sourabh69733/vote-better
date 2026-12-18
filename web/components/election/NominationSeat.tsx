@@ -3,19 +3,19 @@ import Link from "next/link";
 import BallotShare from "@/components/election/BallotShare";
 import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
 import { BODY_LABEL, formatDay, todayIso, type Election } from "@/lib/elections";
-import { ballotIsShareable, CANDIDATE_STATUS, candidateGroups, NOT_ON_FINAL_LIST, seatPoll, sharingPause, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
+import { ballotIsShareable, CANDIDATE_STATUS, candidateGroups, NOT_ON_FINAL_LIST, seatPoll, sharingPause, soleCandidate, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { ballotDeck } from "@/lib/share/decks";
 
 export const KIND_LABEL: Record<Seat["kind"], string> = { assembly: "Assembly seat", "lok-sabha": "Lok Sabha seat" };
 
-function BallotCard({ candidate }: { candidate: NominationCandidate }) {
+function BallotCard({ candidate, numbered }: { candidate: NominationCandidate; numbered: boolean }) {
   return (
     <li className="flex gap-4 rounded-2xl border border-line-soft bg-surface p-4 sm:p-5">
       <span className="w-1.5 shrink-0 rounded-full" style={{ background: partyColor(candidate.party) }} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">Ballot no. {candidate.ballot}</p>
-        <p className="mt-1 text-lg font-semibold leading-snug tracking-[-0.02em] text-ink">{candidate.name}</p>
+        {numbered && <p className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-subtle">Ballot no. {candidate.ballot}</p>}
+        <p className="text-lg font-semibold leading-snug tracking-[-0.02em] text-ink">{candidate.name}</p>
         <p className="mt-0.5 text-sm text-body">{candidate.party}</p>
         {candidate.nominations > 1 && <p className="mt-2 text-xs text-muted">{candidate.nominations} nomination papers filed</p>}
       </div>
@@ -40,6 +40,7 @@ function OtherRow({ candidate, finalListOut }: { candidate: NominationCandidate;
 export default function NominationSeat({ election, nominations, seat }: { election: Election; nominations: Nominations; seat: Seat }) {
   const { ballot, pending, out } = candidateGroups(seat);
   const { papers } = seat;
+  const sole = soleCandidate(seat);
   const today = todayIso();
   const poll = seatPoll(election, seat);
   const lastDay = poll ?? election.polls.at(-1);
@@ -51,13 +52,20 @@ export default function NominationSeat({ election, nominations, seat }: { electi
   function summary() {
     if (!papers) return <><strong className="text-ink">This seat&apos;s list is not here yet.</strong> This site could not read it from ECI.</>;
     if (!papers.all) return <><strong className="text-ink">Nobody has filed a nomination here yet.</strong> Names appear here after candidates file their papers with the returning officer.</>;
-    const [people, verb] = ballot.length === 1 ? ["candidate", voted ? "was" : "is"] : ["candidates", voted ? "were" : "are"];
     return (
       <>
-        <strong className="text-ink">{ballot.length ? `${ballot.length} ${people} ${verb} on the ballot.` : "No candidate is on the ballot yet."}</strong>{" "}
+        {sole === "uncontested" ? <><strong className="text-ink">This seat is uncontested.</strong> ECI&apos;s final list has one candidate, and nobody else&apos;s nomination still stands.</>
+          : sole ? <><strong className="text-ink">ECI&apos;s list shows one candidate.</strong> {seat.unreadSince ? "It could not be re-read" : "It also shows other nominations that were not withdrawn or rejected"}, so this site cannot say whether the seat is uncontested.</>
+          : <strong className="text-ink">{ballot.length ? `${ballot.length} candidates ${voted ? "were" : "are"} on the ballot.` : "No candidate is on the ballot yet."}</strong>}{" "}
         {papers.all} nomination papers were filed: {papers.accepted} accepted, {papers.rejected} rejected and {papers.withdrawn} withdrawn. One person can file up to four papers.
       </>
     );
+  }
+
+  function polling() {
+    if (sole === "uncontested") return "With one candidate there is no vote here. This site names a winner only after ECI publishes the result. ";
+    if (sole) return `The scheduled poll ${voted ? "was" : "is"} ${when}. `;
+    return voted ? `Voted ${when}. Results are not on this site yet. ` : `Polling ${when}.`;
   }
 
   return (
@@ -70,7 +78,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">{summary()}</p>
         {election.polls.length > 0 && (
           <p className="mt-2 text-sm text-muted">
-            {voted ? `Voted ${when}. Results are not on this site yet. ` : `Polling ${when}.`}
+            {polling()}
             {voted && election.resultsUrl && <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See the result on ECI ↗</a>}
           </p>
         )}
@@ -89,9 +97,9 @@ export default function NominationSeat({ election, nominations, seat }: { electi
 
       {ballot.length > 0 && (
         <section className="mt-8" aria-labelledby="ballot-heading">
-          <SectionHeading id="ballot-heading" title="On the ballot" lead="In ballot order, the order on the voting machine. Set by law: recognised parties first, then other registered parties, then independents." />
+          <SectionHeading id="ballot-heading" title={sole ? "On ECI's final list" : "On the ballot"} lead={sole ? "From the Election Commission's list of contesting candidates." : "In ballot order, the order on the voting machine. Set by law: recognised parties first, then other registered parties, then independents."} />
           <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ballot.map((candidate) => <BallotCard key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} />)}
+            {ballot.map((candidate) => <BallotCard key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} numbered={!sole} />)}
           </ol>
         </section>
       )}
@@ -114,7 +122,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
 
       {out.length > 0 && (
         <details className="mt-8 rounded-2xl border border-line bg-surface">
-          <summary className="cursor-pointer px-5 py-4 font-semibold text-ink">Not on the ballot ({out.length})</summary>
+          <summary className="cursor-pointer px-5 py-4 font-semibold text-ink">{sole ? "Not on the final list" : "Not on the ballot"} ({out.length})</summary>
           <ul className="divide-y divide-line-soft border-t border-line-soft">
             {out.map((candidate) => <OtherRow key={`${candidate.sourceName}/${candidate.party}`} candidate={candidate} finalListOut={ballot.length > 0} />)}
           </ul>

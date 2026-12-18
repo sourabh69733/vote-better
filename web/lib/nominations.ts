@@ -118,6 +118,15 @@ export function contestingCount(seat: NominationSeat) {
   return seat.candidates.filter((candidate) => candidate.status === "contesting").length;
 }
 
+// When ECI's final list holds one candidate. It is uncontested only if everyone else who filed withdrew or
+// was rejected, as in Surat in 2024. Another nomination still filed or accepted, or a list that could not be
+// re-read, leaves doubt, so the seat is then "unconfirmed". Neither says who won: ECI declares that.
+export function soleCandidate(seat: NominationSeat): "uncontested" | "unconfirmed" | null {
+  if (contestingCount(seat) !== 1) return null;
+  const settled = seat.candidates.every(({ status }) => status === "contesting" || status === "withdrawn" || status === "rejected");
+  return settled && !seat.unreadSince ? "uncontested" : "unconfirmed";
+}
+
 // The day this seat votes, or undefined when the election has several poll days and the seat's own is not known.
 export function seatPoll(election: Pick<Election, "polls">, seat: Pick<NominationSeat, "phase">): PollDay | undefined {
   if (election.polls.length === 1) return election.polls[0];
@@ -142,6 +151,8 @@ export const ballotIsShareable = (seat: NominationSeat) => contestingCount(seat)
 export function seatProgress(seat: NominationSeat): { count: number | null; label: string } {
   if (!seat.papers) return { count: null, label: "List not read yet" };
   const { ballot, pending } = candidateGroups(seat);
+  const sole = soleCandidate(seat);
+  if (sole) return { count: 1, label: sole === "uncontested" ? "uncontested" : "on ECI's list" };
   if (ballot.length) return { count: ballot.length, label: "on the ballot" };
   return { count: pending.length, label: pending.length ? "filed so far" : "filed yet" };
 }
