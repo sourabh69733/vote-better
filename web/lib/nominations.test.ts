@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { candidateGroups, finalListCount, findNominationSeat, groupByArea, loadNominations, nominationElectionIds, nominationSeatHref, seatPoll, seatProgress, statusLabel, validateNominations } from "./nominations";
+import { candidateGroups, finalListCount, findNominationSeat, groupByArea, loadNominations, nominationElectionIds, nominationSeatHref, seatName, seatPoll, seatProgress, statusLabel, validateNominations } from "./nominations";
 import { loadResults } from "./results";
 
 test("the October 2026 bye-election candidate lists load and pass validation", () => {
@@ -85,4 +85,12 @@ test("a whole state is grouped by Lok Sabha seat, and no seat is lost", () => {
   assert.deepEqual(groupByArea([{ ...seats[0], number: 999 }, seats[1]], last).map((area) => area.name), ["Uttar Pradesh", last[1].parliament!.name]);
   assert.deepEqual(groupByArea(seats).map((area) => [area.name, area.seats.length]), [["Uttar Pradesh", 403]]);
   assert.equal(finalListCount([template, { ...template, candidates: [] }]), 1);
+});
+
+test("two seats with one name are told apart by kind and official number", () => {
+  const seat = findNominationSeat("bye-elections-october-2026", "puducherry", "thattanchavady")!;
+  const twin = { ...seat, number: 181, slug: "181-thattanchavady" };
+  assert.equal(seatName([seat, twin], seat), "Thattanchavady (assembly seat 9)");
+  assert.equal(seatName([seat, twin], twin), "Thattanchavady (assembly seat 181)");
+  assert.equal(seatName([seat, { ...twin, stateSlug: "tamil-nadu" }], seat), "Thattanchavady");
 });

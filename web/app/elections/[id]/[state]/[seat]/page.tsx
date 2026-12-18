@@ -5,7 +5,7 @@ import NominationSeat from "@/components/election/NominationSeat";
 import SeatResult from "@/components/election/SeatResult";
 import StoryLauncher from "@/components/story/StoryLauncher";
 import { ButtonLink } from "@/components/ui";
-import { findNominationSeat, loadNominations, nominationElectionIds } from "@/lib/nominations";
+import { findNominationSeat, loadNominations, nominationElectionIds, seatName, soleCandidate } from "@/lib/nominations";
 import { ELECTION_INFO, findSeat, isResultElection, loadResults, RESULT_ELECTIONS, seatHref, seatWinner } from "@/lib/results";
 import { resolveDeck } from "@/lib/share/decks";
 import { elections } from "@/records/elections";
@@ -39,9 +39,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id, state, seat: slug } = await params;
   const listed = nominationSeat(id, state, slug);
   if (listed) {
+    const name = seatName(listed.nominations.seats, listed.seat);
     return {
-      title: `${listed.seat.name}, ${listed.seat.state}: candidates | Vote Better`,
-      description: `Who is on the ballot in ${listed.seat.name} for the ${listed.election.name}, with each candidate's party and the official ECI source.`,
+      title: `${name}, ${listed.seat.state}: candidates | Vote Better`,
+      description: `${soleCandidate(listed.seat) ? "Who is standing" : "Who is on the ballot"} in ${name} for the ${listed.election.name}, with each candidate's party and the official ECI source.`,
     };
   }
   if (!isResultElection(id)) return { title: "Seat not found" };

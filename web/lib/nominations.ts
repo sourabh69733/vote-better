@@ -108,8 +108,25 @@ export function findNominationSeat(electionId: string, stateSlug: string, slug: 
 
 export const nominationSeatHref = (electionId: string, seat: Pick<NominationSeat, "stateSlug" | "slug">) => `/elections/${electionId}/${seat.stateSlug}/${seat.slug}`;
 
+// The seat's name, with its kind and official number when another seat in the state has the same name.
+export function seatName(seats: readonly NominationSeat[], seat: NominationSeat): string {
+  const namesake = seats.some((other) => other.slug !== seat.slug && other.stateSlug === seat.stateSlug && other.name === seat.name);
+  return namesake ? `${seat.name} (${seat.kind === "assembly" ? "assembly" : "Lok Sabha"} seat ${seat.number})` : seat.name;
+}
+
 export function contestingCount(seat: NominationSeat) {
   return seat.candidates.filter((candidate) => candidate.status === "contesting").length;
+}
+
+// When ECI's final list holds one candidate. It is uncontested only if everyone else who filed withdrew or
+// was rejected, as in Surat in 2024. Another nomination still filed or accepted, or a list that could not be
+// re-read, leaves doubt, so the seat is then "unconfirmed". So does a count of accepted papers above the
+// number that candidate filed: some are then somebody else's. Neither says who won: ECI declares that.
+export function soleCandidate(seat: NominationSeat): "uncontested" | "unconfirmed" | null {
+  const [only, second] = seat.candidates.filter((candidate) => candidate.status === "contesting");
+  if (!only || second) return null;
+  const settled = seat.candidates.every(({ status }) => status === "contesting" || status === "withdrawn" || status === "rejected");
+  return settled && !seat.unreadSince && seat.papers && seat.papers.accepted <= only.nominations ? "uncontested" : "unconfirmed";
 }
 
 // The day this seat votes, or undefined when the election has several poll days and the seat's own is not known.
@@ -136,6 +153,8 @@ export const ballotIsShareable = (seat: NominationSeat) => contestingCount(seat)
 export function seatProgress(seat: NominationSeat): { count: number | null; label: string } {
   if (!seat.papers) return { count: null, label: "List not read yet" };
   const { ballot, pending } = candidateGroups(seat);
+  const sole = soleCandidate(seat);
+  if (sole) return { count: 1, label: sole === "uncontested" ? "uncontested" : "on ECI's list" };
   if (ballot.length) return { count: ballot.length, label: "on the ballot" };
   return { count: pending.length, label: pending.length ? "filed so far" : "filed yet" };
 }
