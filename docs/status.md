@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
@@ -8,18 +8,20 @@ its own doc, linked from the item.
 ## Now
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
-- `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passed on the same code before the merge. No site is live yet.
-- Data sync: scheduled hourly from `main`. Every run fails, and reports it in a public GitHub issue, until the Neon and R2 secrets are set.
+- `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passes on `main`. No site is live yet.
+- Data sync: scheduled from `main`, and all 4 runs up to 2026-12-18 failed because the Neon and R2 secrets are missing. Each one posts to public [issue 2](https://github.com/sourabh69733/vote-better/issues/2). A change that makes it skip until they are set is proposed, not started.
 
 ## Next
+- Fix the gaps the 2027 rehearsal left (same-name seats, uncontested seats, party colours, link previews, repeated raw pages). Proposed, not started.
 - When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-16): follow the switch-on steps in `data/README.md`.
-- Phase B go-live once hosting exists. Steps in [deploy.md](operations/deploy.md). Before the site goes live, remove the ADR figures for 12 Jaipur candidates in `web/records/jaipur-disclosures.ts`, or have ADR's written yes. The user chose on 2026-12-17 to keep them in the repo until then.
+- Phase B go-live once hosting exists. Steps in [deploy.md](operations/deploy.md). Before the site goes live, remove the ADR figures for 12 Jaipur candidates in `web/records/jaipur-disclosures.ts`, or have ADR's written yes. The user chose on 2026-12-17 to keep them in the repo until then, after being told the repo is public.
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
 
 ## Blocked
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
 
 ## Need you
+- Start the two proposed workers in the manager session: the sync skip, and the 2027 gaps.
 - Create the Neon, Cloudflare R2 and Vercel accounts and add the GitHub secrets from [deploy.md](operations/deploy.md) (decision 4).
 - Decide Digital Sansad reuse (decision 5).
 - Has ADR replied about using MyNeta figures? Until then they stay local, apart from the 12 Jaipur records noted under Next.
