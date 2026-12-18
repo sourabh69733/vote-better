@@ -49,6 +49,8 @@ Under **Settings → Secrets and variables → Actions**, add:
 | `BLOB_SECRET_ACCESS_KEY` | The R2 secret |
 | `DATA_PR_TOKEN` (optional) | A fine-grained token with contents and pull request write access to this repository. Without it the data pull request is opened with `GITHUB_TOKEN`, and GitHub does not run CI on pull requests opened that way. |
 
+Until these secrets are set, each scheduled run skips the sync and ends green with a notice. If only some of the five required ones are set, the run fails, names the missing ones and reports it in a `sync-failure` issue, so add them together.
+
 Under **Settings → Actions → General**, turn on **Allow GitHub Actions to create and approve pull requests**.
 
 Scheduled workflows run only from the default branch, so the scheduled sync starts once `sync.yml` is on `main`. To try it before then, open **Actions → Data sync → Run workflow**.
