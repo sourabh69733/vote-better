@@ -142,6 +142,14 @@ test("the ballot deck is gone from two days before the poll until the poll day i
   assert.equal(sharingPause({ polls: [] }, {}), undefined);
 });
 
+test("a ballot deck says which of two seats with one name it is about", () => {
+  const twin = { ...thattanchavady, number: 181, slug: "181-thattanchavady" };
+  const deck = ballotDeck(byeElection, { ...candidateLists, seats: [...candidateLists.seats, twin] }, twin, "2026-10-01")!;
+  assert.equal(deck.key, "ballot/bye-elections-october-2026/puducherry/181-thattanchavady");
+  assert.equal(deck.title, "On the ballot: Thattanchavady (assembly seat 181)");
+  assert.match(deck.caption.hi, /^Thattanchavady \(assembly seat 181\), Puducherry/);
+});
+
 test("a long one-word seat name is set smaller so it stays in the frame", () => {
   assert.equal(coverSize("Jaipur", 150, 912), 150);
   assert.equal(coverSize("Uttar Pradesh votes in 2027", 104, 912), 104);

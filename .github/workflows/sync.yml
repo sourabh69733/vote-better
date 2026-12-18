@@ -36,28 +36,50 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.BLOB_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
+
+      # With no secrets at all, hosting is not set up yet: end green and skip the rest. With only some,
+      # the setup is wrong: fail, and report it below. The check needs the checkout because the steps here
+      # run in data/, but nothing is installed before it.
+      - name: Check settings
+        id: settings
+        run: |
+          missing=()
+          total=0
+          for name in DATABASE_URL BLOB_BUCKET BLOB_ENDPOINT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            total=$((total + 1))
+            # The two AWS_ variables are filled from secrets named BLOB_.
+            if [ -z "${!name}" ]; then missing+=("${name/#AWS_/BLOB_}"); fi
+          done
+          if [ "${#missing[@]}" -eq "$total" ]; then
+            echo "::notice::Sync skipped: hosting is not set up yet. See docs/operations/deploy.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ "${#missing[@]}" -gt 0 ]; then
+            for secret in "${missing[@]}"; do echo "::error::Secret $secret is not set. See docs/operations/deploy.md."; done
+            exit 1
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.settings.outputs.ready == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: data/package-lock.json
       - run: npm ci
-
-      - name: Check settings
-        run: |
-          for name in DATABASE_URL BLOB_BUCKET BLOB_ENDPOINT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
-            if [ -z "${!name}" ]; then echo "::error::Secret for $name is not set. See docs/operations/deploy.md."; exit 1; fi
-          done
+        if: steps.settings.outputs.ready == 'true'
 
       # A failed source does not stop the export: what did succeed is still worth reviewing.
       - name: Sync due sources
         id: sync
+        if: steps.settings.outputs.ready == 'true'
         continue-on-error: true
         run: npm run sync -- --due 2>&1 | tee "$RUNNER_TEMP/sync.log"
 
       # Most hours nothing is due; then there is nothing to export or report.
       - name: Check whether anything ran
         id: ran
+        if: steps.settings.outputs.ready == 'true'
         run: |
           if grep -q '^Nothing is due' "$RUNNER_TEMP/sync.log"; then echo "any=false" >> "$GITHUB_OUTPUT"; else echo "any=true" >> "$GITHUB_OUTPUT"; fi
 
