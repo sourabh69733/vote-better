@@ -264,7 +264,7 @@ Each work gets the furthest step it reached: recommended (the MP asked for it), 
 
 ## Candidates during a poll
 
-The `eci-nominations-<election>` sources read ECI's candidate affidavit portal (affidavit.eci.gov.in) for one election in the site calendar. For each seat they read every nomination paper with its status (filed, accepted, rejected, withdrawn) and the portal's final contesting list, which gives the ballot order. Papers with the same name and party are one candidate. When two seats in a state have one name, as Rajasthan's two Shahpuras do, each is addressed by its official number and name (`42-shahpura`); an address already published never changes. Each seat's file goes to `web/records/imported/nominations/<election>.json`; raw pages go to the blob store under `eci-nominations/`. Only names, parties and status are published; affidavit contents wait on decision 6.
+The `eci-nominations-<election>` sources read ECI's candidate affidavit portal (affidavit.eci.gov.in) for one election in the site calendar. For each seat they read every nomination paper with its status (filed, accepted, rejected, withdrawn) and the portal's final contesting list, which gives the ballot order. Papers with the same name and party are one candidate. When two seats in a state have one name, as Rajasthan's two Shahpuras do, each is addressed by its official number and name (`42-shahpura`); an address already published never changes. Each seat's file goes to `web/records/imported/nominations/<election>.json`; raw pages go to the blob store under `eci-nominations/`, bundled as described below. Only names, parties and status are published; affidavit contents wait on decision 6.
 
 How a run treats a seat:
 
@@ -301,7 +301,15 @@ Past elections the portal still lists were read in full, into a scratch folder:
 
 The stalls are on the portal's side. At Punjab's speed Uttar Pradesh takes about 17 minutes; at the slow Puducherry run's speed (8.5 s a seat) Punjab takes about 17 minutes and Uttar Pradesh about 57. Both are well inside the source's 180 minute limit and 3 hour interval. Saving pages to the hosted bucket adds time that was not measured.
 
-Every portal page carries a fresh token, so each run stores a new copy of every page: about 27 MB a run for Punjab and an estimated 95 MB for Uttar Pradesh.
+Every portal page carries a fresh token and freshly encrypted links, so no two copies are the same and none can be skipped as a repeat. A run therefore keeps every page byte for byte, but stores them together, 50 to a part. Reading all of Goa 2022 (126 pages) kept 0.5 MB instead of 6.6 MB, 13 times less. At that rate a run is about 2 MB for Punjab and an estimated 7 MB for Uttar Pradesh, down from 27 MB and 95 MB.
+
+Each part is a Brotli-compressed tar file holding `index.json` (each page's address, time fetched and sha256) and the pages, named by sha256. The run log's detail starts with the reference of the last part, and each index names the part before it in `previous`. To open one:
+
+```sh
+brotli -dc data/raw/eci-nominations/<election>/sha256/<hash> | tar -xf - -C <empty folder>
+```
+
+The list is rewritten only after its pages are stored. A failed run keeps its pages too; one that is killed loses at most the last 49 and publishes nothing.
 
 ## ADR figures for 2024 candidates (local only)
 

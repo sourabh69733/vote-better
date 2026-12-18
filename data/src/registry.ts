@@ -18,7 +18,7 @@ import { listCollectedBiographyIds } from "./profile-draft.js";
 import { updateAllMembersFunds } from "./mplads-all-members.js";
 import { collectWorks } from "./mplads-works.js";
 import { AFFIDAVIT_SEATS, collectSeatAffidavits, writeWorklist } from "./eci-affidavits.js";
-import { buildPublication, collectNominations, describeRun, NOMINATION_TARGETS, portalFetcher, readPublishedSeats, writePublication } from "./eci-nominations.js";
+import { NOMINATION_TARGETS, portalFetcher, syncNominations } from "./eci-nominations.js";
 import { collectDebates } from "./sansad-debates.js";
 import { collectQuestionArchive } from "./sansad-question-archive.js";
 import { collectQuestions } from "./sansad-questions.js";
@@ -172,13 +172,7 @@ export const registry: SourceDefinition[] = [
     supplies: ["candidacy.nomination", "candidacy.status", "candidacy.ballotNumber"],
     review: "file-export",
     timeoutMinutes: 180,
-    async run({ log }) {
-      const today = indianDay();
-      const collection = await collectNominations(portalFetcher(openBlobStore(`eci-nominations/${target.electionId}/`)), target, { previous: await readPublishedSeats(target.electionId), today });
-      const changed = await writePublication(buildPublication(target, collection.seats, today));
-      log(changed ? "list changed; file rewritten" : "no change since the last check");
-      return describeRun(collection);
-    },
+    run: ({ log }) => syncNominations(target, { blobs: openBlobStore(`eci-nominations/${target.electionId}/`), today: indianDay(), log }),
   })),
   {
     id: "eci-affidavits-jaipur-2024",

@@ -7,6 +7,7 @@ import type { BlobStore } from "./blob-store.js";
 import { readableName } from "./export-lok-sabha-2024.js";
 import { slugify } from "./normalize/eci-ge2024-detailed-result.js";
 import { parseNominationPage, parseSeatOptions, parseStatePage, seatCandidates, type NominationCard, type NominationCounts, type SeatCandidate } from "./normalize/eci-nominations.js";
+import { bundlePages, type PageBundle } from "./page-bundle.js";
 
 // Candidate lists during a poll, from ECI's candidate affidavit portal. Returning officers enter
 // each nomination as it is filed, then mark it accepted, rejected or withdrawn; the portal also
@@ -283,21 +284,53 @@ export async function writePublication(publication: NominationPublication, direc
   return true;
 }
 
-// Fetches politely, keeps every page in the blob store if one is given and retries a failed request twice.
-export function portalFetcher(blobs?: BlobStore, request: typeof fetch = fetch, pauseMs = 300): Fetcher {
-  return async (url) => {
+// Fetches politely, hands every page to `pages` if given and retries a failed request twice.
+export function portalFetcher(pages?: Pick<PageBundle, "keep">, request: typeof fetch = fetch, pauseMs = 300): Fetcher {
+  const read = async (url: string) => {
     for (let attempt = 1; ; attempt++) {
       try {
         await new Promise((done) => setTimeout(done, pauseMs));
         const response = await request(url, { headers: { "User-Agent": "VoteBetter/0.1 (public civic research)" }, signal: AbortSignal.timeout(45_000) });
         if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-        const body = Buffer.from(await response.arrayBuffer());
-        await blobs?.put(body);
-        return body.toString("utf8");
+        return Buffer.from(await response.arrayBuffer());
       } catch (error) {
         if (attempt === 3) throw error;
         await new Promise((done) => setTimeout(done, 2000 * attempt));
       }
     }
   };
+  return async (url) => {
+    const body = await read(url);
+    await pages?.keep(url, body);
+    return body.toString("utf8");
+  };
+}
+
+export interface NominationSync {
+  blobs: BlobStore;
+  today: string;
+  log?: (message: string) => void;
+  directory?: string;
+  request?: typeof fetch;
+  pauseMs?: number;
+}
+
+// One run for one election: reads every seat, stores the raw pages, then rewrites the election's file.
+// The reference to the pages comes first in the detail, because the run log cuts a long one short.
+export async function syncNominations(target: NominationTarget, { blobs, today, log = () => {}, directory = outputDirectory, request, pauseMs }: NominationSync) {
+  const pages = bundlePages(blobs, { source: `eci-nominations-${target.electionId}` });
+  let collection: NominationCollection;
+  try {
+    collection = await collectNominations(portalFetcher(pages, request, pauseMs), target, { previous: await readPublishedSeats(target.electionId, directory), today });
+  } catch (error) {
+    // The pages may show why it failed. If they cannot be stored either, the first error matters more.
+    const ref = await pages.close().catch(() => null);
+    throw new Error(`${ref ? `raw pages ${ref}; ` : ""}${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  // Nothing is published before the pages it came from are stored.
+  const ref = await pages.close();
+  const changed = await writePublication(buildPublication(target, collection.seats, today), directory);
+  log(changed ? "list changed; file rewritten" : "no change since the last check");
+  const run = describeRun(collection);
+  return { ...run, detail: `raw pages ${ref}; ${run.detail}` };
 }
