@@ -252,7 +252,7 @@ export function PreviewImage({ kicker, title, line, stat, statLabel, color }: { 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 40 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: stat ? 700 : 1060 }}>
           <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: 4, color: C.mint }}>{kicker}</div>
-          <div style={{ fontSize: title.length > 24 ? 64 : 84, fontWeight: 800, letterSpacing: -3, lineHeight: 1.02 }}>{title}</div>
+          <div style={{ fontSize: coverSize(title, title.length > 24 ? 64 : 84, stat ? 700 : 1060), fontWeight: 800, letterSpacing: -3, lineHeight: 1.02 }}>{title}</div>
           <div style={{ fontSize: 32, lineHeight: 1.3, color: C.soft }}>{line}</div>
         </div>
         {stat ? (
