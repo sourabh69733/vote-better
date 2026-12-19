@@ -19,6 +19,7 @@ import { updateAllMembersFunds } from "./mplads-all-members.js";
 import { collectWorks } from "./mplads-works.js";
 import { AFFIDAVIT_SEATS, collectSeatAffidavits, writeWorklist } from "./eci-affidavits.js";
 import { NOMINATION_TARGETS, portalFetcher, syncNominations } from "./eci-nominations.js";
+import { RESULT_TARGETS, syncResults } from "./eci-results.js";
 import { collectDebates } from "./sansad-debates.js";
 import { collectQuestionArchive } from "./sansad-question-archive.js";
 import { collectQuestions } from "./sansad-questions.js";
@@ -65,6 +66,8 @@ export interface SourceDefinition {
   timeoutMinutes?: number;
   // From the election's announcement to its last poll day, check this often instead of refreshDays.
   pollWindow?: { electionId: string; everyHours: number };
+  // Due only while the election's votes are being counted and for two days after, then only when named.
+  countingWindow?: { electionId: string; everyHours: number };
   // Runs only when named: it needs OCR tools the scheduled job does not install, and people to check what it reads.
   onRequestOnly?: boolean;
   // Writes only to ignored data/raw, which the cloud job does not keep, and is not published yet: it is due
@@ -173,6 +176,24 @@ export const registry: SourceDefinition[] = [
     review: "file-export",
     timeoutMinutes: 180,
     run: ({ log }) => syncNominations(target, { blobs: openBlobStore(`eci-nominations/${target.electionId}/`), today: indianDay(), log }),
+  })),
+  ...RESULT_TARGETS.map((target): SourceDefinition => ({
+    id: `eci-results-${target.electionId}`,
+    title: `Declared results: ${target.title}`,
+    owner: "Election Commission of India",
+    url: "https://results.eci.gov.in/",
+    format: "html",
+    refreshDays: null,
+    // The scheduled job runs once an hour. Half an hour makes this source due every time, even though the
+    // last run finished a minute or two less than an hour before.
+    countingWindow: { electionId: target.electionId, everyHours: 0.5 },
+    reuse: { status: "to-confirm", note: "ECI shows figures as returning officers enter them; Form 20 and the statistical report are final. Leads are not published." },
+    supplies: ["candidate.result", "contest.status"],
+    review: "file-export",
+    dependsOn: [`eci-nominations-${target.electionId}`],
+    // Short enough that a stuck run does not hold up the next hour's.
+    timeoutMinutes: 45,
+    run: ({ log }) => syncResults(target, { blobs: openBlobStore(`eci-results/${target.electionId}/`), log }),
   })),
   {
     id: "eci-affidavits-jaipur-2024",
@@ -396,6 +417,7 @@ export function validateRegistry(sources: readonly SourceDefinition[] = registry
     if (source.refreshDays !== null && !(source.refreshDays > 0)) throw new Error(`${source.id} has an invalid refresh interval`);
     if (source.timeoutMinutes !== undefined && !(source.timeoutMinutes > 0)) throw new Error(`${source.id} has an invalid timeout`);
     if (source.pollWindow && !(source.pollWindow.everyHours > 0)) throw new Error(`${source.id} has an invalid poll window interval`);
+    if (source.countingWindow && !(source.countingWindow.everyHours > 0)) throw new Error(`${source.id} has an invalid counting window interval`);
     if (source.reuse.status === "restricted") throw new Error(`${source.id} is restricted and must not be collected automatically`);
     if (!source.supplies.length) throw new Error(`${source.id} must declare the fields it supplies`);
   }

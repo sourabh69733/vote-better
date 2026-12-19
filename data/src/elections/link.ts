@@ -15,6 +15,7 @@ export interface CalendarElection {
   // YYYY-MM-DD; absent until ECI announces the schedule.
   announcedOn?: string;
   lastPollOn?: string;
+  countingOn?: string;
 }
 export interface ResultSource { electionId: string; url: string }
 

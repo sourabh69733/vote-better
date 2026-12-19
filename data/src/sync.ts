@@ -56,17 +56,33 @@ export function openPollWindows(calendar: readonly CalendarElection[], now = new
     .map((election) => election.id));
 }
 
+const COUNTING_STARTS = "T08:00:00+05:30";
+
+// Elections whose votes are being counted, from 8 am on counting day, when counting starts everywhere, to the
+// end of the second day after (India time). Late seats, recounts and corrections come in over those days.
+export function openCountingWindows(calendar: readonly CalendarElection[], now = new Date()): Set<string> {
+  return new Set(calendar
+    .filter(({ countingOn }) => countingOn && now.getTime() >= Date.parse(`${countingOn}${COUNTING_STARTS}`) && Date.parse(`${indianDay(now)}T00:00:00Z`) <= Date.parse(`${countingOn}T00:00:00Z`) + 2 * DAY_MS)
+    .map((election) => election.id));
+}
+
 // A source is due when it has never completed, or when its refresh interval has passed since
 // the last completed run. Fixed archives (no interval) are due only until they first complete.
 // A source tied to an election uses its shorter poll window interval while that window is open.
+// A source that reads the count is due only while its counting window is open. It is tried at the same interval
+// after a failure, because a growing wait would miss most of counting day.
 // A source whose recent runs failed waits out its backoff before it is due again.
 // A local-only source is never due in the scheduled cloud job (GitHub Actions), which would discard its files.
 export function isDue(
-  source: Pick<SourceDefinition, "refreshDays" | "pollWindow" | "onRequestOnly" | "localOnly">, history: RunHistory | undefined, now = new Date(), openWindows: ReadonlySet<string> = new Set(),
-  inCloud = process.env.GITHUB_ACTIONS === "true",
+  source: Pick<SourceDefinition, "refreshDays" | "pollWindow" | "countingWindow" | "onRequestOnly" | "localOnly">, history: RunHistory | undefined, now = new Date(), openWindows: ReadonlySet<string> = new Set(),
+  inCloud = process.env.GITHUB_ACTIONS === "true", counting: ReadonlySet<string> = new Set(),
 ): boolean {
   if (source.onRequestOnly) return false;
   if (source.localOnly && inCloud) return false;
+  if (source.countingWindow) {
+    return counting.has(source.countingWindow.electionId)
+      && (!history?.last || now.getTime() - Date.parse(history.last.finishedAt) >= source.countingWindow.everyHours * HOUR_MS);
+  }
   if (history?.last?.outcome === "failed" && now.getTime() - Date.parse(history.last.finishedAt) < backoffMs(history.consecutiveFailures)) return false;
   if (!history?.lastCompleted) return true;
   const since = now.getTime() - Date.parse(history.lastCompleted);
@@ -154,7 +170,10 @@ async function main(args: string[]): Promise<void> {
   try {
     await migrate(pool);
     const runs = await lastRuns(pool);
-    const windows = openPollWindows(await loadCalendar());
+    const calendar = await loadCalendar();
+    const windows = openPollWindows(calendar);
+    const counting = openCountingWindows(calendar);
+    const due = (source: SourceDefinition) => isDue(source, runs.get(source.id), new Date(), windows, undefined, counting);
     const dryRun = args.includes("--dry-run");
     const names = args.filter((arg) => !arg.startsWith("--"));
 
@@ -163,9 +182,9 @@ async function main(args: string[]): Promise<void> {
         ["SOURCE", "EVERY", "REUSE", "REVIEW", "LAST RUN", "LAST OK", "FAILS", "DUE"],
         ...registry.map((source) => {
           const run = runs.get(source.id);
-          return [source.id, `${source.refreshDays === null ? "archive" : `${source.refreshDays}d`}${source.pollWindow ? (windows.has(source.pollWindow.electionId) ? ` (poll: ${source.pollWindow.everyHours}h)` : " (poll)") : ""}`, source.reuse.status, source.review,
+          return [source.id, `${source.refreshDays === null ? "archive" : `${source.refreshDays}d`}${source.pollWindow ? (windows.has(source.pollWindow.electionId) ? ` (poll: ${source.pollWindow.everyHours}h)` : " (poll)") : ""}${source.countingWindow ? " (counting)" : ""}`, source.reuse.status, source.review,
             run?.last ? `${run.last.finishedAt.slice(0, 16)} ${run.last.outcome}` : "never", run?.lastCompleted?.slice(0, 10) ?? "-",
-            String(run?.consecutiveFailures ?? 0), isDue(source, run, new Date(), windows) ? "yes" : "no"];
+            String(run?.consecutiveFailures ?? 0), due(source) ? "yes" : "no"];
         }),
       ])}\n\nRun: npm run sync -- --due   or   npm run sync -- <source-id> ...\n`);
       return;
@@ -175,7 +194,7 @@ async function main(args: string[]): Promise<void> {
     if (unknown.length) throw new Error(`unknown source: ${unknown.join(", ")}`);
     const selected = names.length
       ? registry.filter((source) => names.includes(source.id))
-      : registry.filter((source) => isDue(source, runs.get(source.id), new Date(), windows));
+      : registry.filter(due);
     const ordered = inDependencyOrder(selected, registry);
     if (!ordered.length) { process.stdout.write("Nothing is due.\n"); return; }
 
