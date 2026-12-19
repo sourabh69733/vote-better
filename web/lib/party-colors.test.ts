@@ -28,6 +28,14 @@ const PARTIES: [code: string, names: string[], lookalikes: string[]][] = [
   ["AAAP", ["Aam Aadmi Party"], ["Aam Aadmi Parivartan Party"]],
   ["BSP", ["Bahujan Samaj Party"], ["Bahujan Samaj Party (Ambedkar)", "Bharatiya Rashtriya Bahujan Samaj Vikas Party"]],
   ["CPI", ["Communist Party of India", "Communist Party Of India"], ["United Communist Party of India", "Telangana Communist Party of India", "Revolutionary Communist Party of India (Rasik Bhatt)"]],
+  ["RLD", ["Rashtriya Lok Dal"], ["Lok Dal", "Akhil Bhartiya Lok Dal", "Indian National Lok Dal"]],
+  ["NCP", ["Nationalist Congress Party"], ["Nationalist Justice Party"]],
+  ["AIMIM", ["All India Majlis-E-Ittehadul Muslimeen", "All India Majlis-e-ittehadul Muslimeen"], ["All India Majlis-E-Inquilab-E-Millat"]],
+  ["JD(S)", ["Janata Dal (Secular)"], ["Loktantrik Janata Party (Secular)", "Kosal Janata Dal"]],
+  ["VCK", ["Viduthalai Chiruthaigal Katchi"], ["Viduthalai Kalam Katchi"]],
+  ["JKN", ["Jammu & Kashmir National Conference", "Jammu and Kashmir National Conference"], ["Jammu & Kashmir National Panthers Party"]],
+  ["JnP", ["Janasena Party"], ["Jatiya Jana Sena Party", "Bharath Dharma Jana Sena"]],
+  ["CPI(ML)(L)", ["Communist Party of India (Marxist-Leninist) (Liberation)", "Communist Party of India (Marxist-Leninist) Liberation"], ["Communist Party of India (Marxist-Leninist) Red Star", "Marxist Leninist Party of India (Red Flag)"]],
 ];
 
 test("a party has the same colour by code and by name", () => {

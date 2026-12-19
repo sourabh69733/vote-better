@@ -19,6 +19,10 @@ const names: Record<string, string[]> = {
   YSRCP: ["Yuvajana Sramika Rythu Congress Party"], RJD: ["Rashtriya Janata Dal"], "CPI(M)": ["Communist Party of India (Marxist)"],
   JMM: ["Jharkhand Mukti Morcha"], IUML: ["Indian Union Muslim League"], AAAP: ["Aam Aadmi Party"],
   BSP: ["Bahujan Samaj Party"], CPI: ["Communist Party of India"],
+  RLD: ["Rashtriya Lok Dal"], NCP: ["Nationalist Congress Party"], AIMIM: ["All India Majlis-e-Ittehadul Muslimeen"],
+  "JD(S)": ["Janata Dal (Secular)"], VCK: ["Viduthalai Chiruthaigal Katchi"], JnP: ["Janasena Party"],
+  JKN: ["Jammu & Kashmir National Conference", "Jammu and Kashmir National Conference"],
+  "CPI(ML)(L)": ["Communist Party of India (Marxist-Leninist) (Liberation)"],
 };
 
 // Sources differ in case, spacing, dashes and brackets: "Shivsena", "Lok Janshakti Party(ram Vilas)".
