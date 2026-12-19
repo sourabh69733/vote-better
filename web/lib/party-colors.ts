@@ -8,20 +8,32 @@ const byCode: Record<string, string> = {
   VCK: "#283593", CPI: "#d32f2f", RLD: "#43a047", BSP: "#1e3a8a", NCP: "#00838f", AIMIM: "#2e7d32",
 };
 
-const nameToCode: [RegExp, string][] = [
-  [/bharatiya janata/i, "BJP"], [/indian national congress/i, "INC"], [/samajwadi/i, "SP"],
-  [/trinamool/i, "AITC"], [/^dravida munnetra kazhagam$/i, "DMK"], [/^all india anna dravida munnetra kazhagam$/i, "ADMK"], [/telugu desam/i, "TDP"],
-  [/janata dal \(united\)/i, "JD(U)"], [/uddhav/i, "SHSUBT"], [/sharadchandra/i, "NCPSP"], [/^shiv sena$/i, "SHS"],
-  [/ram vilas/i, "LJPRV"], [/yuvajana sramika/i, "YSRCP"], [/rashtriya janata dal/i, "RJD"],
-  [/marxist\)$/i, "CPI(M)"], [/jharkhand mukti/i, "JMM"], [/indian union muslim/i, "IUML"],
-  [/aam aadmi/i, "AAAP"], [/bahujan samaj/i, "BSP"], [/communist party of india$/i, "CPI"],
-];
+// Full names as ECI and the Lok Sabha write them. Many registered parties have a bigger party's name inside
+// their own, so only the whole name counts.
+const names: Record<string, string[]> = {
+  BJP: ["Bharatiya Janata Party"], INC: ["Indian National Congress"], SP: ["Samajwadi Party"],
+  AITC: ["All India Trinamool Congress"], DMK: ["Dravida Munnetra Kazhagam"], ADMK: ["All India Anna Dravida Munnetra Kazhagam"],
+  TDP: ["Telugu Desam", "Telugu Desam Party"], "JD(U)": ["Janata Dal (United)"],
+  SHSUBT: ["Shiv Sena (Uddhav Balasaheb Thackrey)", "Shiv Sena (Uddhav Balasaheb Thackeray)"],
+  NCPSP: ["Nationalist Congress Party - Sharadchandra Pawar"], SHS: ["Shiv Sena"], LJPRV: ["Lok Janshakti Party (Ram Vilas)"],
+  YSRCP: ["Yuvajana Sramika Rythu Congress Party"], RJD: ["Rashtriya Janata Dal"], "CPI(M)": ["Communist Party of India (Marxist)"],
+  JMM: ["Jharkhand Mukti Morcha"], IUML: ["Indian Union Muslim League"], AAAP: ["Aam Aadmi Party"],
+  BSP: ["Bahujan Samaj Party"], CPI: ["Communist Party of India"],
+  RLD: ["Rashtriya Lok Dal"], NCP: ["Nationalist Congress Party"], AIMIM: ["All India Majlis-e-Ittehadul Muslimeen"],
+  "JD(S)": ["Janata Dal (Secular)"], VCK: ["Viduthalai Chiruthaigal Katchi"], JnP: ["Janasena Party"],
+  JKN: ["Jammu & Kashmir National Conference", "Jammu and Kashmir National Conference"],
+  "CPI(ML)(L)": ["Communist Party of India (Marxist-Leninist) (Liberation)"],
+};
+
+// Sources differ in case, spacing, dashes and brackets: "Shivsena", "Lok Janshakti Party(ram Vilas)".
+const plain = (name: string) => name.toLowerCase().replace(/^\s*the\s+/, "").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+
+const colors = new Map(Object.entries(byCode));
+const byName = new Map(Object.entries(names).flatMap(([code, list]) => list.map((name) => [plain(name), byCode[code]] as const)));
 
 export const NEUTRAL = "#7d8a80";
 
 export function partyColor(codeOrName: string | undefined | null) {
   if (!codeOrName) return NEUTRAL;
-  if (byCode[codeOrName]) return byCode[codeOrName];
-  const match = nameToCode.find(([pattern]) => pattern.test(codeOrName));
-  return match ? byCode[match[1]] : NEUTRAL;
+  return colors.get(codeOrName) ?? byName.get(plain(codeOrName)) ?? NEUTRAL;
 }
