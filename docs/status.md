@@ -13,9 +13,9 @@ its own doc, linked from the item.
 - 2027 rehearsal gaps: merged into `main` 2026-12-18 (4c31d84, [PR #4](https://github.com/sourabh69733/vote-better/pull/4)), CI passed on the PR. Same-name seats, uncontested seats, DMK and AIADMK colours, link previews. Not tried on a full state run.
 - Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
 - Party colours: merged into `main` 2026-12-20 (2963744, [PR #6](https://github.com/sourabh69733/vote-better/pull/6)), CI passed on the PR. Only a party's code or full name gets its colour, so splinter parties are grey. RLD and seven others are now coloured by full name too.
+- Results for the 2027 round: in progress since 2026-12-20, with local_2cd5c43c on branch `claude/results-2027`. Reads declared results from ECI's results site, seat by seat, with no live leads. Needed before Goa counts (by mid March 2027).
 
 ## Next
-- Results for the 2027 round: not built. Nothing reads ECI's counts on counting day or imports the 2027 results afterwards. Needed before Goa counts (by mid March 2027).
 - CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
 - Trinamool: both factions are grey while ECI decides who keeps the name. The Supreme Court has given it four months (exact start date not checked). Revisit the colour after the ruling.
 - When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-20; Goa's chief electoral officer expects the model code in January): follow the switch-on steps in `data/README.md`.
@@ -38,7 +38,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged, idle.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; now on the 2027 results.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
