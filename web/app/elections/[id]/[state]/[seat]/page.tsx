@@ -5,6 +5,7 @@ import NominationSeat from "@/components/election/NominationSeat";
 import SeatResult from "@/components/election/SeatResult";
 import StoryLauncher from "@/components/story/StoryLauncher";
 import { ButtonLink } from "@/components/ui";
+import { findDeclaredSeat, loadDeclared } from "@/lib/declared";
 import { findNominationSeat, loadNominations, nominationElectionIds, seatName, soleCandidate } from "@/lib/nominations";
 import { ELECTION_INFO, findSeat, isResultElection, loadResults, RESULT_ELECTIONS, seatHref, seatWinner } from "@/lib/results";
 import { resolveDeck } from "@/lib/share/decks";
@@ -26,13 +27,15 @@ export function generateStaticParams() {
   ];
 }
 
-// The candidate list stands in for a seat until the election's results are published here.
+// The candidate list stands in for a seat until ECI's statistical report is published here. From counting day
+// it also carries how far the count has got, and the result once ECI declares it.
 function nominationSeat(id: string, state: string, slug: string) {
   const election = elections.find((item) => item.id === id);
   const nominations = loadNominations(id);
   const seat = findNominationSeat(id, state, slug);
   if (!election || !nominations || !seat || (isResultElection(id) && loadResults(id))) return undefined;
-  return { election, nominations, seat };
+  const counted = findDeclaredSeat(id, state, slug);
+  return { election, nominations, seat, ...(counted ? { count: { seat: counted, source: loadDeclared(id)!.source } } : {}) };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -40,6 +43,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const listed = nominationSeat(id, state, slug);
   if (listed) {
     const name = seatName(listed.nominations.seats, listed.seat);
+    if (listed.count?.seat.result) {
+      return {
+        title: `${name}, ${listed.seat.state}: result | Vote Better`,
+        description: `The result declared in ${name} for the ${listed.election.name}: every candidate's votes, with the official ECI source.`,
+      };
+    }
     return {
       title: `${name}, ${listed.seat.state}: candidates | Vote Better`,
       description: `${soleCandidate(listed.seat) ? "Who is standing" : "Who is on the ballot"} in ${name} for the ${listed.election.name}, with each candidate's party and the official ECI source.`,

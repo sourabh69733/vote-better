@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import BallotShare from "@/components/election/BallotShare";
+import DeclaredSeatResult from "@/components/election/DeclaredSeatResult";
 import { Breadcrumb, Eyebrow, NotCollected, SectionHeading } from "@/components/ui";
+import { SEAT_STATE, type DeclaredElection, type DeclaredSeat } from "@/lib/declared";
 import { BODY_LABEL, formatDay, todayIso, type Election } from "@/lib/elections";
 import { ballotIsShareable, CANDIDATE_STATUS, candidateGroups, NOT_ON_FINAL_LIST, seatPoll, sharingPause, soleCandidate, statusLabel, type NominationCandidate, type NominationSeat as Seat, type Nominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
@@ -37,12 +39,13 @@ function OtherRow({ candidate, finalListOut }: { candidate: NominationCandidate;
 }
 
 // One seat's candidates while a poll is on: who is on the ballot, who is still being checked, and who is out.
-export default function NominationSeat({ election, nominations, seat }: { election: Election; nominations: Nominations; seat: Seat }) {
+export default function NominationSeat({ election, nominations, seat, count }: { election: Election; nominations: Nominations; seat: Seat; count?: { seat: DeclaredSeat; source: DeclaredElection["source"] } }) {
   const { ballot, pending, out } = candidateGroups(seat);
   const { papers } = seat;
   const sole = soleCandidate(seat);
   const today = todayIso();
   const poll = seatPoll(election, seat);
+  const result = count?.seat.result;
   const lastDay = poll ?? election.polls.at(-1);
   const voted = lastDay !== undefined && today > lastDay.date;
   const when = poll
@@ -63,6 +66,9 @@ export default function NominationSeat({ election, nominations, seat }: { electi
   }
 
   function polling() {
+    const voting = sole === "uncontested" ? "" : `Voted ${when}. `;
+    if (count && count.seat.status !== "declared") return `${voting}${SEAT_STATE[count.seat.status].line} `;
+    if (count) return voting;
     if (sole === "uncontested") return "With one candidate there is no vote here. This site names a winner only after ECI publishes the result. ";
     if (sole) return `The scheduled poll ${voted ? "was" : "is"} ${when}. `;
     return voted ? `Voted ${when}. Results are not on this site yet. ` : `Polling ${when}.`;
@@ -79,7 +85,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         {election.polls.length > 0 && (
           <p className="mt-2 text-sm text-muted">
             {polling()}
-            {voted && election.resultsUrl && <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See the result on ECI ↗</a>}
+            {voted && !result && (count || election.resultsUrl) && <a href={count?.seat.sourceUrl ?? election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">{count ? "See ECI's results site ↗" : "See the result on ECI ↗"}</a>}
           </p>
         )}
         {ballotIsShareable(seat) && (
@@ -87,7 +93,9 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         )}
       </header>
 
-      {seat.unreadSince && (
+      {count && result && <DeclaredSeatResult seat={count.seat} result={result} source={count.source} />}
+
+      {seat.unreadSince && !result && (
         <p role="note" className="mt-6 rounded-2xl border border-you/30 bg-you-soft/40 p-4 text-sm leading-6 text-body">
           <strong className="text-ink">{papers ? "This list may be out of date." : "ECI's list could not be read."}</strong>{" "}
           {papers ? `ECI's list for this seat could not be read since ${formatDay(seat.unreadSince)}, so this is the last one this site read. ` : `This site has been trying since ${formatDay(seat.unreadSince)}. `}
@@ -95,7 +103,7 @@ export default function NominationSeat({ election, nominations, seat }: { electi
         </p>
       )}
 
-      {ballot.length > 0 && (
+      {ballot.length > 0 && !result && (
         <section className="mt-8" aria-labelledby="ballot-heading">
           <SectionHeading id="ballot-heading" title={sole === "uncontested" ? "On ECI's final list" : sole ? "On ECI's list" : "On the ballot"} lead={sole ? "From the Election Commission's list of contesting candidates." : "In ballot order, the order on the voting machine. Set by law: recognised parties first, then other registered parties, then independents."} />
           <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

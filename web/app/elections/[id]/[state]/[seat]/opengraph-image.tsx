@@ -1,3 +1,4 @@
+import { findDeclaredSeat } from "@/lib/declared";
 import { findNominationSeat, loadNominations } from "@/lib/nominations";
 import { isResultElection, loadResults } from "@/lib/results";
 import { previewResponse, previewSize } from "@/lib/share/preview-image";
@@ -15,5 +16,5 @@ export default async function Image({ params }: { params: Promise<{ id: string; 
   const election = elections.find((item) => item.id === id);
   const nominations = loadNominations(id);
   const seat = findNominationSeat(id, state, slug);
-  return previewResponse(election && nominations && seat ? candidatePreview(election, nominations, seat) : null);
+  return previewResponse(election && nominations && seat ? candidatePreview(election, nominations, seat, { declared: Boolean(findDeclaredSeat(id, state, slug)?.result) }) : null);
 }

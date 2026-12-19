@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 
 import QuestMark from "@/components/quests/QuestMark";
 import { Breadcrumb, Card, Eyebrow, NotCollected, SectionHeading, StatGrid } from "@/components/ui";
+import { declaredAfter } from "@/lib/declared";
 import { formatDay } from "@/lib/elections";
+import { nominationSeatHref } from "@/lib/nominations";
 import { assemblySeatsIn, candidateHref, ELECTION_INFO, findSeat, formatNumber, latestResult, pendingByElections, marginsInState, ordinal, requireResults, seatHref, seatWinner, turnout, yearOf, type ResultElectionId, type ResultSeat } from "@/lib/results";
 import { partyColor } from "@/lib/party-colors";
 import MarginStrip from "./MarginStrip";
@@ -19,6 +21,7 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
   const info = ELECTION_INFO[id];
   const parent = seat.parliament ? findSeat("lok-sabha-2024", seat.stateSlug, seat.parliament.slug) : undefined;
   const newer = latestResult(seat.stateSlug, seat.slug, info.body);
+  const declared = declaredAfter(seat, id);
   const pending = info.body === "assembly" ? pendingByElections(seat, id) : [];
   const segments = id === "lok-sabha-2024" ? assemblySeatsIn(seat.stateSlug, seat.slug) : [];
   const has2024Pages = id === "lok-sabha-2024";
@@ -58,6 +61,12 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
         <p className="mt-6 rounded-2xl border border-you bg-you-soft p-4 text-sm leading-6 text-body">
           <strong className="text-ink">There is a newer result for this seat.</strong>{" "}
           <Link href={seatHref(newer.seat, newer.id)} className="font-semibold text-link underline">{ELECTION_INFO[newer.id].label}: {newer.winner?.name ?? "see result"}</Link>
+        </p>
+      )}
+      {declared && (
+        <p className="mt-6 rounded-2xl border border-you bg-you-soft p-4 text-sm leading-6 text-body">
+          <strong className="text-ink">This seat has voted again.</strong>{" "}
+          <Link href={nominationSeatHref(declared.election.id, declared.seat)} className="font-semibold text-link underline">See the {declared.election.countingOn!.slice(0, 4)} result: {declared.seat.result!.candidates[0].name}</Link>
         </p>
       )}
       {pending.map((election) => (
