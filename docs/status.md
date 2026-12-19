@@ -11,7 +11,7 @@ its own doc, linked from the item.
 - `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passes on `main`. No site is live yet.
 - Data sync: skips and ends green until the Neon and R2 secrets are set. Merged into `main` 2026-12-18 (4b8eb57, [PR #3](https://github.com/sourabh69733/vote-better/pull/3)) and every run on GitHub since then is green. [Issue 2](https://github.com/sourabh69733/vote-better/issues/2), from the earlier failures, is still open.
 - 2027 rehearsal gaps: merged into `main` 2026-12-18 (4c31d84, [PR #4](https://github.com/sourabh69733/vote-better/pull/4)), CI passed on the PR. Same-name seats, uncontested seats, DMK and AIADMK colours, link previews. Not tried on a full state run.
-- Raw ECI pages stored together, compressed: done and reviewed on branch `claude/rehearsal-gaps` (9f69777), gate passes, waiting to be merged and pushed. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket.
+- Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
 
 ## Next
 - Colours for splinter parties: loose name patterns give some of them the colours of SP, BSP, Trinamool, CPI, AAP or JMM. Fix before Uttar Pradesh votes (by May 2027).
@@ -23,7 +23,6 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
 
 ## Need you
-- Say yes in the manager session to putting the compressed page storage (9f69777) on `main`.
 - Close public [issue 2](https://github.com/sourabh69733/vote-better/issues/2)? Its cause is fixed.
 - Create the Neon, Cloudflare R2 and Vercel accounts and add the GitHub secrets from [deploy.md](operations/deploy.md) (decision 4).
 - Decide Digital Sansad reuse (decision 5).
@@ -36,7 +35,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip and 2027 gaps merged; page storage done, idle.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
