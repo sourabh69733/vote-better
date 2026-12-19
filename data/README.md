@@ -311,6 +311,52 @@ brotli -dc data/raw/eci-nominations/<election>/sha256/<hash> | tar -xf - -C <emp
 
 The list is rewritten only after its pages are stored. A failed run keeps its pages too; one that is killed loses at most the last 49 and publishes nothing.
 
+## Declared results on counting day
+
+The `eci-results-<election>` sources read ECI's results site (results.eci.gov.in), which returning officers fill in during the count. ECI takes its pages down some months later (the May 2026 ones were gone by December), and its statistical report comes out long after the count, so these figures stand in until then. Each election's file is `web/records/imported/results/<election>.json`; raw pages go to the blob store under `eci-results/`, bundled like the nomination pages, and the file is rewritten only after they are stored.
+
+A seat's result is published only once ECI marks it declared. Until then the file holds one of three states and never who leads: `counting`, `checking` (declared, but it could not be read or failed a check) and `no-count` (ECI shows nothing for it, as before counting starts, or when its poll was put off; in May 2026 Falta in West Bengal stayed like this when the other 293 seats were declared). Each declared seat must pass these checks:
+
+- its number, name and state match the seat in the election's candidate list, which is why that list has to be collected first;
+- every candidate's EVM and postal votes add up to their total, and the columns add up to the page's own totals, NOTA included;
+- all rounds are counted, one candidate has the most votes, and the winner and margin agree with ECI's list of seats;
+- in a general election, the seats its winner's party has in that list equal ECI's own count of seats won by the party. A bye-election has no such count, and no margin in its list.
+
+ECI's pages are refreshed at different moments, so a seat that fails is read again with fresh lists, up to three times in all. If it still fails it is held back, the run is `partial`, and the detail names the seat and the reason. A result already published stays through a failed read. When ECI corrects one, the new figures replace it and the detail gives both. If ECI stops marking it declared, it stays with `undeclaredSince`, which the site shows. Candidates are linked to the candidate list (`ballot`) only when name and party match one person on each side; the rest are named in the detail.
+
+The source is due from 8 am on counting day, when counting starts, to the end of the second day after, for late seats and corrections. It then runs only when named. While due, it runs on every pass of the hourly workflow. Anything faster would gain little, because a person has to merge each data pull request before the site changes. A failure does not lengthen the wait.
+
+### Switching on results
+
+Before counting day: the election's record in `web/records/elections.ts` has its `countingOn`, and its candidate list is on `main` with every seat.
+
+1. Open https://results.eci.gov.in/ once ECI puts the election up. Pick the state and take the folder from the address: `ResultAcGenMay2026` in `results.eci.gov.in/ResultAcGenMay2026/...`. The naming varies, so copy it and do not guess.
+2. Add the election to `RESULT_TARGETS` in `src/eci-results.ts`. The state codes are the nomination ones (Goa S05):
+
+   ```ts
+   { electionId: "goa-assembly-2027", title: "Goa assembly, 2027", contests: [{ folder: "<folder>", kind: "assembly", states: ["S05"] }] },
+   ```
+
+   A bye-election round takes no `states`, and has one entry for its assembly folder and one for its Lok Sabha folder.
+3. Run `npm --prefix data run sync -- eci-results-goa-assembly-2027`. The detail must count all the state's seats (Goa 40) and say nothing about seats "not in our list". Early in the count, 0 declared is right.
+4. Run both test suites and merge, with the new file if any seat is declared.
+5. Through the day, review and merge the hourly data pull request. Each run starts from the file on `main`, so the site is only as fresh as the last merge. To update sooner, repeat step 3 by hand and merge.
+6. Read the detail of each run for seats held back, corrections and unmatched candidates. Do not edit a held seat into the file; open its page on ECI's site and wait for the next run.
+7. On the last day, check that every seat is declared or known to have no result. For a recount or a repoll after that, run step 3 again while the pages are still up.
+
+When ECI's statistical report is imported as a finished election (`RESULT_ELECTIONS` in `web/lib/results.ts`), the site shows it in place of this file.
+
+### Results rehearsal, 20 December 2026
+
+Both ran into a scratch folder; nothing from them is in `web/records`.
+
+| Election | Seats | Requests | Failures | Time | Result |
+| --- | --- | --- | --- | --- | --- |
+| Puducherry, May 2026, from saved copies | 30 of 30 | 33 | 0 | 10 seconds, all of it our own pause | 294 candidates, all matched to the candidate list; 8,66,139 votes; seats by party equal ECI's table in all 9 rows, independents included |
+| Bye-elections, October 2026, live | 6 of 6 | 8 | 0 | 4 and 19 seconds in two runs | every candidate matched; ECI gives no party totals to compare |
+
+No full election was still up, so Puducherry was read from the Internet Archive's copies of ECI's pages, taken on 5 May 2026 after the count. Its time therefore leaves out ECI's own response time. A second run of each changed nothing. The site's behaviour under counting-day load has not been seen. A run asks for about 43 pages for Goa and 425 for Uttar Pradesh once every seat is declared.
+
 ## ADR figures for 2024 candidates (local only)
 
 `npm --prefix data run export:adr-winners` writes two ignored files in `data/raw/public-profiles/`: `adr-winners-2024.json`, which the local MP pages read for declared cases, assets and liabilities, and `adr-candidates-2024.json`, every 2024 general-election candidate, which the local candidate pages read. Winners in the second file carry the same joined figures; for other candidates the public dataset is the only readable copy, so their figures are marked as from it alone. On 2026-11-08 it held 7,680 candidates, 5,900 with assets. Without the files, pages show none of these figures.
