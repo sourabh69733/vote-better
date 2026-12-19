@@ -13,9 +13,11 @@ its own doc, linked from the item.
 - 2027 rehearsal gaps: merged into `main` 2026-12-18 (4c31d84, [PR #4](https://github.com/sourabh69733/vote-better/pull/4)), CI passed on the PR. Same-name seats, uncontested seats, DMK and AIADMK colours, link previews. Not tried on a full state run.
 - Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
 - Party colours: merged into `main` 2026-12-20 (2963744, [PR #6](https://github.com/sourabh69733/vote-better/pull/6)), CI passed on the PR. Only a party's code or full name gets its colour, so splinter parties are grey. RLD and seven others are now coloured by full name too.
-- Results for the 2027 round: in progress since 2026-12-20, with local_2cd5c43c on branch `claude/results-2027`. Reads declared results from ECI's results site, seat by seat, with no live leads. Needed before Goa counts (by mid March 2027).
+- Results for the 2027 round: built on branch `claude/results-2027` (aac6ffe) and reviewed, all checks pass. One fix is with local_2cd5c43c before it can merge: the counting-day steps wrongly count on an hourly sync. Rehearsed on Puducherry 2026 (30 of 30 seats, from archived pages) and the October 2026 bye-elections (6 of 6, live). Not tried under counting-day load. Needed before Goa counts (by mid March 2027).
 
 ## Next
+- GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand.
+- Kerala's May 2026 `resultsUrl` in `web/records/elections.ts` is reported dead, because ECI took the page down.
 - CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
 - Trinamool: both factions are grey while ECI decides who keeps the name. The Supreme Court has given it four months (exact start date not checked). Revisit the colour after the ruling.
 - When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-20; Goa's chief electoral officer expects the model code in January): follow the switch-on steps in `data/README.md`.
