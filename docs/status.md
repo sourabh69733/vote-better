@@ -15,9 +15,10 @@ its own doc, linked from the item.
 - Party colours: merged into `main` 2026-12-20 (2963744, [PR #6](https://github.com/sourabh69733/vote-better/pull/6)), CI passed on the PR. Only a party's code or full name gets its colour, so splinter parties are grey. RLD and seven others are now coloured by full name too.
 
 ## Next
+- Results for the 2027 round: not built. Nothing reads ECI's counts on counting day or imports the 2027 results afterwards. Needed before Goa counts (by mid March 2027).
 - CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
 - Trinamool: both factions are grey while ECI decides who keeps the name. The Supreme Court has given it four months (exact start date not checked). Revisit the colour after the ruling.
-- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-16): follow the switch-on steps in `data/README.md`.
+- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-20; Goa's chief electoral officer expects the model code in January): follow the switch-on steps in `data/README.md`.
 - Phase B go-live once hosting exists. Steps in [deploy.md](operations/deploy.md). Before the site goes live, remove the ADR figures for 12 Jaipur candidates in `web/records/jaipur-disclosures.ts`, or have ADR's written yes. The user chose on 2026-12-17 to keep them in the repo until then, after being told the repo is public.
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
 
