@@ -13,7 +13,7 @@ its own doc, linked from the item.
 - 2027 rehearsal gaps: merged into `main` 2026-12-18 (4c31d84, [PR #4](https://github.com/sourabh69733/vote-better/pull/4)), CI passed on the PR. Same-name seats, uncontested seats, DMK and AIADMK colours, link previews. Not tried on a full state run.
 - Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
 - Party colours: merged into `main` 2026-12-20 (2963744, [PR #6](https://github.com/sourabh69733/vote-better/pull/6)), CI passed on the PR. Only a party's code or full name gets its colour, so splinter parties are grey. RLD and seven others are now coloured by full name too.
-- Results for the 2027 round: done and reviewed on branch `claude/results-2027` (61245c2), all checks pass, waiting to be merged and pushed. Includes the October 2026 bye-election results, which the user asked the worker to add; two of the six were checked against ECI's live pages. Rehearsed on Puducherry 2026 (30 of 30 seats, from archived pages). Not tried under counting-day load. Needed before Goa counts (by mid March 2027).
+- Results for the 2027 round: merged into `main` 2026-12-20 (370e978, [PR #7](https://github.com/sourabh69733/vote-better/pull/7)), CI passed on the PR. Declared results are read from ECI's results site seat by seat, with no live leads. Includes the October 2026 bye-election results; two of the six were checked against ECI's live pages. Rehearsed on Puducherry 2026 (30 of 30 seats, from archived pages). Not tried under counting-day load or on the hosted sync. Counting-day steps are in `data/README.md`.
 
 ## Next
 - GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand. `docs/operations/deploy.md` still says hourly and needs correcting.
@@ -28,7 +28,6 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
 
 ## Need you
-- Say yes in the manager session to putting the 2027 results import and the October bye-election results (61245c2) on `main`.
 - Close public [issue 2](https://github.com/sourabh69733/vote-better/issues/2)? Its cause is fixed.
 - Create the Neon, Cloudflare R2 and Vercel accounts and add the GitHub secrets from [deploy.md](operations/deploy.md) (decision 4).
 - Decide Digital Sansad reuse (decision 5).
@@ -41,7 +40,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results done, idle.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
