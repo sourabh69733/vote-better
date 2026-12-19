@@ -348,7 +348,7 @@ When ECI's statistical report is imported as a finished election (`RESULT_ELECTI
 
 ### Results rehearsal, 20 December 2026
 
-Both ran into a scratch folder; nothing from them is in `web/records`.
+Both ran into a scratch folder. The October round was then read again, with the same figures, and published in `web/records/imported/results/`; the Puducherry copy was not.
 
 | Election | Seats | Requests | Failures | Time | Result |
 | --- | --- | --- | --- | --- | --- |
