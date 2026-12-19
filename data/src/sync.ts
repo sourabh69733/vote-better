@@ -69,8 +69,8 @@ export function openCountingWindows(calendar: readonly CalendarElection[], now =
 // A source is due when it has never completed, or when its refresh interval has passed since
 // the last completed run. Fixed archives (no interval) are due only until they first complete.
 // A source tied to an election uses its shorter poll window interval while that window is open.
-// A source that reads the count is due only while its counting window is open. It is tried at the same interval
-// after a failure, because a growing wait would miss most of counting day.
+// A source that reads the count is due only while its counting window is open. It can be
+// tried again as soon after a failure as after a good run, because a growing wait would miss most of counting day.
 // A source whose recent runs failed waits out its backoff before it is due again.
 // A local-only source is never due in the scheduled cloud job (GitHub Actions), which would discard its files.
 export function isDue(

@@ -99,7 +99,7 @@ Rules: no MyNeta or PRS scraping without written consent; every adapter declares
 ## Sync: from source to screen
 
 ```
-registry ──sync --due (hourly cron; every 3 hours in a poll window, hourly during a count)──> snapshots ──adapters──> observations
+registry ──sync --due (cron asks hourly, GitHub runs it about every 5 h; at most every 3 h in a poll window; started by hand during a count)──> snapshots ──adapters──> observations
    ──batch or per-fact review──> approved facts ──export──> web/records/generated/*.json
    ──pull request with diff──> merge ──> build ──> site (ISR 1h; counting day: 1 min)
 ```

@@ -64,9 +64,11 @@ export interface SourceDefinition {
   dependsOn?: string[];
   // Longest a run may take before the sync runner logs it as failed and moves on (default 90).
   timeoutMinutes?: number;
-  // From the election's announcement to its last poll day, check this often instead of refreshDays.
+  // From the election's announcement to its last poll day, due again this long after the last completed run,
+  // instead of refreshDays. It is the shortest gap: GitHub starts the scheduled job later than its cron asks.
   pollWindow?: { electionId: string; everyHours: number };
   // Due only while the election's votes are being counted and for two days after, then only when named.
+  // everyHours is the shortest gap here too.
   countingWindow?: { electionId: string; everyHours: number };
   // Runs only when named: it needs OCR tools the scheduled job does not install, and people to check what it reads.
   onRequestOnly?: boolean;
@@ -184,14 +186,14 @@ export const registry: SourceDefinition[] = [
     url: "https://results.eci.gov.in/",
     format: "html",
     refreshDays: null,
-    // The scheduled job runs once an hour. Half an hour makes this source due every time, even though the
-    // last run finished a minute or two less than an hour before.
+    // Half an hour is the shortest gap between two reads, not how often it runs. People start most runs by hand
+    // on counting day; this only keeps a run that was waiting behind another from reading it all again.
     countingWindow: { electionId: target.electionId, everyHours: 0.5 },
     reuse: { status: "to-confirm", note: "ECI shows figures as returning officers enter them; Form 20 and the statistical report are final. Leads are not published." },
     supplies: ["candidate.result", "contest.status"],
     review: "file-export",
     dependsOn: [`eci-nominations-${target.electionId}`],
-    // Short enough that a stuck run does not hold up the next hour's.
+    // Short, so a stuck run does not hold up the one waiting behind it for long.
     timeoutMinutes: 45,
     run: ({ log }) => syncResults(target, { blobs: openBlobStore(`eci-results/${target.electionId}/`), log }),
   })),

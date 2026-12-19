@@ -287,7 +287,8 @@ The portal gives phases ids of its own (in 2022 Punjab's only phase was 3 and Ma
    ```
 
 4. Run it once by name, `npm --prefix data run sync -- eci-nominations-punjab-assembly-2027`, and check that the seat count it prints is the state's (Goa 40, Manipur 60, Punjab 117, Uttarakhand 70, Uttar Pradesh 403; a phased state may list later phases only once they are notified).
-5. Run both test suites and merge. The hourly workflow then runs it every three hours from the announcement to the last poll day. Review and merge the data pull request it opens.
+5. Run both test suites and merge. From the announcement to the last poll day, the scheduled `Data sync` workflow then reads it again once three hours have passed since the last good read. Three hours is the shortest gap, not the usual one: the workflow asks for a run every hour, but GitHub started the ten runs of 17 to 19 December 2026 between 3.4 and 6.9 hours apart, about 5 on average. Review and merge the data pull request it opens.
+6. On a deadline day, such as the last day to file or to withdraw, do not wait for the schedule. Starting the workflow by hand (as in the results steps below) helps only if three hours have passed since the last good read; sooner than that, or while a failed read is waiting to be retried, it skips the source and still ends green. The command in step 4 always reads, because a source named on the command line ignores the gap. Run it, commit the election's file and merge.
 
 ### Rehearsal, 16 December 2026
 
@@ -324,11 +325,11 @@ A seat's result is published only once ECI marks it declared. Until then the fil
 
 ECI's pages are refreshed at different moments, so a seat that fails is read again with fresh lists, up to three times in all. If it still fails it is held back, the run is `partial`, and the detail names the seat and the reason. A result already published stays through a failed read. When ECI corrects one, the new figures replace it and the detail gives both. If ECI stops marking it declared, it stays with `undeclaredSince`, which the site shows. Candidates are linked to the candidate list (`ballot`) only when name and party match one person on each side; the rest are named in the detail.
 
-The source is due from 8 am on counting day, when counting starts, to the end of the second day after, for late seats and corrections. It then runs only when named. While due, it runs on every pass of the hourly workflow. Anything faster would gain little, because a person has to merge each data pull request before the site changes. A failure does not lengthen the wait.
+The source is due from 8 am on counting day, when counting starts, to the end of the second day after, for late seats and corrections. It then runs only when named. Inside that window any run of the `Data sync` workflow reads it, whether scheduled or started by hand, if half an hour has passed since its last read ended. A failure does not lengthen the wait. Do not count on the schedule for counting day: at the gaps GitHub has really left (about 5 hours, see the nomination steps) it could give two or three runs between 8 am and the evening. Start the runs by hand; the scheduled ones are a backup.
 
 ### Switching on results
 
-Before counting day: the election's record in `web/records/elections.ts` has its `countingOn`, and its candidate list is on `main` with every seat.
+Before counting day: the election's record in `web/records/elections.ts` has its `countingOn`, its candidate list is on `main` with every seat, and the workflow's secrets are set ([deploy.md](../docs/operations/deploy.md)). Without the secrets a run ends green and reads nothing, and on 19 December 2026 they were not set yet; step 3 is then the only way to read results.
 
 1. Open https://results.eci.gov.in/ once ECI puts the election up. Pick the state and take the folder from the address: `ResultAcGenMay2026` in `results.eci.gov.in/ResultAcGenMay2026/...`. The naming varies, so copy it and do not guess.
 2. Add the election to `RESULT_TARGETS` in `src/eci-results.ts`. The state codes are the nomination ones (Goa S05):
@@ -340,7 +341,17 @@ Before counting day: the election's record in `web/records/elections.ts` has its
    A bye-election round takes no `states`, and has one entry for its assembly folder and one for its Lok Sabha folder.
 3. Run `npm --prefix data run sync -- eci-results-goa-assembly-2027`. The detail must count all the state's seats (Goa 40) and say nothing about seats "not in our list". Early in the count, 0 declared is right.
 4. Run both test suites and merge, with the new file if any seat is declared.
-5. Through the day, review and merge the hourly data pull request. Each run starts from the file on `main`, so the site is only as fresh as the last merge. To update sooner, repeat step 3 by hand and merge.
+5. Each time you want fresh results, start a run by hand: on GitHub, **Actions → Data sync → Run workflow** on `main`, or
+
+   ```sh
+   gh workflow run "Data sync" --ref main
+   ```
+
+   Then review and merge the data pull request it opens. Merge before starting the next run, because each run starts from `main` and rebuilds that pull request.
+   - A run started while another is going waits for it. Only one can wait: starting a third cancels the one waiting.
+   - A run that starts within half an hour of the last read skips the results.
+   - A run does everything else that is due too, and opens the pull request only at the end. Start one before 8 am to clear the rest.
+   - To read results at once, whatever else is due, repeat step 3, then commit the file and merge.
 6. Read the detail of each run for seats held back, corrections and unmatched candidates. Do not edit a held seat into the file; open its page on ECI's site and wait for the next run.
 7. On the last day, check that every seat is declared or known to have no result. For a recount or a repoll after that, run step 3 again while the pages are still up.
 

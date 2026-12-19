@@ -72,7 +72,7 @@ test("results are read from 8 am on counting day to the end of the second day af
   const ran = (time: string, outcome: "succeeded" | "failed", consecutiveFailures = 0) => ({ last: { registryId: "x", finishedAt: new Date(time).toISOString(), outcome }, consecutiveFailures });
   assert.equal(due(undefined), true);
   assert.equal(due(undefined, new Set()), false, "a source switched on early waits for counting day");
-  assert.equal(due(ran("2027-03-10T11:17:00+05:30", "succeeded")), true, "an hourly job finds it due every hour");
+  assert.equal(due(ran("2027-03-10T11:17:00+05:30", "succeeded")), true, "due again half an hour after the last run");
   assert.equal(due(ran("2027-03-10T12:00:00+05:30", "succeeded")), false);
   assert.equal(due(ran("2027-03-10T11:17:00+05:30", "failed", 4)), true, "failures do not lengthen the wait on counting day");
   assert.throws(() => validateRegistry([fake("a", async () => ({ outcome: "succeeded", items: 0, detail: "" }), { countingWindow: { electionId: "x", everyHours: 0 } })]), /counting window/);
