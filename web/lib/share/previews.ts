@@ -22,13 +22,15 @@ export function seatPreview(id: ResultElectionId, stateSlug: string, seatSlug: s
 
 // A seat whose candidates are listed and whose result is not here yet. It names nobody, and there is none in
 // the quiet period before voting ends, when the link falls back to the site's general image.
-export function candidatePreview(election: Election, nominations: Pick<Nominations, "seats">, seat: NominationSeat, today = todayIso()): Preview | null {
+// Once ECI declares the seat it says so, but the winner stays on the page: apps keep an old image for days,
+// and ECI can still correct the result.
+export function candidatePreview(election: Election, nominations: Pick<Nominations, "seats">, seat: NominationSeat, { today = todayIso(), declared = false }: { today?: string; declared?: boolean } = {}): Preview | null {
   if (pauseState(sharingPause(election, seat), today) === "paused") return null;
   const poll = seatPoll(election, seat);
   const voting = poll ? `${today > poll.date ? "Voted" : "Voting"} on ${formatDay(poll.date)}. ` : "";
   return {
     kicker: `${BODY_LABEL[election.body].toUpperCase()} · ${seat.state.toUpperCase()}`, title: seatName(nominations.seats, seat),
-    ...(ballotIsShareable(seat)
+    ...(declared ? { line: "The result is declared. See every candidate's votes." } : ballotIsShareable(seat)
       ? { line: `${voting}See every candidate, in ballot order.`, stat: String(contestingCount(seat)), statLabel: "on the ballot" }
       : { line: "Who is standing here, from the Election Commission's list." }),
   };

@@ -9,7 +9,7 @@ import { candidatePreview } from "./share/previews";
 const list = loadNominations("bye-elections-october-2026")!;
 const election = elections.find((item) => item.id === list.electionId)!;
 const seat = list.seats.find((item) => item.slug === "thattanchavady")!;
-const previewOn = (today: string, change: Partial<NominationSeat> = {}) => candidatePreview(election, list, { ...seat, ...change }, today);
+const previewOn = (today: string, change: Partial<NominationSeat> = {}) => candidatePreview(election, list, { ...seat, ...change }, { today });
 
 test("a candidate seat's link preview gives the seat, the poll day and how many stand, and names nobody", () => {
   const preview = previewOn("2026-10-03")!;
