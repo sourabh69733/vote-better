@@ -12,9 +12,9 @@ its own doc, linked from the item.
 - Data sync: skips and ends green until the Neon and R2 secrets are set. Merged into `main` 2026-12-18 (4b8eb57, [PR #3](https://github.com/sourabh69733/vote-better/pull/3)) and every run on GitHub since then is green. [Issue 2](https://github.com/sourabh69733/vote-better/issues/2), from the earlier failures, is still open.
 - 2027 rehearsal gaps: merged into `main` 2026-12-18 (4c31d84, [PR #4](https://github.com/sourabh69733/vote-better/pull/4)), CI passed on the PR. Same-name seats, uncontested seats, DMK and AIADMK colours, link previews. Not tried on a full state run.
 - Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
+- Colours for splinter parties: in progress since 2026-12-19, with local_2cd5c43c on branch `claude/party-colours`. Loose name patterns give some of them the colours of SP, BSP, Trinamool, CPI, AAP or JMM. Needed before Uttar Pradesh votes (by May 2027).
 
 ## Next
-- Colours for splinter parties: loose name patterns give some of them the colours of SP, BSP, Trinamool, CPI, AAP or JMM. Fix before Uttar Pradesh votes (by May 2027).
 - When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-16): follow the switch-on steps in `data/README.md`.
 - Phase B go-live once hosting exists. Steps in [deploy.md](operations/deploy.md). Before the site goes live, remove the ADR figures for 12 Jaipur candidates in `web/records/jaipur-disclosures.ts`, or have ADR's written yes. The user chose on 2026-12-17 to keep them in the repo until then, after being told the repo is public.
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
@@ -35,7 +35,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged, idle.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; now on the splinter party colours.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
