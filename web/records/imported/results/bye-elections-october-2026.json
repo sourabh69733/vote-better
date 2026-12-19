@@ -1,0 +1,1264 @@
+{
+  "schemaVersion": 1,
+  "electionId": "bye-elections-october-2026",
+  "changedAt": "2026-12-19T21:00:07.622Z",
+  "source": {
+    "title": "Results site",
+    "publisher": "Election Commission of India",
+    "url": "https://results.eci.gov.in/",
+    "disclaimer": "ECI shows these figures as returning officers enter them. The final figures are in each seat's Form 20 and, later, in ECI's statistical report."
+  },
+  "seats": [
+    {
+      "kind": "lok-sabha",
+      "state": "Assam",
+      "stateSlug": "assam",
+      "number": 9,
+      "name": "Nagaon",
+      "slug": "nagaon",
+      "sourceUrl": "https://results.eci.gov.in/ResultPcByeOct2026/ConstituencywiseS039.htm",
+      "status": "declared",
+      "result": {
+        "readAt": "2026-12-19T21:00:07.599Z",
+        "uncontested": false,
+        "candidates": [
+          {
+            "name": "Devasish Sharma",
+            "sourceName": "DEVASISH SHARMA",
+            "party": "Bharatiya Janata Party",
+            "votes": {
+              "evm": 711349,
+              "postal": 3000,
+              "total": 714349
+            },
+            "ballot": 1
+          },
+          {
+            "name": "Mohammed Badruddin Ajmal",
+            "sourceName": "MOHAMMED BADRUDDIN AJMAL",
+            "party": "All India United Democratic Front",
+            "votes": {
+              "evm": 570832,
+              "postal": 1293,
+              "total": 572125
+            },
+            "ballot": 2
+          },
+          {
+            "name": "Sibamoni Bora",
+            "sourceName": "SIBAMONI BORA",
+            "party": "Indian National Congress",
+            "votes": {
+              "evm": 128872,
+              "postal": 620,
+              "total": 129492
+            },
+            "ballot": 3
+          },
+          {
+            "name": "Monirul Hussain",
+            "sourceName": "MONIRUL HUSSAIN",
+            "party": "Independent",
+            "votes": {
+              "evm": 6744,
+              "postal": 2,
+              "total": 6746
+            },
+            "ballot": 14
+          },
+          {
+            "name": "Sabina Yasmin",
+            "sourceName": "SABINA YASMIN",
+            "party": "Independent",
+            "votes": {
+              "evm": 4061,
+              "postal": 22,
+              "total": 4083
+            },
+            "ballot": 11
+          },
+          {
+            "name": "Saifur Rahman",
+            "sourceName": "SAIFUR RAHMAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 3619,
+              "postal": 20,
+              "total": 3639
+            },
+            "ballot": 10
+          },
+          {
+            "name": "Younus Tamuly",
+            "sourceName": "YOUNUS TAMULY",
+            "party": "Independent",
+            "votes": {
+              "evm": 2597,
+              "postal": 5,
+              "total": 2602
+            },
+            "ballot": 8
+          },
+          {
+            "name": "Mustakim Alam",
+            "sourceName": "MUSTAKIM ALAM",
+            "party": "Independent",
+            "votes": {
+              "evm": 2318,
+              "postal": 4,
+              "total": 2322
+            },
+            "ballot": 15
+          },
+          {
+            "name": "Inamul Huda",
+            "sourceName": "INAMUL HUDA",
+            "party": "Revolutionary Communist Party of India (Rasik Bhatt)",
+            "votes": {
+              "evm": 2041,
+              "postal": 13,
+              "total": 2054
+            },
+            "ballot": 4
+          },
+          {
+            "name": "Barnali Sarma",
+            "sourceName": "BARNALI SARMA",
+            "party": "Socialist Unity Centre Of India (COMMUNIST)",
+            "votes": {
+              "evm": 1662,
+              "postal": 14,
+              "total": 1676
+            },
+            "ballot": 5
+          },
+          {
+            "name": "Hafiz Burhanuddin",
+            "sourceName": "HAFIZ BURHANUDDIN",
+            "party": "The National Road Map Party of India",
+            "votes": {
+              "evm": 1526,
+              "postal": 6,
+              "total": 1532
+            },
+            "ballot": 6
+          },
+          {
+            "name": "Faruk Khan",
+            "sourceName": "FARUK KHAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 1340,
+              "postal": 4,
+              "total": 1344
+            },
+            "ballot": 13
+          },
+          {
+            "name": "Nazrul Islam",
+            "sourceName": "NAZRUL ISLAM",
+            "party": "Independent",
+            "votes": {
+              "evm": 1308,
+              "postal": 2,
+              "total": 1310
+            },
+            "ballot": 12
+          },
+          {
+            "name": "Emran Hussain",
+            "sourceName": "EMRAN HUSSAIN",
+            "party": "Independent",
+            "votes": {
+              "evm": 1039,
+              "postal": 24,
+              "total": 1063
+            },
+            "ballot": 9
+          },
+          {
+            "name": "Ayush Kumar Singh",
+            "sourceName": "AYUSH KUMAR SINGH",
+            "party": "Independent",
+            "votes": {
+              "evm": 792,
+              "postal": 7,
+              "total": 799
+            },
+            "ballot": 7
+          }
+        ],
+        "nota": {
+          "evm": 9165,
+          "postal": 79,
+          "total": 9244
+        },
+        "totals": {
+          "evm": 1449265,
+          "postal": 5115,
+          "total": 1454380
+        },
+        "margin": 142224
+      }
+    },
+    {
+      "kind": "assembly",
+      "state": "Puducherry",
+      "stateSlug": "puducherry",
+      "number": 9,
+      "name": "Thattanchavady",
+      "slug": "thattanchavady",
+      "sourceUrl": "https://results.eci.gov.in/ResultAcByeOct2026/ConstituencywiseU079.htm",
+      "status": "declared",
+      "result": {
+        "readAt": "2026-12-19T21:00:05.114Z",
+        "uncontested": false,
+        "candidates": [
+          {
+            "name": "Ashok Anand",
+            "sourceName": "ASHOK ANAND",
+            "party": "All India N.R. Congress",
+            "votes": {
+              "evm": 13293,
+              "postal": 65,
+              "total": 13358
+            },
+            "ballot": 1
+          },
+          {
+            "name": "E. Vinayagam",
+            "sourceName": "E. VINAYAGAM",
+            "party": "Indian National Congress",
+            "votes": {
+              "evm": 4850,
+              "postal": 26,
+              "total": 4876
+            },
+            "ballot": 3
+          },
+          {
+            "name": "K. Sethu @ Sethuselvam",
+            "sourceName": "K. SETHU @ SETHUSELVAM",
+            "party": "Dravida Munnetra Kazhagam",
+            "votes": {
+              "evm": 2656,
+              "postal": 8,
+              "total": 2664
+            },
+            "ballot": 2
+          },
+          {
+            "name": "A. M. Saleem",
+            "sourceName": "A. M. SALEEM",
+            "party": "Communist Party of India",
+            "votes": {
+              "evm": 310,
+              "postal": 0,
+              "total": 310
+            },
+            "ballot": 6
+          },
+          {
+            "name": "S. Karthikumari",
+            "sourceName": "S. KARTHIKUMARI",
+            "party": "Naam Tamilar Katchi",
+            "votes": {
+              "evm": 171,
+              "postal": 1,
+              "total": 172
+            },
+            "ballot": 5
+          },
+          {
+            "name": "A. Ragu @ Ragunathan",
+            "sourceName": "A. RAGU @ RAGUNATHAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 70,
+              "postal": 0,
+              "total": 70
+            },
+            "ballot": 9
+          },
+          {
+            "name": "S. Vasanthi",
+            "sourceName": "S. VASANTHI",
+            "party": "Independent",
+            "votes": {
+              "evm": 56,
+              "postal": 1,
+              "total": 57
+            },
+            "ballot": 10
+          },
+          {
+            "name": "Kalaivanan",
+            "sourceName": "KALAIVANAN",
+            "party": "Republican Party of India",
+            "votes": {
+              "evm": 54,
+              "postal": 0,
+              "total": 54
+            },
+            "ballot": 4
+          },
+          {
+            "name": "R. Jayabalan",
+            "sourceName": "R. JAYABALAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 35,
+              "postal": 0,
+              "total": 35
+            },
+            "ballot": 11
+          },
+          {
+            "name": "M. Nithya",
+            "sourceName": "M. NITHYA",
+            "party": "Independent",
+            "votes": {
+              "evm": 28,
+              "postal": 0,
+              "total": 28
+            },
+            "ballot": 8
+          },
+          {
+            "name": "R. Saminadane",
+            "sourceName": "R. SAMINADANE",
+            "party": "Independent",
+            "votes": {
+              "evm": 8,
+              "postal": 0,
+              "total": 8
+            },
+            "ballot": 7
+          }
+        ],
+        "nota": {
+          "evm": 225,
+          "postal": 0,
+          "total": 225
+        },
+        "totals": {
+          "evm": 21756,
+          "postal": 101,
+          "total": 21857
+        },
+        "margin": 8482
+      }
+    },
+    {
+      "kind": "assembly",
+      "state": "Tamil Nadu",
+      "stateSlug": "tamil-nadu",
+      "number": 35,
+      "name": "Madurantakam",
+      "slug": "madurantakam",
+      "sourceUrl": "https://results.eci.gov.in/ResultAcByeOct2026/ConstituencywiseS2235.htm",
+      "status": "declared",
+      "result": {
+        "readAt": "2026-12-19T21:00:05.630Z",
+        "uncontested": false,
+        "candidates": [
+          {
+            "name": "K.Maragatham Kumaravel",
+            "sourceName": "K.MARAGATHAM KUMARAVEL",
+            "party": "Tamilaga Vettri Kazhagam",
+            "votes": {
+              "evm": 73911,
+              "postal": 137,
+              "total": 74048
+            },
+            "ballot": 4
+          },
+          {
+            "name": "I.Paranthamen",
+            "sourceName": "I.PARANTHAMEN",
+            "party": "Dravida Munnetra Kazhagam",
+            "votes": {
+              "evm": 53650,
+              "postal": 358,
+              "total": 54008
+            },
+            "ballot": 3
+          },
+          {
+            "name": "S.Kanithasampath",
+            "sourceName": "S.KANITHASAMPATH",
+            "party": "All India Anna Dravida Munnetra Kazhagam",
+            "votes": {
+              "evm": 47128,
+              "postal": 322,
+              "total": 47450
+            },
+            "ballot": 1
+          },
+          {
+            "name": "G.Janakiraman",
+            "sourceName": "G.JANAKIRAMAN",
+            "party": "Naam Tamilar Katchi",
+            "votes": {
+              "evm": 2709,
+              "postal": 0,
+              "total": 2709
+            },
+            "ballot": 5
+          },
+          {
+            "name": "Suganthi.P",
+            "sourceName": "SUGANTHI.P",
+            "party": "Communist Party of India (Marxist)",
+            "votes": {
+              "evm": 1977,
+              "postal": 9,
+              "total": 1986
+            },
+            "ballot": 2
+          },
+          {
+            "name": "Krishnakanth.E",
+            "sourceName": "KRISHNAKANTH.E",
+            "party": "Independent",
+            "votes": {
+              "evm": 990,
+              "postal": 14,
+              "total": 1004
+            },
+            "ballot": 17
+          },
+          {
+            "name": "P.N.R.Baskaran",
+            "sourceName": "P.N.R.BASKARAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 497,
+              "postal": 0,
+              "total": 497
+            },
+            "ballot": 20
+          },
+          {
+            "name": "Navindar.V",
+            "sourceName": "NAVINDAR.V",
+            "party": "Independent",
+            "votes": {
+              "evm": 410,
+              "postal": 0,
+              "total": 410
+            },
+            "ballot": 19
+          },
+          {
+            "name": "Rajamani",
+            "sourceName": "RAJAMANI",
+            "party": "Independent",
+            "votes": {
+              "evm": 350,
+              "postal": 3,
+              "total": 353
+            },
+            "ballot": 25
+          },
+          {
+            "name": "Kayalvizhi",
+            "sourceName": "KAYALVIZHI",
+            "party": "Independent",
+            "votes": {
+              "evm": 348,
+              "postal": 1,
+              "total": 349
+            },
+            "ballot": 16
+          },
+          {
+            "name": "Ezhil.E",
+            "sourceName": "EZHIL.E",
+            "party": "Independent",
+            "votes": {
+              "evm": 265,
+              "postal": 2,
+              "total": 267
+            },
+            "ballot": 14
+          },
+          {
+            "name": "M.Manokar",
+            "sourceName": "M.MANOKAR",
+            "party": "Independent",
+            "votes": {
+              "evm": 236,
+              "postal": 2,
+              "total": 238
+            },
+            "ballot": 21
+          },
+          {
+            "name": "K.Elaiyarasu",
+            "sourceName": "K.ELAIYARASU",
+            "party": "Independent",
+            "votes": {
+              "evm": 216,
+              "postal": 0,
+              "total": 216
+            },
+            "ballot": 13
+          },
+          {
+            "name": "Ranjitham.M",
+            "sourceName": "RANJITHAM.M",
+            "party": "Independent",
+            "votes": {
+              "evm": 154,
+              "postal": 0,
+              "total": 154
+            },
+            "ballot": 24
+          },
+          {
+            "name": "N.Sathis Kumar",
+            "sourceName": "N.SATHIS KUMAR",
+            "party": "Independent",
+            "votes": {
+              "evm": 137,
+              "postal": 6,
+              "total": 143
+            },
+            "ballot": 18
+          },
+          {
+            "name": "K.Bhuvaneswari",
+            "sourceName": "K.BHUVANESWARI",
+            "party": "Anaithinthiya Anna Dravida Makkal Seyal katchi",
+            "votes": {
+              "evm": 111,
+              "postal": 1,
+              "total": 112
+            },
+            "ballot": 6
+          },
+          {
+            "name": "Dr.G.Moorthy",
+            "sourceName": "DR.G.MOORTHY",
+            "party": "Independent",
+            "votes": {
+              "evm": 112,
+              "postal": 0,
+              "total": 112
+            },
+            "ballot": 23
+          },
+          {
+            "name": "Logesh.K",
+            "sourceName": "LOGESH.K",
+            "party": "Independent",
+            "votes": {
+              "evm": 91,
+              "postal": 0,
+              "total": 91
+            },
+            "ballot": 26
+          },
+          {
+            "name": "S.Murugan",
+            "sourceName": "S.MURUGAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 86,
+              "postal": 0,
+              "total": 86
+            },
+            "ballot": 22
+          },
+          {
+            "name": "M.Kadirvel",
+            "sourceName": "M.KADIRVEL",
+            "party": "Independent",
+            "votes": {
+              "evm": 78,
+              "postal": 5,
+              "total": 83
+            },
+            "ballot": 15
+          },
+          {
+            "name": "S.Arumugam",
+            "sourceName": "S.ARUMUGAM",
+            "party": "Independent",
+            "votes": {
+              "evm": 70,
+              "postal": 0,
+              "total": 70
+            },
+            "ballot": 12
+          },
+          {
+            "name": "M.Jegan",
+            "sourceName": "M.JEGAN",
+            "party": "Independent",
+            "votes": {
+              "evm": 66,
+              "postal": 1,
+              "total": 67
+            },
+            "ballot": 27
+          },
+          {
+            "name": "G.Rajasekar",
+            "sourceName": "G.RAJASEKAR",
+            "party": "Desiya Makkal Sakthi Katchi",
+            "votes": {
+              "evm": 52,
+              "postal": 0,
+              "total": 52
+            },
+            "ballot": 10
+          },
+          {
+            "name": "J.Ravikumar",
+            "sourceName": "J.RAVIKUMAR",
+            "party": "Republican Party of India (Sivaraj)",
+            "votes": {
+              "evm": 40,
+              "postal": 2,
+              "total": 42
+            },
+            "ballot": 8
+          },
+          {
+            "name": "V.Muthuselvam",
+            "sourceName": "V.MUTHUSELVAM",
+            "party": "Anti Corruption Dynamic Party",
+            "votes": {
+              "evm": 39,
+              "postal": 0,
+              "total": 39
+            },
+            "ballot": 7
+          },
+          {
+            "name": "M.G.Ramu",
+            "sourceName": "M.G.RAMU",
+            "party": "Jebamani Janata",
+            "votes": {
+              "evm": 28,
+              "postal": 0,
+              "total": 28
+            },
+            "ballot": 9
+          },
+          {
+            "name": "K.Arumugam",
+            "sourceName": "K.ARUMUGAM",
+            "party": "Independent",
+            "votes": {
+              "evm": 25,
+              "postal": 1,
+              "total": 26
+            },
+            "ballot": 11
+          }
+        ],
+        "nota": {
+          "evm": 652,
+          "postal": 0,
+          "total": 652
+        },
+        "totals": {
+          "evm": 184428,
+          "postal": 864,
+          "total": 185292
+        },
+        "margin": 20040
+      }
+    },
+    {
+      "kind": "assembly",
+      "state": "Tamil Nadu",
+      "stateSlug": "tamil-nadu",
+      "number": 101,
+      "name": "Dharapuram",
+      "slug": "dharapuram",
+      "sourceUrl": "https://results.eci.gov.in/ResultAcByeOct2026/ConstituencywiseS22101.htm",
+      "status": "declared",
+      "result": {
+        "readAt": "2026-12-19T21:00:06.156Z",
+        "uncontested": false,
+        "candidates": [
+          {
+            "name": "Sathyabama.P",
+            "sourceName": "SATHYABAMA.P",
+            "party": "Tamilaga Vettri Kazhagam",
+            "votes": {
+              "evm": 66586,
+              "postal": 255,
+              "total": 66841
+            },
+            "ballot": 2
+          },
+          {
+            "name": "Suganya.S",
+            "sourceName": "SUGANYA.S",
+            "party": "Dravida Munnetra Kazhagam",
+            "votes": {
+              "evm": 56757,
+              "postal": 613,
+              "total": 57370
+            },
+            "ballot": 3
+          },
+          {
+            "name": "Banumathi.K",
+            "sourceName": "BANUMATHI.K",
+            "party": "All India Anna Dravida Munnetra Kazhagam",
+            "votes": {
+              "evm": 44874,
+              "postal": 406,
+              "total": 45280
+            },
+            "ballot": 4
+          },
+          {
+            "name": "Karthika.M",
+            "sourceName": "KARTHIKA.M",
+            "party": "Naam Tamilar Katchi",
+            "votes": {
+              "evm": 5249,
+              "postal": 19,
+              "total": 5268
+            },
+            "ballot": 1
+          },
+          {
+            "name": "Lakshmanan.P",
+            "sourceName": "LAKSHMANAN.P",
+            "party": "Communist Party of India",
+            "votes": {
+              "evm": 1150,
+              "postal": 7,
+              "total": 1157
+            },
+            "ballot": 5
+          },
+          {
+            "name": "Rajarathinam.S",
+            "sourceName": "RAJARATHINAM.S",
+            "party": "Independent",
+            "votes": {
+              "evm": 654,
+              "postal": 1,
+              "total": 655
+            },
+            "ballot": 20
+          },
+          {
+            "name": "Marimuthu.N",
+            "sourceName": "MARIMUTHU.N",
+            "party": "Independent",
+            "votes": {
+              "evm": 473,
+              "postal": 0,
+              "total": 473
+            },
+            "ballot": 18
+          },
+          {
+            "name": "Muthusamy.P",
+            "sourceName": "MUTHUSAMY.P",
+            "party": "Independent",
+            "votes": {
+              "evm": 436,
+              "postal": 1,
+              "total": 437
+            },
+            "ballot": 19
+          },
+          {
+            "name": "Banupriya.S",
+            "sourceName": "BANUPRIYA.S",
+            "party": "Independent",
+            "votes": {
+              "evm": 325,
+              "postal": 0,
+              "total": 325
+            },
+            "ballot": 14
+          },
+          {
+            "name": "Sathishkumar.M",
+            "sourceName": "SATHISHKUMAR.M",
+            "party": "Independent",
+            "votes": {
+              "evm": 269,
+              "postal": 4,
+              "total": 273
+            },
+            "ballot": 11
+          },
+          {
+            "name": "Perumal.R",
+            "sourceName": "PERUMAL.R",
+            "party": "Independent",
+            "votes": {
+              "evm": 253,
+              "postal": 0,
+              "total": 253
+            },
+            "ballot": 16
+          },
+          {
+            "name": "Banumathi.C",
+            "sourceName": "BANUMATHI.C",
+            "party": "Independent",
+            "votes": {
+              "evm": 250,
+              "postal": 0,
+              "total": 250
+            },
+            "ballot": 15
+          },
+          {
+            "name": "Mahendran.S",
+            "sourceName": "MAHENDRAN.S",
+            "party": "Independent",
+            "votes": {
+              "evm": 224,
+              "postal": 0,
+              "total": 224
+            },
+            "ballot": 17
+          },
+          {
+            "name": "Nallasamy.P",
+            "sourceName": "NALLASAMY.P",
+            "party": "Independent",
+            "votes": {
+              "evm": 195,
+              "postal": 0,
+              "total": 195
+            },
+            "ballot": 13
+          },
+          {
+            "name": "Arulraju.G",
+            "sourceName": "ARULRAJU.G",
+            "party": "Anaithinthiya Anna Dravida Makkal Seyal katchi",
+            "votes": {
+              "evm": 152,
+              "postal": 2,
+              "total": 154
+            },
+            "ballot": 6
+          },
+          {
+            "name": "Dhanalakshmi.S",
+            "sourceName": "DHANALAKSHMI.S",
+            "party": "Independent",
+            "votes": {
+              "evm": 130,
+              "postal": 3,
+              "total": 133
+            },
+            "ballot": 12
+          },
+          {
+            "name": "Jotheeshwari.D",
+            "sourceName": "JOTHEESHWARI.D",
+            "party": "Independent",
+            "votes": {
+              "evm": 124,
+              "postal": 0,
+              "total": 124
+            },
+            "ballot": 22
+          },
+          {
+            "name": "Rajeshwari.V",
+            "sourceName": "RAJESHWARI.V",
+            "party": "Independent",
+            "votes": {
+              "evm": 117,
+              "postal": 0,
+              "total": 117
+            },
+            "ballot": 21
+          },
+          {
+            "name": "Sathyabama.M",
+            "sourceName": "SATHYABAMA.M",
+            "party": "Independent",
+            "votes": {
+              "evm": 100,
+              "postal": 2,
+              "total": 102
+            },
+            "ballot": 10
+          },
+          {
+            "name": "Arumugam.R",
+            "sourceName": "ARUMUGAM.R",
+            "party": "Ganasangam Party of India",
+            "votes": {
+              "evm": 91,
+              "postal": 0,
+              "total": 91
+            },
+            "ballot": 7
+          },
+          {
+            "name": "Sasipriya.S",
+            "sourceName": "SASIPRIYA.S",
+            "party": "Independent",
+            "votes": {
+              "evm": 77,
+              "postal": 0,
+              "total": 77
+            },
+            "ballot": 9
+          },
+          {
+            "name": "Maheshwaran.S",
+            "sourceName": "MAHESHWARAN.S",
+            "party": "Anti Corruption Dynamic Party",
+            "votes": {
+              "evm": 56,
+              "postal": 0,
+              "total": 56
+            },
+            "ballot": 8
+          }
+        ],
+        "nota": {
+          "evm": 674,
+          "postal": 3,
+          "total": 677
+        },
+        "totals": {
+          "evm": 179216,
+          "postal": 1316,
+          "total": 180532
+        },
+        "margin": 9471
+      }
+    },
+    {
+      "kind": "assembly",
+      "state": "West Bengal",
+      "stateSlug": "west-bengal",
+      "number": 70,
+      "name": "Rejinagar",
+      "slug": "rejinagar",
+      "sourceUrl": "https://results.eci.gov.in/ResultAcByeOct2026/ConstituencywiseS2570.htm",
+      "status": "declared",
+      "result": {
+        "readAt": "2026-12-19T21:00:06.632Z",
+        "uncontested": false,
+        "candidates": [
+          {
+            "name": "Shankharavh Sarkar",
+            "sourceName": "SHANKHARAVH SARKAR",
+            "party": "Bharatiya Janata Party",
+            "votes": {
+              "evm": 129724,
+              "postal": 190,
+              "total": 129914
+            },
+            "ballot": 3
+          },
+          {
+            "name": "Golam Nabi Azad (Robin)",
+            "sourceName": "GOLAM NABI AZAD (ROBIN)",
+            "party": "Aam Janata Unnayan party",
+            "votes": {
+              "evm": 54033,
+              "postal": 65,
+              "total": 54098
+            },
+            "ballot": 7
+          },
+          {
+            "name": "Abdullahil Kafi",
+            "sourceName": "ABDULLAHIL KAFI",
+            "party": "Indian National Congress",
+            "votes": {
+              "evm": 6146,
+              "postal": 22,
+              "total": 6168
+            },
+            "ballot": 1
+          },
+          {
+            "name": "Rabiul Alam Chowdhury",
+            "sourceName": "RABIUL ALAM CHOWDHURY",
+            "party": "Mamata All India Trinamool Congress",
+            "votes": {
+              "evm": 3833,
+              "postal": 14,
+              "total": 3847
+            },
+            "ballot": 2
+          },
+          {
+            "name": "Md. Sayeed",
+            "sourceName": "MD. SAYEED",
+            "party": "Communist Party of India (Marxist)",
+            "votes": {
+              "evm": 3781,
+              "postal": 16,
+              "total": 3797
+            },
+            "ballot": 5
+          },
+          {
+            "name": "Safiuzzaman Saikh",
+            "sourceName": "SAFIUZZAMAN SAIKH",
+            "party": "Democratic Trinamool Congress",
+            "votes": {
+              "evm": 2040,
+              "postal": 4,
+              "total": 2044
+            },
+            "ballot": 4
+          },
+          {
+            "name": "Mehebub Alam",
+            "sourceName": "MEHEBUB ALAM",
+            "party": "Independent",
+            "votes": {
+              "evm": 1373,
+              "postal": 1,
+              "total": 1374
+            },
+            "ballot": 14
+          },
+          {
+            "name": "Golak Banerjee",
+            "sourceName": "GOLAK BANERJEE",
+            "party": "Independent",
+            "votes": {
+              "evm": 1226,
+              "postal": 1,
+              "total": 1227
+            },
+            "ballot": 10
+          },
+          {
+            "name": "Majiful Hoque",
+            "sourceName": "MAJIFUL HOQUE",
+            "party": "Independent",
+            "votes": {
+              "evm": 657,
+              "postal": 0,
+              "total": 657
+            },
+            "ballot": 13
+          },
+          {
+            "name": "Imran Mallik",
+            "sourceName": "IMRAN MALLIK",
+            "party": "Republican Party of India (Athawale)",
+            "votes": {
+              "evm": 597,
+              "postal": 0,
+              "total": 597
+            },
+            "ballot": 6
+          },
+          {
+            "name": "Sahin Saha",
+            "sourceName": "SAHIN SAHA",
+            "party": "Jatiya Unnayan Party",
+            "votes": {
+              "evm": 376,
+              "postal": 0,
+              "total": 376
+            },
+            "ballot": 9
+          },
+          {
+            "name": "Bikash Chandra Misra",
+            "sourceName": "BIKASH CHANDRA MISRA",
+            "party": "Revolutionary Socialist Party",
+            "votes": {
+              "evm": 327,
+              "postal": 2,
+              "total": 329
+            },
+            "ballot": 8
+          },
+          {
+            "name": "Jalaluddin Midder",
+            "sourceName": "JALALUDDIN MIDDER",
+            "party": "Independent",
+            "votes": {
+              "evm": 291,
+              "postal": 0,
+              "total": 291
+            },
+            "ballot": 11
+          },
+          {
+            "name": "Saiful Islam",
+            "sourceName": "SAIFUL ISLAM",
+            "party": "Independent",
+            "votes": {
+              "evm": 223,
+              "postal": 0,
+              "total": 223
+            },
+            "ballot": 15
+          },
+          {
+            "name": "Tushar Pandey",
+            "sourceName": "TUSHAR PANDEY",
+            "party": "Independent",
+            "votes": {
+              "evm": 211,
+              "postal": 0,
+              "total": 211
+            },
+            "ballot": 12
+          }
+        ],
+        "nota": {
+          "evm": 592,
+          "postal": 2,
+          "total": 594
+        },
+        "totals": {
+          "evm": 205430,
+          "postal": 317,
+          "total": 205747
+        },
+        "margin": 75816
+      }
+    },
+    {
+      "kind": "assembly",
+      "state": "West Bengal",
+      "stateSlug": "west-bengal",
+      "number": 210,
+      "name": "Nandigram",
+      "slug": "nandigram",
+      "sourceUrl": "https://results.eci.gov.in/ResultAcByeOct2026/ConstituencywiseS25210.htm",
+      "status": "declared",
+      "result": {
+        "readAt": "2026-12-19T21:00:07.076Z",
+        "uncontested": false,
+        "candidates": [
+          {
+            "name": "Hasi Rani Rath",
+            "sourceName": "HASI RANI RATH",
+            "party": "Bharatiya Janata Party",
+            "votes": {
+              "evm": 163630,
+              "postal": 797,
+              "total": 164427
+            },
+            "ballot": 3
+          },
+          {
+            "name": "Milan Pradhan",
+            "sourceName": "MILAN PRADHAN",
+            "party": "Indian National Congress",
+            "votes": {
+              "evm": 41521,
+              "postal": 153,
+              "total": 41674
+            },
+            "ballot": 2
+          },
+          {
+            "name": "Santi Gopal Giri",
+            "sourceName": "SANTI GOPAL GIRI",
+            "party": "Communist Party of India",
+            "votes": {
+              "evm": 5750,
+              "postal": 29,
+              "total": 5779
+            },
+            "ballot": 5
+          },
+          {
+            "name": "Ali Md Sabe Miraj Khan",
+            "sourceName": "ALI MD SABE MIRAJ KHAN",
+            "party": "All India Secular Front",
+            "votes": {
+              "evm": 1604,
+              "postal": 3,
+              "total": 1607
+            },
+            "ballot": 4
+          },
+          {
+            "name": "Ehteshmul Haque",
+            "sourceName": "EHTESHMUL HAQUE",
+            "party": "Democratic Trinamool Congress",
+            "votes": {
+              "evm": 845,
+              "postal": 8,
+              "total": 853
+            },
+            "ballot": 1
+          },
+          {
+            "name": "Sayed Mahammad",
+            "sourceName": "SAYED MAHAMMAD",
+            "party": "Independent",
+            "votes": {
+              "evm": 720,
+              "postal": 3,
+              "total": 723
+            },
+            "ballot": 8
+          },
+          {
+            "name": "Sk Hasibul",
+            "sourceName": "SK HASIBUL",
+            "party": "Jatiya Unnayan Party",
+            "votes": {
+              "evm": 323,
+              "postal": 2,
+              "total": 325
+            },
+            "ballot": 6
+          },
+          {
+            "name": "Abdul Raffiq Saha",
+            "sourceName": "ABDUL RAFFIQ SAHA",
+            "party": "Independent",
+            "votes": {
+              "evm": 255,
+              "postal": 2,
+              "total": 257
+            },
+            "ballot": 7
+          },
+          {
+            "name": "Sk Mujibar Rahaman Ali",
+            "sourceName": "SK MUJIBAR RAHAMAN ALI",
+            "party": "Independent",
+            "votes": {
+              "evm": 227,
+              "postal": 0,
+              "total": 227
+            },
+            "ballot": 9
+          }
+        ],
+        "nota": {
+          "evm": 642,
+          "postal": 1,
+          "total": 643
+        },
+        "totals": {
+          "evm": 215517,
+          "postal": 998,
+          "total": 216515
+        },
+        "margin": 122753
+      }
+    }
+  ]
+}

@@ -109,7 +109,8 @@ export function findNominationSeat(electionId: string, stateSlug: string, slug: 
 export const nominationSeatHref = (electionId: string, seat: Pick<NominationSeat, "stateSlug" | "slug">) => `/elections/${electionId}/${seat.stateSlug}/${seat.slug}`;
 
 // The seat's name, with its kind and official number when another seat in the state has the same name.
-export function seatName(seats: readonly NominationSeat[], seat: NominationSeat): string {
+type NamedSeat = Pick<NominationSeat, "kind" | "state" | "stateSlug" | "number" | "name" | "slug">;
+export function seatName(seats: readonly NamedSeat[], seat: NamedSeat): string {
   const namesake = seats.some((other) => other.slug !== seat.slug && other.stateSlug === seat.stateSlug && other.name === seat.name);
   return namesake ? `${seat.name} (${seat.kind === "assembly" ? "assembly" : "Lok Sabha"} seat ${seat.number})` : seat.name;
 }
@@ -162,13 +163,13 @@ export function seatProgress(seat: NominationSeat): { count: number | null; labe
 // How many of these seats have ECI's final list of candidates.
 export const finalListCount = (seats: readonly NominationSeat[]) => seats.filter((seat) => contestingCount(seat) > 0).length;
 
-export interface SeatArea { key: string; name: string; seats: NominationSeat[] }
+export interface SeatArea<T> { key: string; name: string; seats: T[] }
 
 // Assembly seats grouped by the Lok Sabha seat they lie in, taken from the same seat number in the last
 // results, so a voter finds their area fast. A seat with no match there is grouped under its state.
-export function groupByArea(seats: readonly NominationSeat[], last: readonly ResultSeat[] = []): SeatArea[] {
+export function groupByArea<T extends NamedSeat>(seats: readonly T[], last: readonly ResultSeat[] = []): SeatArea<T>[] {
   const parliament = new Map(last.map((seat) => [`${seat.stateSlug}/${seat.number}`, seat.parliament]));
-  const areas = new Map<string, SeatArea>();
+  const areas = new Map<string, SeatArea<T>>();
   for (const seat of seats) {
     const area = seat.kind === "assembly" ? parliament.get(`${seat.stateSlug}/${seat.number}`) : undefined;
     const key = `${seat.stateSlug}/${area?.slug ?? ""}`;

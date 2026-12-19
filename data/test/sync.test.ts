@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
 import { registry, validateRegistry, type SourceDefinition } from "../src/registry.js";
-import { backoffMs, inDependencyOrder, isDue, lastRuns, openPollWindows, runSource } from "../src/sync.js";
+import { backoffMs, inDependencyOrder, isDue, lastRuns, openCountingWindows, openPollWindows, runSource } from "../src/sync.js";
 import { createTestPool, prepareTestDatabase } from "./db.js";
 
 const pool = createTestPool();
@@ -52,6 +52,30 @@ test("an election's sources are checked every few hours from its announcement to
   // Outside the window the archive rule applies: checked once, then only on request.
   assert.equal(isDue(source, completed("2027-01-20T08:00:00.000Z"), now), false);
   assert.throws(() => validateRegistry([fake("a", async () => ({ outcome: "succeeded", items: 0, detail: "" }), { pollWindow: { electionId: "x", everyHours: 0 } })]), /poll window/);
+});
+
+test("results are read from 8 am on counting day to the end of the second day after, and at no other time", () => {
+  const calendar = [
+    { id: "counting", name: "Counting", body: "assembly" as const, countingOn: "2027-03-10" },
+    { id: "undated", name: "Undated", body: "assembly" as const },
+  ];
+  const open = (time: string) => [...openCountingWindows(calendar, new Date(time))];
+  assert.deepEqual(open("2027-03-10T07:59:00+05:30"), []);
+  assert.deepEqual(open("2027-03-10T08:00:00+05:30"), ["counting"]);
+  assert.deepEqual(open("2027-03-12T23:59:00+05:30"), ["counting"]);
+  assert.deepEqual(open("2027-03-13T00:00:00+05:30"), []);
+
+  const source = { refreshDays: null, countingWindow: { electionId: "counting", everyHours: 0.5 } };
+  const now = new Date("2027-03-10T12:15:00+05:30");
+  const counting = new Set(["counting"]);
+  const due = (history: Parameters<typeof isDue>[1], windows = counting) => isDue(source, history, now, new Set(), false, windows);
+  const ran = (time: string, outcome: "succeeded" | "failed", consecutiveFailures = 0) => ({ last: { registryId: "x", finishedAt: new Date(time).toISOString(), outcome }, consecutiveFailures });
+  assert.equal(due(undefined), true);
+  assert.equal(due(undefined, new Set()), false, "a source switched on early waits for counting day");
+  assert.equal(due(ran("2027-03-10T11:17:00+05:30", "succeeded")), true, "due again half an hour after the last run");
+  assert.equal(due(ran("2027-03-10T12:00:00+05:30", "succeeded")), false);
+  assert.equal(due(ran("2027-03-10T11:17:00+05:30", "failed", 4)), true, "failures do not lengthen the wait on counting day");
+  assert.throws(() => validateRegistry([fake("a", async () => ({ outcome: "succeeded", items: 0, detail: "" }), { countingWindow: { electionId: "x", everyHours: 0 } })]), /counting window/);
 });
 
 test("a failing source waits out a growing backoff before it is due again", () => {

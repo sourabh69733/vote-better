@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import DeclaredResults from "@/components/election/DeclaredResults";
 import MarginStrip from "@/components/election/MarginStrip";
 import NominationSeats from "@/components/election/NominationSeats";
 import ScheduleTimeline from "@/components/election/ScheduleTimeline";
 import SeatFilter from "@/components/election/SeatFilter";
 import { Breadcrumb, Eyebrow, NotCollected } from "@/components/ui";
+import { isSettled, loadDeclared } from "@/lib/declared";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
 import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
 import { loadNominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
+import { upcomingDeck } from "@/lib/share/decks";
 import { elections } from "@/records/elections";
 import { heldByeElections } from "@/records/held-bye-elections";
 
@@ -49,7 +52,7 @@ function Sources({ election }: { election: Election }) {
   );
 }
 
-// For an election not yet held: who won the last one, so a voter can see what is at stake.
+// Who won the last one: before a poll to show what is at stake, and beside the new results to compare with.
 function LastTime({ election }: { election: Election }) {
   const last = previousResult(election);
   if (!last) return null;
@@ -86,9 +89,9 @@ function LastTime({ election }: { election: Election }) {
       </ul>
       <p className="mt-3 text-xs text-subtle">Vote share counts NOTA in the total, as ECI&apos;s party report does.</p>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
-        <Link href={`/share/upcoming/${election.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 font-bold text-white transition hover:-translate-y-0.5">
+        {upcomingDeck(election) && <Link href={`/share/upcoming/${election.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 font-bold text-white transition hover:-translate-y-0.5">
           <span className="text-pop" aria-hidden="true">↗</span> Share this on Instagram or YouTube
-        </Link>
+        </Link>}
         <Link href={href} className="font-semibold text-link underline underline-offset-4">Every seat&apos;s result, with its ECI source</Link>
       </div>
     </section>
@@ -98,7 +101,7 @@ function LastTime({ election }: { election: Election }) {
 const monthYear = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 // Before a poll: who won each seat last time, grouped by Lok Sabha seat so a voter finds their area fast.
-// Once candidate lists are on the page they come first, and this section is folded below them.
+// Once candidate lists or new results are on the page they come first, and this section is folded below them.
 // Seats that held a bye-election since are marked: their results are not on the site, so the MLA may differ.
 function LastWinners({ election, folded }: { election: Election; folded: boolean }) {
   const last = previousResult(election);
@@ -272,7 +275,12 @@ export default async function ElectionPage({ params }: PageProps) {
   const today = todayIso();
   const status = electionStatus(election, today);
   const results = isResultElection(election.id) ? loadResults(election.id) : undefined;
-  const nominations = results ? undefined : loadNominations(election.id);
+  const declared = loadDeclared(election.id);
+  const nominations = results || declared ? undefined : loadNominations(election.id);
+  const last = results ? undefined : previousResult(election);
+  const compare = !results && (Boolean(declared) || status !== "counted");
+  // The calendar alone says "Counted" from the next day, even while some seats are not declared.
+  const unfinished = declared && status === "counted" && !isSettled(declared, election, today);
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
@@ -281,7 +289,7 @@ export default async function ElectionPage({ params }: PageProps) {
         <Eyebrow>{BODY_LABEL[election.body]} · {election.states.join(", ")}</Eyebrow>
         <h1 className="mt-3 text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">{election.name}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === "polling" || status === "counting" ? "bg-brand text-white" : "bg-track text-body"}`}>{STATUS_LABEL[status]}</span>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === "polling" || status === "counting" || unfinished ? "bg-brand text-white" : "bg-track text-body"}`}>{unfinished ? "Counting" : STATUS_LABEL[status]}</span>
           {election.seats ? <span>{formatNumber(election.seats)} {election.seats === 1 ? "seat" : "seats"}</span> : null}
         </p>
       </header>
@@ -305,10 +313,11 @@ export default async function ElectionPage({ params }: PageProps) {
         {election.note && <p className="mt-4 text-sm leading-6 text-body">{election.note}</p>}
       </section>
 
-      {!results && status !== "counted" && <LastTime election={election} />}
-      {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={previousResult(election)?.results.seats} />}
-      {!results && status !== "counted" && <LastWinners election={election} folded={Boolean(nominations)} />}
-      {results ? <Results election={election} results={results} /> : status === "counted" && (
+      {declared && <DeclaredResults election={election} declared={declared} last={last?.results.seats} today={today} />}
+      {compare && <LastTime election={election} />}
+      {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={last?.results.seats} />}
+      {compare && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
+      {results ? <Results election={election} results={results} /> : status === "counted" && !declared && (
         <NotCollected title="Results not collected on this site yet." className="mt-8">
           {election.resultsUrl ? <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See them on the ECI results site ↗</a> : "They are on the Election Commission's results site."}
         </NotCollected>
