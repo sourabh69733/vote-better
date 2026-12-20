@@ -1,13 +1,8 @@
 # Design refresh: three directions and a recommendation
 
-**Decision, 2026-12-20: the user picked B, the Board.** A and C stay below for the record.
+**Decision, 2026-12-21: the direction is now A, Ballot.** On 2026-12-20 the user picked B, the Board, and round one of it was built. After seeing it on the real pages they changed their mind: "i found ballot better, board has too many colors, hard to read", and "we can still do some improvements in ballot".
 
-**Build, 2026-12-21:** round one is built, steps 1 to 5 below, for Goa, Manipur, Punjab and Uttarakhand. Two changes to the plan came with it:
-
-- **The "guess how many votes" card is out**, here and in the mockups. The user's reason: nobody has a feel for vote counts, so there is nothing to guess from.
-- **"Who didn't vote" is in.** For a seat's last result it puts the people on the voter list who did not vote beside the votes that decided the seat. Panaji in 2022: 4,950 and 716.
-
-![Round one on a phone: the Goa board, the same board by who didn't vote, and the Panaji and Poriem seats](design-refresh/round-one.jpg)
+**Where it stands:** the second version of Ballot is a mockup only, at `/mockups/refresh/a`. The real election and seat pages still show the Board until the user has looked at it. The first version of A, the Board and the Stories stay below for the record.
 
 Written 2026-12-20. Companion to [ui-plan.md](ui-plan.md), which stays the rulebook.
 
@@ -21,6 +16,43 @@ open http://localhost:3000/mockups/refresh
 ```
 
 The mockups live in `web/app/mockups/refresh/`. They answer only in development, the same way the graph mockup does: a production build serves a 404 for every one of them. All figures are the published Goa 2022 results (ECI statistical report 10), read from `web/records` through the same helpers the real pages use. Party colours come only from `partyColor`. Only Goa opens; the other four states are drawn from their real 2022 results but not linked. The 2027 candidate lists do not exist yet, so each seat page shows the 2022 contest and says plainly that the 2027 list is not out.
+
+## Ballot, second version
+
+Before:
+
+![Ballot's first version on a phone: home, the Goa election and the Panaji seat](design-refresh/ballot-before.jpg)
+
+After:
+
+![Ballot's second version on a phone: home with a seat picked, the Goa election and the Panaji seat](design-refresh/ballot-after.jpg)
+
+The election by margin with the closest seat first, and the Panaji seat in Hindi:
+
+![Goa's seats with the winning margin on each key, and the Panaji seat page in Hindi](design-refresh/ballot-numbers-hindi.jpg)
+
+Kept: white keys on paper, black ink, violet as the only accent, party colour only as a small dot, the seat slip, the numbered rows, the printed result slip, the counting-day demo, and "not official" on every slip.
+
+| What | First version | Now |
+| --- | --- | --- |
+| Type | IBM Plex Mono for codes, labels and sources, as small as 11 px in grey | No mono face. Everything you read is in the site's text face, with figures that line up. Nothing is under 13.6 px, and the weakest text pair is 8 to 1 |
+| Capitals | Every heading and label | The page title only |
+| Words | "The panel", "Not printed yet" | "All 40 seats", "2027 candidates are not announced yet" |
+| Parties | ECI's codes: AAAP, RVLTGONP, MAG | AAP, RGP, MGP, Congress, Goa Forward, with the full names one tap away. Full names wherever there is room |
+| Seat page | An empty 2027 block, then the candidates, then the result | One line about 2027, then the result slip, who didn't vote, and the candidates |
+| Candidate rows | A violet OPEN button and a lamp on each | The whole row opens. A quiet arrow, the party dot and the votes |
+| Margin | One dot per vote | Who didn't vote, beside the votes that decided the seat |
+| Election page | Only who won | Who won, how close, turnout or who didn't vote, printed on each key as text. Nothing is filled with colour. Each has one extra order, such as closest first |
+| Home | Ink marks above the calendar | State and seat first, then the calendar, then ink marks |
+
+Choices worth knowing:
+
+- **Violet is one action per screen:** "See who stood in Panaji" on home, "Share this slip" on a seat. The election page's main action is the keys, so it has no violet button. Violet also marks the winning margin in the dots and "Voted again since".
+- **Party short names** are in `web/app/mockups/refresh/a/party-names.ts` with where each came from. AAP and MGP were checked on Wikipedia's page for the 2022 Goa election, RGP in BOOM's results table. Congress and Goa Forward are parts of the parties' own names. ECI calls MGP "Maharashtrawadi Gomantak", and the full name stays as ECI has it. A party not in the list keeps its full name. The other states need their own checked list.
+- **"Who won" can be ordered by seat number or A to Z, not by party.** Sorting by party would read as a leaderboard.
+- **The numbers beside candidates are not ballot numbers**, and the page says so. The 2022 report lists candidates by votes.
+- **A slip for a seat that voted again says so**, because a slip can be shared without its page. Ponda is the one in Goa.
+- **Hindi works in this look.** Devanagari needs more line height and is not condensed, so headings run a little longer, and nothing overflowed at 360 px. Hind (74 KB for two weights) loads on Hindi pages only. Anek Devanagari matches the condensed titles better but is 726 KB. The Hindi is a draft that no fluent reader has checked, and names of people, parties and places stay in English until there is a checked source for them.
 
 ## What is wrong now
 
@@ -66,7 +98,7 @@ Ideas taken, not layouts, text or assets. Sites marked (opened) were loaded; the
 
 All three keep the rules in ui-plan.md. They differ in what the site is *like*.
 
-### A. Ballot
+### A. Ballot (first version)
 
 ![Direction A on a phone](design-refresh/direction-a.jpg)
 
@@ -118,6 +150,8 @@ On a laptop (A seat, B election, C seat):
 
 ## How each keeps the rules
 
+Written for the first versions. Ballot's second version keeps all of these; its own checks are under "Not checked".
+
 | Rule | In the mockups |
 | --- | --- |
 | Same fields for every candidate | A: every row opens the same four fields. B: every card has the same front and back. C: the same four facts per row |
@@ -135,7 +169,9 @@ On a laptop (A seat, B election, C seat):
 | Weight | No new dependency. Plain CSS and small React components. Fonts, from the build output: A adds about 110 KB, C 51 KB, B nothing |
 | Hindi | Layouts wrap rather than truncate. A's mono face and C's display face have no Devanagari and would need a partner such as Anek Devanagari |
 
-## Recommendation: B, with two loans
+## The first recommendation: B, with two loans
+
+Overtaken by the decision on 2026-12-21. Kept because its points against A still need watching: it must never look official, and it must work in Hindi.
 
 Build **B, the Board**.
 
@@ -160,9 +196,34 @@ Why not A: the most memorable, but the riskiest to be mistaken for something off
 - **Words.** "On the voter list", with a note that lists can include people who have died or moved. It never says who they would have chosen, that they would have changed the result, or that a winner is less legitimate. No party colour.
 - **Gaps.** No vote held, or no figures: the picture is left out and the page says why.
 
-## Build order for B
+## Build order for A
 
-Each step can ship alone. Goa's election and seat pages come first.
+Starts once the user is happy with the mockup. Each step can ship alone, and old and new pages can sit together.
+
+| Step | What ships |
+| --- | --- |
+| 1 | The look as shared pieces: paper, ink and violet tokens, Archivo for titles, the slip, the key, the opening row and the plain chips. Used by no page yet |
+| 2 | Assembly seat page for Goa, Manipur, Punjab and Uttarakhand: result slip, who didn't vote, candidate rows |
+| 3 | Assembly election page: keys with a number on each, the four views and their orders. Needs a checked short name list for the parties in the other three states |
+| 4 | Remove what is left of the Board |
+| 5 | 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
+| 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
+| 7 | Home: state, then seat, then the slip |
+| 8 | The result slip as a story and share image, and ink marks in place of quests. The 48 hour pause is unchanged |
+| 9 | Lok Sabha pages, profiles and the rest. Archivo (90 KB) then replaces Bricolage Grotesque (77 KB); until then a page in the new look may load both |
+| 10 | Uttar Pradesh, with its 80 Lok Sabha areas closed and search on top. Hindi, after a fluent reader has checked the words |
+
+What happens to the round one code, all under `web/`:
+
+| | Code |
+| --- | --- |
+| **Reused as it is** | `lib/turnout-gap.ts` apart from `gapStep`, `GapDots` in `components/election/NonVoters.tsx`, the data side of `lib/seat-board.ts` (`boardSeats`, `boardParties`, `votedAgain`, `hasBoard`, `plainTitle`), `SeatNotices.tsx`, `SeatSource.tsx`, and their tests |
+| **Restyled** | `NonVoters.tsx` around the dots, `AssemblySeat.tsx`, `StateBoard.tsx`, and `SeatBoard.tsx`: its search, views and shareable links stay, its tiles become keys |
+| **Goes** | `lib/board-look.ts` and `gapStep` (colour fills and steps), `MarginBars.tsx`, `CandidateDeck.tsx`, the picked-seat sheet, and `Sticker`, `FactTile` and `ChipRow` in `components/ui.tsx` if nothing else uses them |
+
+## What was built for B
+
+Stopped on 2026-12-21 after step 5. Steps 6 to 12 are replaced by the build order for A.
 
 | Step | What ships | Notes |
 | --- | --- | --- |
@@ -179,11 +240,16 @@ Each step can ship alone. Goa's election and seat pages come first.
 | 11 | Phone bottom bar; Lok Sabha seat and candidate pages; profiles | |
 | 12 | Uttar Pradesh board, its 80 Lok Sabha areas collapsed with search on top; Hindi pass on every new piece | Uttar Pradesh's term ends in May 2027 |
 
+Round one, for the record:
+
+![Round one on a phone: the Goa board, the same board by who didn't vote, and the Panaji and Poriem seats](design-refresh/round-one.jpg)
+
 ## Not checked
 
 - Only tried in Chrome, at 360 to 390 px and at 1280 px. Not on a real cheap Android phone, a slow network, Safari or Firefox. The scroll-driven card motion in C falls back to no motion where the browser lacks it; that fallback was not seen running.
 - No screen reader run. Labels and roles were reviewed in code only.
-- No Hindi text was tried.
+- **Ballot's second version** was checked by script in Chrome at 360, 390 and 1280 px: no sideways scroll on any of the 40 seats in English or Hindi, every target 44 px or more apart from links inside a sentence, every keyboard stop shows a ring, no animation with reduced motion on, no console errors. Not tried on a real phone, in Safari or Firefox, or with a screen reader.
+- Only one screen was tried in Hindi, and no fluent reader has checked the words.
 - **The 100 KB JavaScript limit in ui-plan.md is not met, and was not before this work.** Measured from the production build, gzipped: a page with no interactive part of its own, such as About, already loads 140 KB. Round one took the election pages from 145.0 to 149.3 KB and the seat pages from 144.7 to 146.5 KB. The shared 140 KB is what would have to shrink.
 - The counting-day state was tried on the Goa page with a made-up results file in a separate copy. It is the old list of results with the board folded below; the board itself does not show the count until step 7.
 - The October 2026 bye-elections are not drawn. All three directions use Goa 2022, so the comparison is fair; step 7 is where the bye-elections come in.
