@@ -6,6 +6,9 @@ export const monthLabel = (value: string | null) => {
   return `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(month) - 1]} ${year}`;
 };
 
+// "2026-11-06" as "6 November 2026".
+export const dayLabel = (value: string) => `${Number(value.slice(8, 10))} ${monthLabel(value.slice(0, 7))}`;
+
 export const num = (value: number) => value.toLocaleString("en-IN");
 
 // Black or white text, whichever has the higher contrast on a party colour (they tie at a luminance of 0.179).

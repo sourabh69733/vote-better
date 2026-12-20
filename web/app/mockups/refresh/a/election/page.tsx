@@ -1,5 +1,5 @@
 import MockBar from "../../MockBar";
-import { devOnly, goaSeats, goaSource, goaTotals, num } from "../../data";
+import { dayLabel, devOnly, goaGaps, goaParties, goaSeats, goaSource, goaTotals, num } from "../../data";
 import PanelA from "../PanelA";
 
 export default function ElectionScreenA() {
@@ -12,21 +12,20 @@ export default function ElectionScreenA() {
     <>
       <MockBar direction="a" screen="election" />
       <main className="rfa-wrap">
-        <p className="rfa-kicker">State assembly · 40 seats</p>
+        <p className="rfa-kicker">State assembly · {seats.length} seats</p>
         <h1 className="rfa-h1">Goa votes in 2027</h1>
-        <p style={{ marginTop: 14 }}><span className="rfa-stamp">Dates not announced</span></p>
-        <p className="rfa-lead">The house&apos;s term ends in March 2027. ECI usually announces dates four to six weeks before polling. Until then, this is how Goa voted last time: {num(totals.polled)} of {num(totals.electors)} voters turned up ({totals.turnout.toFixed(1)}%), choosing among {totals.candidates} candidates.</p>
-        <section className="rfa-section" aria-labelledby="panel-heading">
-          <h2 id="panel-heading" className="rfa-h2">The panel</h2>
-          <p className="rfa-note">One key per seat. Press a key to open its ballot.</p>
-          <PanelA seats={seats} />
+        <p className="rfa-status"><b>Dates not announced yet.</b> The current house&apos;s term ends in March 2027. ECI usually announces dates four to six weeks before polling.</p>
+        <section className="rfa-section" aria-labelledby="seats-heading">
+          <h2 id="seats-heading" className="rfa-h2">All {seats.length} seats, as they voted in 2022</h2>
+          <p className="rfa-note">Tap a seat to see who won and everyone who stood. {num(totals.polled)} of {num(totals.electors)} people on the voter list voted, {totals.turnout.toFixed(1)}%.</p>
+          <PanelA seats={seats} parties={goaParties(seats)} gaps={goaGaps()} />
         </section>
-        {again.length > 0 && (
-          <p className="rfa-hatch rfa-section">
-            <strong>{again.map((seat) => seat.name).join(", ")} voted again in a bye-election since 2022,</strong> so the MLA there may have changed. ECI has taken that result page down, so it is not on this site yet.
+        {again.map((seat) => (
+          <p key={seat.slug} className="rfa-status strong rfa-section">
+            <b>{seat.name} voted again in a bye-election since 2022,</b> so the MLA there may have changed. ECI has taken that result page down, so it is not on this site yet.
           </p>
-        )}
-        <p className="rfa-src rfa-section">Source: {source.authority}, <a href={source.url}>{source.title}</a>. Captured {source.capturedAt}.</p>
+        ))}
+        <p className="rfa-src rfa-section">Source: {source.authority}, <a href={source.url}>{source.title}</a>. Captured {dayLabel(source.capturedAt)}. Margins, turnout and people who didn&apos;t vote are worked out from ECI&apos;s figures.</p>
       </main>
     </>
   );

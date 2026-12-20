@@ -1,7 +1,7 @@
 import Link from "next/link";
 import MockBar from "../MockBar";
-import { devOnly, goaSeats, goaSource, monthLabel, rounds2027 } from "../data";
-import HomeA from "./HomeA";
+import { dayLabel, devOnly, goaSeats, goaSource, monthLabel, rounds2027 } from "../data";
+import HomeA, { InkA } from "./HomeA";
 
 export default function HomeScreenA() {
   devOnly();
@@ -13,14 +13,14 @@ export default function HomeScreenA() {
       <main className="rfa-wrap">
         <HomeA rounds={rounds} seats={seats} source={goaSource()} />
         <section className="rfa-section" aria-labelledby="next-heading">
-          <h2 id="next-heading" className="rfa-h2">On the calendar</h2>
-          <p className="rfa-note">A term end is not a polling date. ECI has not announced dates for any of these.</p>
+          <h2 id="next-heading" className="rfa-h2">States that vote next</h2>
+          <p className="rfa-note">ECI has not announced polling dates for any of these. The month is when the current house&apos;s term ends.</p>
           <div className="rfa-tickets">
             {rounds.map((round) => {
               const body = (
                 <>
-                  <div><b>{round.state}</b><span>Assembly · term ends {monthLabel(round.termEnds)}</span></div>
-                  <div><span><strong>{round.seats}</strong><em>seats</em></span></div>
+                  <div><b>{round.state}</b><span>Term ends {monthLabel(round.termEnds)}</span></div>
+                  <div><strong>{round.seats}</strong><span>seats</span></div>
                 </>
               );
               return round.state === "Goa"
@@ -28,8 +28,9 @@ export default function HomeScreenA() {
                 : <div key={round.id} className="rfa-ticket">{body}</div>;
             })}
           </div>
-          <p className="rfa-src">Term ends: <a href={rounds[0].source.url}>{rounds[0].source.title}</a>, {rounds[0].source.publisher}. Checked {rounds[0].source.checkedOn}.</p>
+          <p className="rfa-src">Term ends: <a href={rounds[0].source.url}>{rounds[0].source.title}</a>, {rounds[0].source.publisher}. Checked {dayLabel(rounds[0].source.checkedOn)}.</p>
         </section>
+        <InkA />
       </main>
     </>
   );

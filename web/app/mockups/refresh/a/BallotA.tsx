@@ -2,54 +2,51 @@
 
 import { useState } from "react";
 import type { MockCandidate, MockSource } from "../data";
+import { words, type Lang } from "./words";
 
-// The ballot unit: one row per candidate, every row with the same fields. The button does not vote
-// and nothing is counted or stored; it opens that candidate's published record.
-export default function BallotA({ candidates, nota, source }: { candidates: MockCandidate[]; nota: number; source: MockSource }) {
-  const [open, setOpen] = useState<string | null>(candidates[0]?.slug ?? null);
+// Everyone who stood, as numbered ballot rows with the same fields in the same order. The whole row opens that
+// candidate's record. Nothing beside a name looks like a voting button, and nothing is counted or stored.
+export default function BallotA({ candidates, nota, source, lang }: { candidates: MockCandidate[]; nota: number; source: MockSource; lang: Lang }) {
+  const t = words[lang];
   const [sort, setSort] = useState<"votes" | "name">("votes");
   const rows = sort === "votes" ? candidates : [...candidates].sort((a, b) => a.name.localeCompare(b.name));
+  const num = (value: number) => value.toLocaleString("en-IN");
   return (
-    <div className="rfa-unit">
-      <div className="rfa-unit-head">
-        <span>Ballot unit · {candidates.length} candidates + NOTA</span>
-        <span role="group" aria-label="Order" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-          Order
-          <button type="button" aria-pressed={sort === "votes"} onClick={() => setSort("votes")}>Votes</button>
-          <button type="button" aria-pressed={sort === "name"} onClick={() => setSort("name")}>A to Z</button>
-        </span>
+    <>
+      <p className="rfa-note">{t.stoodNote(sort === "votes")}</p>
+      <div className="rfa-chips" role="group" aria-label={t.order}>
+        <button type="button" className="rfa-chip" aria-pressed={sort === "votes"} onClick={() => setSort("votes")}>{t.byVotes}</button>
+        <button type="button" className="rfa-chip" aria-pressed={sort === "name"} onClick={() => setSort("name")}>{t.byName}</button>
       </div>
-      {rows.map((candidate, index) => {
-        const isOpen = open === candidate.slug;
-        return (
-          <div key={candidate.slug} className="rfa-row">
-            <div className="rfa-row-main">
-              <span className="n">{String(index + 1).padStart(2, "0")}</span>
-              <span>
-                <span className="name">{candidate.name}</span><br />
-                <span className="party">{candidate.partyName}{candidate.symbol ? ` · symbol: ${candidate.symbol}` : ""}</span>
-              </span>
-              <span className="rfa-lamp" style={{ ["--lamp" as string]: isOpen ? candidate.color : "transparent" }} aria-hidden="true" />
-              <button type="button" className="rfa-press" aria-expanded={isOpen} aria-controls={`rec-${candidate.slug}`} onClick={() => setOpen(isOpen ? null : candidate.slug)}>
-                {isOpen ? "Close" : "Open"}<span className="rf-sr"> the record of {candidate.name}</span>
-              </button>
-            </div>
-            {isOpen && (
-              <div className="rfa-record" id={`rec-${candidate.slug}`}>
-                <div className="rfa-bar" role="img" aria-label={`${candidate.share}% of valid votes`}><i style={{ width: `${candidate.share}%`, ["--fill" as string]: candidate.color }} /></div>
+      <ol className="rfa-unit">
+        {rows.map((candidate, index) => (
+          <li key={candidate.slug}>
+            <details className="rfa-row">
+              <summary>
+                <span className="n">{index + 1}</span>
+                <span className="who">
+                  <span className="name">{candidate.name}</span>
+                  <span className="party"><i style={{ background: candidate.color }} aria-hidden="true" />{candidate.party === "IND" ? t.independent : candidate.partyName}</span>
+                </span>
+                <span className="votes"><b>{num(candidate.votes)}</b> {t.votesWord}</span>
+                <span className="arrow" aria-hidden="true" />
+              </summary>
+              <div className="rfa-record">
+                <div className="rfa-bar" aria-hidden="true"><i style={{ width: `${candidate.share}%` }} /></div>
                 <dl>
-                  <div><dt>Votes</dt><dd>{candidate.votes.toLocaleString("en-IN")}</dd></div>
-                  <div><dt>Share of valid votes</dt><dd>{candidate.share}%</dd></div>
-                  <div><dt>Of which by post</dt><dd>{candidate.postal.toLocaleString("en-IN")}</dd></div>
-                  <div><dt>Age in 2022</dt><dd>{candidate.age ?? "Not in the record"}</dd></div>
+                  <div><dt>{t.shareLabelShort}</dt><dd>{candidate.share.toFixed(2)}%</dd></div>
+                  <div><dt>{t.symbol}</dt><dd>{candidate.symbol ?? t.notInRecord}</dd></div>
+                  <div><dt>{t.age}</dt><dd>{candidate.age ?? t.notInRecord}</dd></div>
+                  <div><dt>{t.post}</dt><dd>{num(candidate.postal)}</dd></div>
+                  <div className="wide"><dt>{t.assets}</dt><dd>{t.notCollected}</dd></div>
                 </dl>
-                <p className="rfa-src">Source: <a href={source.url}>ECI report 10</a>, {candidate.locator.toLowerCase()}. Declared assets and cases: not collected yet.</p>
+                <p className="rfa-src">{t.source}: <a href={source.url}>ECI report 10</a>, {t.row(candidate.locator)}.</p>
               </div>
-            )}
-          </div>
-        );
-      })}
-      <div className="rfa-nota"><span className="mono">{String(candidates.length + 1).padStart(2, "0")}</span><span><b>None of the above (NOTA)</b></span><span className="mono">{nota.toLocaleString("en-IN")} votes</span></div>
-    </div>
+            </details>
+          </li>
+        ))}
+        <li className="rfa-nota"><span className="n">{rows.length + 1}</span><b>{t.nota}</b><span className="votes"><b>{num(nota)}</b> {t.votesWord}</span></li>
+      </ol>
+    </>
   );
 }

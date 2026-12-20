@@ -3,6 +3,7 @@ import { heldByeElections } from "@/records/held-bye-elections";
 import { elections } from "@/records/elections";
 import { partyColor } from "@/lib/party-colors";
 import { requireResults, seatWinner, turnout, type ResultElectionId } from "@/lib/results";
+import { countLargerGaps, timesMargin, turnoutGap, type TurnoutGap } from "@/lib/turnout-gap";
 
 // Data for the design-refresh mockups. Everything here is read from the published records:
 // the Goa 2022 results (ECI statistical report 10) and the election calendar. Nothing is invented.
@@ -25,6 +26,8 @@ export interface MockSeat {
   runnerUp: { name: string; party: string; partyName: string; color: string; votes: number };
   // Set when the seat has voted again since 2022, so the 2022 winner may not be the sitting MLA.
   votedAgain: { countedOn: string; source: string; url: string } | null;
+  // People on the voter list who did not vote, beside the margin. The wording rules are in lib/turnout-gap.ts.
+  gap: TurnoutGap | null; times: string | null;
 }
 
 export interface MockParty { code: string; name: string; color: string; seats: number }
@@ -43,6 +46,7 @@ export function goaSeats(): MockSeat[] {
   const name = (code: string) => (code === "IND" ? "Independent" : results.parties[code]?.name ?? code);
   const seats = results.seats.map((seat) => {
     const [first, second] = seat.candidates;
+    const gap = turnoutGap(seat);
     const again = heldByeElections.find((held) => held.state === seat.state && held.seat === seat.number);
     return {
       number: seat.number ?? 0, name: seat.name, slug: seat.slug, area: seat.parliament?.name ?? seat.state,
@@ -51,12 +55,15 @@ export function goaSeats(): MockSeat[] {
       winner: { name: first.name, party: first.party, partyName: name(first.party), color: partyColor(first.party), votes: first.votes, share: first.shareOfValidVotes },
       runnerUp: { name: second.name, party: second.party, partyName: name(second.party), color: partyColor(second.party), votes: second.votes },
       votedAgain: again ? { countedOn: again.countedOn, source: again.source.title, url: again.source.url } : null,
+      gap, times: gap && timesMargin(gap),
     };
   });
   // 1 is the closest seat. This orders seats, never people.
   [...seats].sort((a, b) => a.margin - b.margin).forEach((seat, index) => { seat.marginRank = index + 1; });
   return seats;
 }
+
+export const goaGaps = () => countLargerGaps(requireResults(GOA).seats);
 
 export function goaParties(seats: MockSeat[]): MockParty[] {
   const won = new Map<string, MockParty>();

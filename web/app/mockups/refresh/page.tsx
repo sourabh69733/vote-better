@@ -4,7 +4,7 @@ import { devOnly } from "./data";
 const DIRECTIONS = [
   {
     key: "a", name: "Ballot", line: "The site looks like the things you touch on poll day.",
-    text: "Paper, stamps and a voting-machine ballot. You fill a voter slip to find your seat, press a button beside a name to open that candidate's record, and take away a printed result slip.",
+    text: "White keys on paper, black ink and a printed result slip. You pick your state and seat, see who won and how many voted, then open any name for its record.",
     face: { background: "#f3efe2", color: "#161616", border: "2px dashed #161616" },
   },
   {
@@ -25,7 +25,7 @@ export default function RefreshIndex() {
     <div className="rf-index">
       <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-eyebrow">Design refresh · mockups</p>
       <h1 className="mt-2">Three ways Vote Better could look</h1>
-      <p>Each direction shows the same three screens so they can be compared fairly: home, the Goa election, and one seat with its candidates. Open them on a phone-sized window first. All figures are the published Goa 2022 results from ECI.</p>
+      <p>The current choice is A, Ballot, now in its second version. Each direction shows the same three screens so they can be compared fairly: home, the Goa election, and one seat with its candidates. Open them on a phone-sized window first. All figures are the published Goa 2022 results from ECI.</p>
       <div className="rf-index-grid">
         {DIRECTIONS.map((direction) => (
           <section key={direction.key} className="rf-pick" aria-labelledby={`pick-${direction.key}`}>
