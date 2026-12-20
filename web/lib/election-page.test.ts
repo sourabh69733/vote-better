@@ -39,11 +39,36 @@ test("a state with candidate lists is searchable by area and still shows last ti
   assert.match(html, /could not be read for 1 seat, marked below/);
   assert.ok(html.indexOf("Last time") < html.indexOf('id="candidate-list"'));
   assert.match(html, /Who won each seat in 2022/);
-  assert.equal(html.match(/data-state-group/g)!.length, 26);
+  const winners = html.slice(html.indexOf('id="winner-list"'));
+  assert.equal(winners.match(/data-slug=/g)!.length, 117);
+  assert.match(html, /group\/winners/);
 });
 
 test("before any candidate list, last time's winners are open on the page", async () => {
   const html = await render("goa-assembly-2027");
   assert.doesNotMatch(html, /id="candidate-list"|group\/winners/);
   assert.match(html, /id="winner-list"/);
+});
+
+test("a state's board has a tile and a plain link for every seat, and says what the figures are", async () => {
+  const html = await render("goa-assembly-2027");
+  assert.match(html, /<h1[^>]*>Goa votes in 2027<\/h1><p[^>]*>Legislative Assembly of Goa<\/p>/);
+  assert.match(html, /Dates not announced yet\./);
+  assert.doesNotMatch(html, /Schedule not announced yet/);
+  assert.equal(html.match(/data-slug=/g)!.length, 40);
+  for (const seat of loadResults("goa-assembly-2022")!.seats) assert.ok(html.includes(`href="/elections/goa-assembly-2022/goa/${seat.slug}"`), seat.name);
+  assert.match(html, /In <b>34 of 40 seats<\/b>, more people on the voter list didn/);
+  assert.match(html, /All figures: <a href="https:/);
+  // Ponda voted again in a bye-election, so its 2022 winner may not be its MLA.
+  assert.match(html, /Bye-election, counted [^<]*MLA may have changed/);
+});
+
+test("a result already on the site is a board too, and Uttar Pradesh keeps its list", async () => {
+  const goa = await render("goa-assembly-2022");
+  assert.match(goa, /<h1[^>]*>Goa voted in 2022<\/h1>/);
+  assert.equal(goa.match(/data-slug=/g)!.length, 40);
+  assert.match(goa, /\/share\/closest\/goa-assembly-2022\/goa/);
+  const up = await render("uttar-pradesh-assembly-2027");
+  assert.doesNotMatch(up, /data-slug=/);
+  assert.equal(up.match(/data-state-group/g)!.length, 80);
 });
