@@ -137,7 +137,7 @@ test("the 2022 page points to the 2027 winner once that seat is declared", async
   loadDeclared(ID)!.seats = midCount;
   const old = loadResults("goa-assembly-2022")!.seats;
   assert.match(await seatPage("goa-assembly-2022", old[0].slug), /This seat has voted again\.[\s\S]*See the 2027 result: Asha Example/);
-  assert.doesNotMatch(await seatPage("goa-assembly-2022", old[20].slug), /voted again/);
+  assert.doesNotMatch(await seatPage("goa-assembly-2022", old[20].slug), /This seat has voted again|See the 2027 result/);
 });
 
 test("no share deck or link preview carries a count that is still going on", async () => {
