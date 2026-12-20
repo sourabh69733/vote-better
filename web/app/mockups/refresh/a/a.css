@@ -1,0 +1,151 @@
+/* Direction A, "Ballot". Paper, ink and stamps. The only colours are paper, black and the violet of
+   indelible ink; party colours appear only as lamps and bars, from lib/party-colors.ts. */
+.rfa {
+  --paper: #f3efe2; --sheet: #fffdf6; --ink: #161616; --soft: #4d4a42; --rule: #cfc8b4; --violet: #4a2bb3; --violet-soft: #e7e0fa;
+  background: var(--paper); color: var(--ink); min-height: 100vh; font-family: var(--font-body-face), system-ui, sans-serif;
+  background-image: radial-gradient(rgba(22,22,22,.05) 1px, transparent 1px); background-size: 18px 18px;
+}
+.rfa h1, .rfa h2, .rfa h3 { font-family: var(--rfa-head), var(--font-body-face), sans-serif; font-stretch: 75%; font-weight: 800; text-transform: uppercase; letter-spacing: 0; line-height: .95; }
+.rfa .mono { font-family: var(--rfa-mono), ui-monospace, monospace; }
+.rfa a:focus-visible, .rfa button:focus-visible, .rfa input:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.rfa-wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 56px; }
+.rfa-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 2px solid var(--ink); background: var(--paper); }
+.rfa-logo { white-space: nowrap; font-family: var(--rfa-head), sans-serif; font-stretch: 75%; font-weight: 800; text-transform: uppercase; font-size: 1.25rem; display: inline-flex; gap: 8px; align-items: center; }
+.rfa-logo span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 1rem; }
+.rfa-top nav { display: flex; gap: 4px; }
+.rfa-top nav a { white-space: nowrap; font-family: var(--rfa-mono), monospace; font-size: .74rem; font-weight: 600; padding: 10px 8px; text-decoration: underline; text-underline-offset: 4px; }
+.rfa-foot { border-top: 2px solid var(--ink); padding: 18px 16px 28px; font-family: var(--rfa-mono), monospace; font-size: .72rem; color: var(--soft); text-align: center; }
+
+.rfa-kicker { font-family: var(--rfa-mono), monospace; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--violet); }
+.rfa-h1 { font-size: clamp(2.6rem, 11vw, 5.2rem); margin-top: 10px; max-width: 12ch; }
+.rfa-lead { margin-top: 14px; max-width: 52ch; font-size: 1.02rem; line-height: 1.6; color: var(--soft); }
+.rfa-h2 { font-size: clamp(1.7rem, 6vw, 2.4rem); }
+.rfa-section { margin-top: 40px; }
+.rfa-note { font-size: .86rem; line-height: 1.55; color: var(--soft); margin-top: 8px; max-width: 62ch; }
+
+/* A sheet of paper with a perforated edge. */
+.rfa-sheet { background: var(--sheet); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.rfa-perf { border-top: 2px dashed var(--ink); position: relative; }
+.rfa-perf::before, .rfa-perf::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+.rfa-perf::before { left: -10px; } .rfa-perf::after { right: -10px; }
+
+.rfa-stamp { display: inline-block; font-family: var(--rfa-mono), monospace; font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--violet); border: 2px solid var(--violet); padding: 4px 8px; border-radius: 4px; transform: rotate(-3deg); background: rgba(255,255,255,.4); }
+.rfa-hatch { border: 2px dashed var(--soft); padding: 14px; font-size: .92rem; line-height: 1.55; color: var(--soft); background: repeating-linear-gradient(135deg, rgba(22,22,22,.05) 0 6px, transparent 6px 12px); }
+.rfa-hatch strong { color: var(--ink); }
+
+/* Home: the voter slip. */
+.rfa-home { display: grid; gap: 28px; }
+/* On a phone the slip comes straight after the headline; on a laptop it sits beside it. */
+.rfa-home-slip { order: 2; } .rfa-home-ink { order: 3; }
+@media (min-width: 900px) {
+  .rfa-home { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-areas: "head slip" "ink slip"; align-items: start; gap: 36px 48px; }
+  .rfa-home-head { grid-area: head; } .rfa-home-ink { grid-area: ink; } .rfa-home-slip { grid-area: slip; }
+}
+.rfa-slip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; padding: 12px 16px; border-bottom: 2px solid var(--ink); font-family: var(--rfa-mono), monospace; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.rfa-step { padding: 14px 16px; }
+.rfa-step + .rfa-step { border-top: 1px solid var(--rule); }
+.rfa-step-label { font-family: var(--rfa-mono), monospace; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+.rfa-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rfa-chip { min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); background: var(--sheet); font-weight: 700; font-size: .92rem; cursor: pointer; }
+.rfa-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.rfa-chip:disabled { border-style: dashed; color: var(--soft); cursor: not-allowed; }
+.rfa-input { width: 100%; min-height: 48px; margin-top: 10px; padding: 0 12px; border: 2px solid var(--ink); background: #fff; font-size: 1rem; border-radius: 0; }
+.rfa-seatlist { margin-top: 8px; max-height: 220px; overflow: auto; border: 1px solid var(--rule); }
+.rfa-seatlist button { display: flex; width: 100%; gap: 10px; align-items: baseline; min-height: 44px; padding: 8px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; font-size: .95rem; }
+.rfa-seatlist button:hover, .rfa-seatlist button[aria-pressed="true"] { background: var(--violet-soft); }
+.rfa-seatlist .mono { font-size: .8rem; color: var(--soft); width: 2ch; }
+.rfa-seatlist small { margin-left: auto; color: var(--soft); font-size: .78rem; }
+.rfa-printed { padding: 16px; }
+.rfa-printed dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-family: var(--rfa-mono), monospace; font-size: .86rem; }
+.rfa-printed dt { color: var(--soft); text-transform: uppercase; font-size: .72rem; padding-top: 2px; }
+.rfa-printed dd { font-weight: 600; }
+.rfa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; background: var(--violet); color: #fff; font-weight: 700; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; font-size: .95rem; }
+.rfa-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.rfa-btn.plain { background: var(--sheet); color: var(--ink); }
+.rfa-btn:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) {
+  .rfa-print { animation: rfa-print .5s steps(8) both; transform-origin: top; }
+  @keyframes rfa-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+}
+
+/* Ink marks: learning progress, kept in the browser. */
+.rfa-ink { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.rfa-ink li { display: flex; align-items: center; gap: 8px; font-size: .86rem; min-width: 46%; }
+.rfa-ink i { flex: none; width: 14px; height: 26px; border: 2px solid var(--ink); border-radius: 8px 8px 3px 3px; background: var(--sheet); position: relative; }
+.rfa-ink li[data-done="true"] i::after { content: ""; position: absolute; left: 3px; top: 2px; width: 4px; height: 14px; background: var(--violet); border-radius: 2px; }
+.rfa-ink li[data-done="true"] { font-weight: 700; }
+
+/* Election tickets. */
+.rfa-tickets { display: grid; gap: 12px; margin-top: 14px; }
+@media (min-width: 700px) { .rfa-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rfa-ticket { display: grid; grid-template-columns: 1fr auto; background: var(--sheet); border: 2px solid var(--ink); }
+.rfa-ticket > div { padding: 12px 14px; }
+.rfa-ticket > div:last-child { border-left: 2px dashed var(--ink); display: grid; place-items: center; text-align: center; font-family: var(--rfa-mono), monospace; min-width: 86px; }
+.rfa-ticket b { font-family: var(--rfa-head), sans-serif; font-stretch: 75%; font-weight: 800; text-transform: uppercase; font-size: 1.5rem; display: block; }
+.rfa-ticket span { font-size: .82rem; color: var(--soft); }
+.rfa-ticket strong { font-size: 1.5rem; display: block; line-height: 1; }
+.rfa-ticket em { font-style: normal; font-size: .68rem; text-transform: uppercase; }
+a.rfa-ticket:hover { box-shadow: 4px 4px 0 var(--ink); transform: translate(-1px, -1px); }
+
+/* Election: the control panel. */
+.rfa-toggle { display: inline-flex; border: 2px solid var(--ink); margin-top: 16px; }
+.rfa-toggle button { min-height: 44px; padding: 0 14px; font-weight: 700; font-size: .88rem; background: var(--sheet); border: 0; cursor: pointer; }
+.rfa-toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.rfa-tape { margin-top: 16px; background: var(--sheet); border: 2px solid var(--ink); padding: 12px 14px; font-family: var(--rfa-mono), monospace; }
+.rfa-tape p { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.rfa-tape ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: .9rem; }
+.rfa-tape li { display: inline-flex; align-items: center; gap: 6px; }
+.rfa-lamp { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--lamp, transparent); }
+.rfa-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+@media (min-width: 560px) { .rfa-panel { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .rfa-panel { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.rfa-key { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; min-height: 64px; padding: 8px 10px; background: var(--sheet); border: 2px solid var(--ink); }
+.rfa-key:hover { box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+.rfa-key .n { grid-row: span 2; font-family: var(--rfa-mono), monospace; font-weight: 600; font-size: 1.1rem; width: 2.2ch; }
+.rfa-key .name { font-weight: 700; font-size: .92rem; line-height: 1.15; overflow-wrap: anywhere; }
+.rfa-key .who { display: inline-flex; align-items: center; gap: 6px; font-family: var(--rfa-mono), monospace; font-size: .72rem; color: var(--soft); }
+.rfa-key[data-state="counting"] { border-style: dashed; background: repeating-linear-gradient(135deg, rgba(22,22,22,.05) 0 6px, transparent 6px 12px); }
+@media (prefers-reduced-motion: no-preference) {
+  .rfa-key[data-fresh="true"] .rfa-lamp { animation: rfa-lamp .7s ease-out; }
+  @keyframes rfa-lamp { 0% { transform: scale(.2); } 60% { transform: scale(1.6); } 100% { transform: scale(1); } }
+}
+.rfa-area { margin-top: 22px; font-family: var(--rfa-mono), monospace; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+
+/* Seat: the ballot unit. */
+.rfa-unit { margin-top: 16px; background: var(--sheet); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.rfa-unit-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 2px solid var(--ink); font-family: var(--rfa-mono), monospace; font-size: .74rem; font-weight: 600; text-transform: uppercase; }
+.rfa-unit-head button { min-height: 36px; padding: 0 10px; border: 2px solid var(--ink); background: var(--sheet); font: inherit; cursor: pointer; }
+.rfa-unit-head button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.rfa-row { border-bottom: 2px solid var(--ink); }
+.rfa-row-main { display: grid; grid-template-columns: 2.6ch 1fr auto auto; gap: 10px; align-items: center; padding: 10px 12px; min-height: 68px; }
+.rfa-row-main .n { font-family: var(--rfa-mono), monospace; font-weight: 600; font-size: 1.05rem; }
+.rfa-row-main .name { font-weight: 700; font-size: 1.02rem; line-height: 1.2; }
+.rfa-row-main .party { font-size: .82rem; color: var(--soft); line-height: 1.35; }
+.rfa-press { width: 52px; height: 44px; border-radius: 22px; border: 2px solid var(--ink); background: var(--violet); color: #fff; font-family: var(--rfa-mono), monospace; font-size: .68rem; font-weight: 600; text-transform: uppercase; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.rfa-press[aria-expanded="true"] { transform: translateY(3px); box-shadow: none; background: var(--ink); }
+.rfa-record { padding: 4px 12px 14px calc(2.6ch + 22px); }
+.rfa-record dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+@media (min-width: 700px) { .rfa-record dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rfa-record dt { font-family: var(--rfa-mono), monospace; font-size: .68rem; text-transform: uppercase; color: var(--soft); }
+.rfa-record dd { font-weight: 700; font-size: 1rem; }
+.rfa-bar { height: 12px; border: 2px solid var(--ink); background: #fff; margin: 10px 0 12px; }
+.rfa-bar i { display: block; height: 100%; background: var(--fill); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) { .rfa-bar i { animation: growX .6s ease-out both; } }
+.rfa-src { font-family: var(--rfa-mono), monospace; font-size: .72rem; color: var(--soft); margin-top: 10px; }
+.rfa-src a { text-decoration: underline; color: var(--violet); }
+.rfa-nota { display: grid; grid-template-columns: 2.6ch 1fr auto; gap: 10px; padding: 12px; font-size: .92rem; align-items: baseline; }
+
+/* The result slip. */
+.rfa-receipt { max-width: 380px; background: #fff; border: 2px solid var(--ink); border-bottom: 0; padding: 16px 16px 26px; font-family: var(--rfa-mono), monospace; font-size: .86rem; line-height: 1.7; position: relative; }
+.rfa-receipt::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -10px; height: 12px; background: linear-gradient(135deg, var(--ink) 25%, transparent 25%) 0 0 / 12px 12px, linear-gradient(225deg, var(--ink) 25%, transparent 25%) 0 0 / 12px 12px; }
+.rfa-receipt hr { border: 0; border-top: 2px dashed var(--ink); margin: 8px 0; }
+.rfa-receipt b { font-size: 1.05rem; }
+.rfa-two { display: grid; gap: 28px; margin-top: 16px; }
+@media (min-width: 860px) { .rfa-two { grid-template-columns: 380px minmax(0, 1fr); gap: 44px; } }
+.rfa-dots { margin-top: 12px; --d: 7px; }
+.rfa-dots div { height: calc(var(--rows) * var(--d)); width: calc(var(--cols) * var(--d)); max-width: 100%; background: radial-gradient(circle at center, var(--violet) 0 2.4px, transparent 2.6px) 0 0 / var(--d) var(--d); }
+.rfa-story { margin-top: 16px; width: 230px; aspect-ratio: 9 / 16; background: var(--violet); border: 2px solid var(--ink); display: grid; place-items: center; padding: 14px; }
+.rfa-story .rfa-receipt { font-size: .56rem; padding: 10px 10px 16px; transform: rotate(-2deg); }
+.rfa-story .rfa-receipt b { font-size: .7rem; }
+.rfa-crumbs { font-family: var(--rfa-mono), monospace; font-size: .78rem; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }
+.rfa-crumbs a { text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }

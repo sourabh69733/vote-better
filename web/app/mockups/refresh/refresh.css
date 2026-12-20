@@ -1,0 +1,39 @@
+/* Shared by the three design-refresh mockups. Each direction's own look is in a.css, b.css and c.css,
+   scoped under .rfa, .rfb and .rfc so nothing here reaches the real pages. */
+
+.rf-bar {
+  order: -1; position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px; background: #111; color: #fff; font: 600 12px/1.2 var(--font-body-face), system-ui, sans-serif;
+}
+.rf-bar a { color: #fff; text-decoration: none; padding: 6px 8px; border-radius: 6px; }
+.rf-bar a:hover { background: #333; }
+.rf-bar a:focus-visible { outline: 2px solid #c6f16a; outline-offset: 1px; }
+.rf-bar a[aria-current="page"] { background: #c6f16a; color: #111; }
+.rf-bar-name { opacity: .75; white-space: nowrap; }
+.rf-bar-links { margin-left: auto; display: flex; gap: 2px; }
+.rf-bar-back { white-space: nowrap; }
+
+/* Hidden from sight, read by screen readers. Its parent must be positioned, or a hidden label inside a
+   sideways scroller would widen the page. */
+.rf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The chooser page. */
+.rf-index { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+.rf-index h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; }
+.rf-index > p { margin-top: 12px; max-width: 62ch; color: var(--color-body); line-height: 1.6; }
+.rf-index-grid { margin-top: 28px; display: grid; gap: 16px; }
+@media (min-width: 860px) { .rf-index-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rf-pick { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; border: 1px solid var(--color-line-strong); background: #fff; }
+.rf-pick-face { padding: 22px 20px; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; }
+.rf-pick-face b { font-size: 1.9rem; line-height: 1; letter-spacing: -0.02em; }
+.rf-pick-face span { margin-top: 8px; font-size: .9rem; line-height: 1.4; }
+.rf-pick-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.rf-pick-body p { font-size: .92rem; line-height: 1.55; color: var(--color-body); }
+.rf-pick-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+.rf-pick-links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-line-strong); font-weight: 700; font-size: .88rem; color: var(--color-ink); }
+.rf-pick-links a:first-child { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
+.rf-pick-links a:focus-visible { outline: 3px solid var(--color-you); outline-offset: 2px; }
+.rf-index-note { margin-top: 28px; font-size: .85rem; color: var(--color-muted); line-height: 1.6; max-width: 70ch; }
+
+/* The mockup strip sits above each direction's own header. */
+.rfa, .rfb, .rfc { display: flex; flex-direction: column; }
