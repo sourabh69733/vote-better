@@ -2,7 +2,7 @@ import Link from "next/link";
 import MockBar from "../MockBar";
 import { devOnly, goaSeats, goaSource, goaTotals, num, rounds2027 } from "../data";
 import DeckC from "./DeckC";
-import { FindC, GuessC } from "./PartsC";
+import { FindC, TurnoutC } from "./PartsC";
 
 export default function HomeScreenC() {
   devOnly();
@@ -28,9 +28,9 @@ export default function HomeScreenC() {
         </section>
         <section className="rfc-card violet" aria-labelledby="c-home-2">
           <div>
-            <p className="rfc-kicker">Guess first</p>
-            <h2 id="c-home-2" className="rfc-title" style={{ fontSize: "clamp(1.6rem, 7vw, 3rem)" }}>Of every 10 voters in Goa, how many voted in 2022?</h2>
-            <GuessC turnout={totals.turnout} polled={num(totals.polled)} electors={num(totals.electors)} />
+            <p className="rfc-kicker">Turnout</p>
+            <h2 id="c-home-2" className="rfc-title" style={{ fontSize: "clamp(1.6rem, 7vw, 3rem)" }}>About {Math.round(totals.turnout / 10)} of every 10 voters in Goa voted in 2022.</h2>
+            <TurnoutC turnout={totals.turnout} polled={num(totals.polled)} electors={num(totals.electors)} />
             <p className="rfc-src">Source: <a href={goaSource().url}>ECI statistical report 10, Goa 2022</a>.</p>
           </div>
         </section>

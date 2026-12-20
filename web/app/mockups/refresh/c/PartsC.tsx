@@ -4,23 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { MockSeat } from "../data";
 
-// Guess before you see: how many of every ten voters turned up. The game is about the data, never about a person.
-export function GuessC({ turnout, polled, electors }: { turnout: number; polled: string; electors: string }) {
-  const [guess, setGuess] = useState<number | null>(null);
-  const answer = Math.round(turnout / 10);
+// Turnout as ten people, filled for those who voted.
+export function TurnoutC({ turnout, polled, electors }: { turnout: number; polled: string; electors: string }) {
+  const voted = Math.round(turnout / 10);
   return (
     <>
-      <div className="rfc-chips" role="group" aria-label="Your guess, out of ten">
-        {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
-          <button key={value} type="button" disabled={guess !== null} data-right={guess !== null && value === answer} onClick={() => setGuess(value)}>{value}</button>
-        ))}
-      </div>
       <div className="rfc-people" aria-hidden="true">
-        {Array.from({ length: 10 }, (_, index) => <i key={index} data-on={guess !== null && index < answer} style={{ ["--i" as string]: index }} />)}
+        {Array.from({ length: 10 }, (_, index) => <i key={index} data-on={index < voted} style={{ ["--i" as string]: index }} />)}
       </div>
-      <p className="rfc-text" aria-live="polite" style={{ minHeight: "4.6em" }}>
-        {guess !== null && <><b>{guess === answer ? "Spot on." : `You said ${guess}.`} About {answer} in 10 voted:</b> {polled} of {electors} voters, a turnout of {turnout.toFixed(1)}%.</>}
-      </p>
+      <p className="rfc-text">{polled} of {electors} people on the voter list, a turnout of {turnout.toFixed(1)}%.</p>
     </>
   );
 }

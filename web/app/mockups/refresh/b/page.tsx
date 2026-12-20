@@ -1,12 +1,13 @@
 import Link from "next/link";
 import MockBar from "../MockBar";
-import { devOnly, goaSeats, goaSource, goaTotals, monthLabel, rounds2027 } from "../data";
+import { devOnly, goaSeats, goaSource, monthLabel, rounds2027 } from "../data";
 import PlayB from "./PlayB";
+import { requireResults } from "@/lib/results";
+import { countLargerGaps } from "@/lib/turnout-gap";
 
 export default function HomeScreenB() {
   devOnly();
   const rounds = rounds2027();
-  const closest = goaTotals(goaSeats()).closest;
   const total = rounds.reduce((sum, round) => sum + round.seats, 0);
   return (
     <>
@@ -48,7 +49,7 @@ export default function HomeScreenB() {
             </ol>
             <p style={{ marginTop: 14 }}><Link href="/mockups/refresh/b/election" className="rfb-btn">Open the Goa board <span aria-hidden="true">→</span></Link></p>
           </section>
-          <PlayB closest={{ name: closest.name, slug: closest.slug, margin: closest.margin }} source={{ url: goaSource().url }} />
+          <PlayB gaps={countLargerGaps(requireResults("goa-assembly-2022").seats)} source={{ url: goaSource().url }} />
           <section className="rfb-card dark w2"><h3>Every number has a source</h3><p>Tap it to open the official record.</p></section>
           <section className="rfb-card w2"><h3>Same card for everyone</h3><p>Every candidate gets the same fields in the same order.</p></section>
           <section className="rfb-card w2"><h3>No scores, no ratings</h3><p>We show the records. Deciding is your call.</p></section>

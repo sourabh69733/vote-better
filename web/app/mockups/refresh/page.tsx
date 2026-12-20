@@ -14,7 +14,7 @@ const DIRECTIONS = [
   },
   {
     key: "c", name: "Stories", line: "Every page is a short story you scroll, one fact per screen.",
-    text: "Full-screen cards with huge type, built the way the Instagram stories already are. You guess a number before it is shown, and any card can be shared as it is.",
+    text: "Full-screen cards with huge type, built the way the Instagram stories already are. Any card can be shared as it is.",
     face: { background: "#0f2a20", color: "#f7f6f0", border: "2px solid #0f2a20" },
   },
 ] as const;
