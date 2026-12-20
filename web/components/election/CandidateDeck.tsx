@@ -43,7 +43,8 @@ export default function CandidateDeck({ candidates, nota, year }: { candidates: 
     if (!next.delete(slug)) next.add(slug);
     setFlipped(next);
   }
-  const arrow = "grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-surface text-lg font-bold text-ink disabled:border-line-strong disabled:text-subtle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-you";
+  // At an end an arrow is marked as off but keeps the keyboard focus, which a disabled button would drop.
+  const arrow = "grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-surface text-lg font-bold text-ink aria-disabled:border-line-strong aria-disabled:text-subtle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-you";
 
   return (
     <div>
@@ -86,9 +87,9 @@ export default function CandidateDeck({ candidates, nota, year }: { candidates: 
         </ol>
         {candidates.length > 1 && (
           <div className="mt-2 flex items-center justify-center gap-4 text-sm font-bold text-body">
-            <button type="button" aria-label="Previous candidate" disabled={at === 0} onClick={() => go(at - 1)} className={arrow}><span aria-hidden="true">←</span></button>
+            <button type="button" aria-label="Previous candidate" aria-disabled={at === 0} onClick={() => go(Math.max(0, at - 1))} className={arrow}><span aria-hidden="true">←</span></button>
             <span className="min-w-20 text-center tabular-nums" aria-live="polite">{at + 1} of {candidates.length}</span>
-            <button type="button" aria-label="Next candidate" disabled={at === candidates.length - 1} onClick={() => go(at + 1)} className={arrow}><span aria-hidden="true">→</span></button>
+            <button type="button" aria-label="Next candidate" aria-disabled={at === candidates.length - 1} onClick={() => go(Math.min(candidates.length - 1, at + 1))} className={arrow}><span aria-hidden="true">→</span></button>
           </div>
         )}
       </div>

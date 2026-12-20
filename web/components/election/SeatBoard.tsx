@@ -74,7 +74,7 @@ export default function SeatBoard({ seats, parties, gaps, state, year }: { seats
       {gaps.known > 0 && (
         <p className="mb-5 rounded-[18px] border-2 border-ink bg-pop px-4 py-3 text-[15px] leading-6 text-ink">
           In <b>{gaps.larger} of {gaps.known} seats</b>{gaps.known < seats.length ? " with figures" : ""}, more people on the voter list didn&apos;t vote than the number of votes that decided the seat.{" "}
-          {lens !== "gap" && <button type="button" onClick={() => remember("show", "gap")} className="min-h-6 font-extrabold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-you">Show this on the board</button>}
+          <button type="button" onClick={() => remember("show", lens === "gap" ? null : "gap")} className="min-h-6 font-extrabold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-you">{lens === "gap" ? "Show who won" : "Show this on the board"}</button>
         </p>
       )}
       <ChipRow label="Colour the board by" options={LENSES} value={lens} onChange={(next) => remember("show", next === "won" ? null : next)} />
