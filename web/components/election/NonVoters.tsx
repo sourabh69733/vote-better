@@ -1,6 +1,6 @@
 import { Sticker } from "@/components/ui";
 import { formatNumber, type ResultSeat } from "@/lib/results";
-import { dotField, turnoutGap, whyNoTurnoutGap } from "@/lib/turnout-gap";
+import { dotField, turnoutGap, whyNoTurnoutGap, type TurnoutGap } from "@/lib/turnout-gap";
 
 const COLUMNS = 25;
 const PITCH = 12;
@@ -20,6 +20,23 @@ function dots(from: number, count: number) {
 
 const dash = { fill: "none", strokeLinecap: "round" as const, strokeDasharray: `0 ${PITCH}` };
 
+// The dots on their own: everyone who did not vote, with as many lit as the winning margin.
+export function GapDots({ gap, label, className }: { gap: TurnoutGap; label: string; className?: string }) {
+  const { lit, rest, beyond } = dotField(gap);
+  const height = Math.max(1, Math.ceil((lit + rest + beyond) / COLUMNS)) * PITCH;
+  return (
+    <svg viewBox={`0 0 ${COLUMNS * PITCH} ${height}`} className={className} role="img" aria-label={label}>
+      {lit + rest > 0 && <path d={dots(0, lit + rest)} {...dash} strokeWidth={8} stroke="var(--color-subtle)" />}
+      {beyond > 0 && <path d={dots(lit, beyond)} {...dash} strokeWidth={8} stroke="var(--color-line-strong)" />}
+      <g className="light-up">
+        {lit > 0 && <path d={dots(0, lit)} {...dash} strokeWidth={9.5} stroke="var(--color-you)" />}
+        {beyond > 0 && <path d={dots(lit, beyond)} {...dash} strokeWidth={9.5} stroke="var(--color-you)" />}
+      </g>
+      {beyond > 0 && <path d={dots(lit, beyond)} {...dash} strokeWidth={6} stroke="var(--color-surface)" />}
+    </svg>
+  );
+}
+
 // The people on a seat's voter list who did not vote, beside the votes that decided it. Both numbers are shown
 // the same way whichever is bigger. The site's own colours only: this picture is not about any party.
 export default function NonVoters({ seat, year, className }: { seat: ResultSeat; year: number; className?: string }) {
@@ -32,8 +49,7 @@ export default function NonVoters({ seat, year, className }: { seat: ResultSeat;
       </section>
     );
   }
-  const { scale, lit, rest, beyond } = dotField(gap);
-  const height = Math.max(1, Math.ceil((lit + rest + beyond) / COLUMNS)) * PITCH;
+  const { scale, beyond } = dotField(gap);
   const people = `${formatNumber(gap.didNotVote)} people on the voter list didn't vote`;
   const decided = gap.margin === 0 ? "The top two candidates tied" : `${formatNumber(gap.margin)} ${gap.margin === 1 ? "vote" : "votes"} decided the seat`;
   return (
@@ -59,15 +75,7 @@ export default function NonVoters({ seat, year, className }: { seat: ResultSeat;
           </p>
           <p className="mt-2 text-xs leading-5 text-muted">Voter lists can include people who have died or moved away. Counted from ECI&apos;s figures for {seat.name}: voters on the list minus votes cast.</p>
         </div>
-        <svg viewBox={`0 0 ${COLUMNS * PITCH} ${height}`} className="h-auto w-full max-w-[440px]" role="img" aria-label={`${people}. ${decided}.`}>
-          {lit + rest > 0 && <path d={dots(0, lit + rest)} {...dash} strokeWidth={8} stroke="var(--color-subtle)" />}
-          {beyond > 0 && <path d={dots(lit, beyond)} {...dash} strokeWidth={8} stroke="var(--color-line-strong)" />}
-          <g className="light-up">
-            {lit > 0 && <path d={dots(0, lit)} {...dash} strokeWidth={9.5} stroke="var(--color-you)" />}
-            {beyond > 0 && <path d={dots(lit, beyond)} {...dash} strokeWidth={9.5} stroke="var(--color-you)" />}
-          </g>
-          {beyond > 0 && <path d={dots(lit, beyond)} {...dash} strokeWidth={6} stroke="var(--color-surface)" />}
-        </svg>
+        <GapDots gap={gap} label={`${people}. ${decided}.`} className="h-auto w-full max-w-[440px]" />
       </div>
     </Sticker>
   );
