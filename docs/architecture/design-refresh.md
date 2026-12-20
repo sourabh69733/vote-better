@@ -1,5 +1,7 @@
 # Design refresh: three directions and a recommendation
 
+**Decision, 2026-12-20: the user picked B, the Board.** The build has not started. A and C stay below for the record.
+
 Written 2026-12-20. Companion to [ui-plan.md](ui-plan.md), which stays the rulebook. This is a plan and mockups only. No real page, component or token has changed.
 
 ## How to open the mockups
