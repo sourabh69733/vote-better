@@ -14,7 +14,7 @@ its own doc, linked from the item.
 - Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
 - Party colours: merged into `main` 2026-12-20 (2963744, [PR #6](https://github.com/sourabh69733/vote-better/pull/6)), CI passed on the PR. Only a party's code or full name gets its colour, so splinter parties are grey. RLD and seven others are now coloured by full name too.
 - Results for the 2027 round: merged into `main` 2026-12-20 (370e978, [PR #7](https://github.com/sourabh69733/vote-better/pull/7)), CI passed on the PR. Declared results are read from ECI's results site seat by seat, with no live leads. Includes the October 2026 bye-election results; two of the six were checked against ECI's live pages. Rehearsed on Puducherry 2026 (30 of 30 seats, from archived pages). Not tried under counting-day load or on the hosted sync. Counting-day steps are in `data/README.md`.
-- Design refresh: the user picked Ballot on 2026-12-21, after first picking the Board. Build steps 1 to 4 are done and reviewed 2026-12-22 on local branch `claude/design-refresh-c3bec4` (4c7a271), not pushed or merged: assembly election and seat pages for Goa, Manipur, Punjab and Uttarakhand are in the Ballot look, with "who didn't vote", and the Board is removed. Gate passes (web 204 tests; data run from the main checkout, since the branch has no data changes). JavaScript went down slightly (worker's figure). Not tried on a real phone, Safari, Firefox, a screen reader or with JavaScript off in a real browser. Older parts of these pages (last time, date sources, bye-election notices) are not restyled yet. The branch also carries the three mockups at `/mockups/refresh`.
+- Ballot design: merged into `main` 2026-12-22 (ec3e05e, [PR #8](https://github.com/sourabh69733/vote-better/pull/8)), CI passed on the PR. Assembly election and seat pages for Goa, Manipur, Punjab and Uttarakhand, with "who didn't vote" beside each margin; the Board is removed. The user picked Ballot on 2026-12-21. Not tried on a real phone, Safari, Firefox, a screen reader or with JavaScript off in a real browser. Older parts of these pages (last time, date sources, bye-election notices) are not restyled yet. The three mockups at `/mockups/refresh` are on `main` too and must come out before the site goes live.
 
 ## Next
 - GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand. `docs/operations/deploy.md` still says hourly and needs correcting.
@@ -30,7 +30,6 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
 
 ## Need you
-- Merge the Ballot pages (branch `claude/design-refresh-c3bec4`) into `main`?
 - Find a fluent Hindi reader to check the draft Hindi before any Hindi page ships.
 - Remove the "Guess the margin" quiz from the share section? It asks people to guess a vote count, the idea the user turned down.
 - Close public [issue 2](https://github.com/sourabh69733/vote-better/issues/2)? Its cause is fixed.
@@ -45,7 +44,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 done, idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
