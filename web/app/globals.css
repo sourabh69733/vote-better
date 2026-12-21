@@ -123,6 +123,24 @@ input::placeholder {
   }
 }
 
+@keyframes lightUp {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* The dots that stand for the winning margin light up as the picture scrolls into view. Without
+   scroll-driven animations, or with reduced motion, they are simply lit. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .light-up {
+      animation: lightUp linear both;
+      animation-timeline: view();
+      animation-range: cover 20% cover 45%;
+    }
+  }
+}
+
 /* Desktop scroll story: sections rise as they enter the view. Movement only,
    never transparency, so content is always fully visible. Browsers without
    scroll-driven animations simply show the content. */

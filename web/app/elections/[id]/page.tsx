@@ -7,12 +7,15 @@ import MarginStrip from "@/components/election/MarginStrip";
 import NominationSeats from "@/components/election/NominationSeats";
 import ScheduleTimeline from "@/components/election/ScheduleTimeline";
 import SeatFilter from "@/components/election/SeatFilter";
+import StateBoard from "@/components/election/StateBoard";
+import { Ballot, Status } from "@/components/ballot/Ballot";
 import { Breadcrumb, Eyebrow, NotCollected } from "@/components/ui";
 import { isSettled, loadDeclared } from "@/lib/declared";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
 import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
 import { loadNominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
+import { hasBoard, plainTitle } from "@/lib/seat-board";
 import { upcomingDeck } from "@/lib/share/decks";
 import { elections } from "@/records/elections";
 import { heldByeElections } from "@/records/held-bye-elections";
@@ -103,9 +106,11 @@ const monthYear = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStri
 // Before a poll: who won each seat last time, grouped by Lok Sabha seat so a voter finds their area fast.
 // Once candidate lists or new results are on the page they come first, and this section is folded below them.
 // Seats that held a bye-election since are marked: their results are not on the site, so the MLA may differ.
+// A state small enough for a phone shows them as a board of tiles instead.
 function LastWinners({ election, folded }: { election: Election; folded: boolean }) {
   const last = previousResult(election);
   if (!last) return null;
+  const board = hasBoard(last.results);
   const year = last.election.countingOn!.slice(0, 4);
   const held = heldByeElections.filter((item) => election.states.includes(item.state) && item.countedOn > last.election.countingOn!)
     .sort((a, b) => a.countedOn.localeCompare(b.countedOn));
@@ -118,8 +123,8 @@ function LastWinners({ election, folded }: { election: Election; folded: boolean
     groups.get(key)!.seats.push(seat);
   }
   const ordered = [...groups.values()].sort((a, b) => (a.seats[0].number ?? 0) - (b.seats[0].number ?? 0));
-  const heading = <h2 id="winners-heading" className="text-2xl font-semibold tracking-[-0.025em] text-ink">Who won each seat in {year}</h2>;
-  const content = (
+  const heading = <h2 id="winners-heading" className={board ? "b-h2" : "text-2xl font-semibold tracking-[-0.025em] text-ink"}>{board ? `All ${last.results.seats.length} seats, as they voted in ${year}` : `Who won each seat in ${year}`}</h2>;
+  const content = board ? <StateBoard results={last.results} countedOn={last.election.countingOn!} /> : (
     <>
       <p className="mt-1 mb-5 max-w-2xl text-sm text-muted">
         {ordered.length > 1 ? "Grouped by Lok Sabha seat. " : ""}Tap a seat for every candidate and the votes.
@@ -198,6 +203,7 @@ function Results({ election, results }: { election: Election; results: ElectionR
   const totals = electionTotals(results);
   const party = (code: string) => results.parties[code]?.name ?? code;
   const states = statesOf(results);
+  const onBoard = hasBoard(results);
   return (
     <>
       <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line-soft sm:grid-cols-4">
@@ -215,7 +221,14 @@ function Results({ election, results }: { election: Election; results: ElectionR
       </dl>
       {results.source.note && <p className="mt-3 text-sm text-muted">{results.source.note}</p>}
 
-      <section className="mt-10" aria-labelledby="seats-heading">
+      {onBoard && (
+        <section className="mt-10" aria-labelledby="seats-heading">
+          <h2 id="seats-heading" className="b-h2">All {results.seats.length} seats</h2>
+          <StateBoard results={results} countedOn={election.countingOn!} />
+          <p className="mt-4"><Link href={`/share/closest/${results.election.id}/${states[0].stateSlug}`} className="b-link">Share the closest fights in {states[0].state}</Link></p>
+        </section>
+      )}
+      {!onBoard && <section className="mt-10" aria-labelledby="seats-heading">
         <h2 id="seats-heading" className="text-2xl font-semibold tracking-[-0.025em] text-ink">Every seat</h2>
         <p className="mt-1 mb-5 text-sm text-muted">Grouped by state. The line under each state shows how close its seats were: each dot is a seat, further right is a wider win.</p>
         <SeatFilter target="seat-list" placeholder="Type a seat, state or winner, e.g. Jaipur" />
@@ -259,7 +272,7 @@ function Results({ election, results }: { election: Election; results: ElectionR
             );
           })}
         </div>
-      </section>
+      </section>}
       <p className="mt-6 text-xs leading-5 text-subtle">
         Results: <a href={results.source.url} target="_blank" rel="noopener noreferrer" className="underline">{results.source.authority}, {results.source.title} ↗</a>. {results.source.disclaimer}
         {election.id === "lok-sabha-2024" ? null : " Candidate profiles are available for 2024 only so far."}
@@ -279,22 +292,39 @@ export default async function ElectionPage({ params }: PageProps) {
   const nominations = results || declared ? undefined : loadNominations(election.id);
   const last = results ? undefined : previousResult(election);
   const compare = !results && (Boolean(declared) || status !== "counted");
+  const onBoard = results ? hasBoard(results) : Boolean(last && hasBoard(last.results));
+  // Until there are candidates or new results to show, the board is the answer, so it comes first.
+  const boardFirst = compare && onBoard && !nominations && !declared;
   // The calendar alone says "Counted" from the next day, even while some seats are not declared.
   const unfinished = declared && status === "counted" && !isSettled(declared, election, today);
 
+  // A state small enough for keys is drawn in the Ballot look. Other elections keep the site's look for now.
+  const Page = onBoard ? Ballot : "div";
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-      <Breadcrumb items={[{ href: "/elections", label: "Elections" }]} />
-      <header className="mt-6">
-        <Eyebrow>{BODY_LABEL[election.body]} · {election.states.join(", ")}</Eyebrow>
-        <h1 className="mt-3 text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">{election.name}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === "polling" || status === "counting" || unfinished ? "bg-brand text-white" : "bg-track text-body"}`}>{unfinished ? "Counting" : STATUS_LABEL[status]}</span>
-          {election.seats ? <span>{formatNumber(election.seats)} {election.seats === 1 ? "seat" : "seats"}</span> : null}
-        </p>
-      </header>
+    <Page className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+      {onBoard ? <nav className="b-crumbs" aria-label="Breadcrumb"><Link href="/elections"><span aria-hidden="true">←</span> All elections</Link></nav> : <Breadcrumb items={[{ href: "/elections", label: "Elections" }]} />}
+      {onBoard ? (
+        <header className="mt-2">
+          <p className="b-kicker">{BODY_LABEL[election.body]} · {election.seats ? `${formatNumber(election.seats)} seats` : election.states.join(", ")}</p>
+          <h1 className="b-h1 mt-1">{plainTitle(election, status)}</h1>
+          <p className="b-note">{election.name}{status === "due" ? null : <> · <b className="b-tag">{unfinished ? "Counting" : STATUS_LABEL[status]}</b></>}</p>
+        </header>
+      ) : (
+        <header className="mt-6">
+          <Eyebrow>{BODY_LABEL[election.body]} · {election.states.join(", ")}</Eyebrow>
+          <h1 className="mt-3 text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">{election.name}</h1>
+          <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === "polling" || status === "counting" || unfinished ? "bg-brand text-white" : "bg-track text-body"}`}>{unfinished ? "Counting" : STATUS_LABEL[status]}</span>
+            {election.seats ? <span>{formatNumber(election.seats)} {election.seats === 1 ? "seat" : "seats"}</span> : null}
+          </p>
+        </header>
+      )}
 
-      <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-7" aria-labelledby="schedule-heading">
+      {onBoard && !election.polls.length ? (
+        <Status title="Dates not announced yet.">
+          {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}ECI usually announces dates four to six weeks before polling.{election.note ? ` ${election.note}` : ""}
+        </Status>
+      ) : <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-7" aria-labelledby="schedule-heading">
         <h2 id="schedule-heading" className="text-lg font-semibold tracking-[-0.02em] text-ink">Schedule</h2>
         {election.polls.length ? (
           <>
@@ -311,18 +341,19 @@ export default async function ElectionPage({ params }: PageProps) {
           </NotCollected>
         )}
         {election.note && <p className="mt-4 text-sm leading-6 text-body">{election.note}</p>}
-      </section>
+      </section>}
 
       {declared && <DeclaredResults election={election} declared={declared} last={last?.results.seats} today={today} />}
+      {boardFirst && <LastWinners election={election} folded={false} />}
       {compare && <LastTime election={election} />}
       {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={last?.results.seats} />}
-      {compare && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
+      {compare && !boardFirst && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
       {results ? <Results election={election} results={results} /> : status === "counted" && !declared && (
         <NotCollected title="Results not collected on this site yet." className="mt-8">
           {election.resultsUrl ? <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See them on the ECI results site ↗</a> : "They are on the Election Commission's results site."}
         </NotCollected>
       )}
       <Sources election={election} />
-    </div>
+    </Page>
   );
 }
