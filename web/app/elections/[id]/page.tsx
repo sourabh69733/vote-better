@@ -302,9 +302,9 @@ export default async function ElectionPage({ params }: PageProps) {
   const Page = onBoard ? Ballot : "div";
   return (
     <Page className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-      <Breadcrumb items={[{ href: "/elections", label: "Elections" }]} />
+      {onBoard ? <nav className="b-crumbs" aria-label="Breadcrumb"><Link href="/elections"><span aria-hidden="true">←</span> All elections</Link></nav> : <Breadcrumb items={[{ href: "/elections", label: "Elections" }]} />}
       {onBoard ? (
-        <header className="mt-6">
+        <header className="mt-2">
           <p className="b-kicker">{BODY_LABEL[election.body]} · {election.seats ? `${formatNumber(election.seats)} seats` : election.states.join(", ")}</p>
           <h1 className="b-h1 mt-1">{plainTitle(election, status)}</h1>
           <p className="b-note">{election.name}{status === "due" ? null : <> · <b className="b-tag">{unfinished ? "Counting" : STATUS_LABEL[status]}</b></>}</p>

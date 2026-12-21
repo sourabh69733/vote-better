@@ -8,6 +8,9 @@
   /* Paper from edge to edge, behind a column of any width. */
   background: var(--b-paper); box-shadow: 0 0 0 100vmax var(--b-paper); clip-path: inset(0 -100vmax);
 }
+/* Older parts of the page that sit inside the Ballot look keep their layout, with text dark enough to read on paper. */
+.ballot :is(.text-subtle, .text-muted) { color: var(--b-soft); }
+
 .ballot :is(h1, h2, h3), .b-title { font-family: var(--ballot-head), var(--font-body-face), sans-serif; font-stretch: 75%; font-weight: 800; letter-spacing: 0; line-height: 1.05; }
 .ballot :is(a, button, input, summary):focus-visible { outline: 3px solid var(--b-violet); outline-offset: 2px; }
 .ballot .b-h1 { font-size: clamp(2.7rem, 12vw, 5.2rem); line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; max-width: 16ch; }
