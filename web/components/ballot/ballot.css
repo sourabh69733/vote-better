@@ -26,6 +26,9 @@
 .b-status b, .b-status strong { color: var(--b-ink); }
 .b-status.strong { border: 2px dashed var(--b-ink); padding: 12px 14px; }
 
+/* A word that says where things stand, such as Counting. */
+.b-tag { display: inline-block; padding: 1px 8px; border: 2px solid var(--b-ink); color: var(--b-ink); }
+
 /* A party: a small dot and its name. */
 .b-party { display: inline-flex; align-items: baseline; gap: 7px; }
 .b-dot { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--b-ink); }
@@ -63,6 +66,7 @@
 .b-key > :not(.n) { grid-column: 2; }
 .b-key .n { font-size: .95rem; line-height: 1.3; color: var(--b-soft); }
 .b-key .name { grid-row: 1; font-weight: 700; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.b-key .name.long { font-size: .86rem; letter-spacing: -.01em; }
 .b-key .line { font-size: .95rem; line-height: 1.35; }
 .b-key .line b { font-size: 1.05rem; }
 .b-key .line small { display: block; font-size: .88rem; color: var(--b-soft); }
@@ -108,3 +112,11 @@
 .ballot .b-actions > :is(a, button) { min-height: 48px; padding: 8px 18px; border-radius: 0; border: 2px solid var(--b-ink); background: var(--b-sheet); color: var(--b-ink); font-size: 1rem; font-weight: 700; box-shadow: none; }
 .ballot .b-actions > :is(a, button):first-child { background: var(--b-violet); color: #fff; box-shadow: 3px 3px 0 var(--b-ink); }
 .ballot .b-actions > :is(a, button):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--b-ink); }
+
+/* Seats won, as a line of parties with their short names, and the full names one tap away. */
+.b-tally ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 1rem; }
+.b-tally ul b { margin-left: 2px; }
+.b-tally summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; }
+.b-tally dl > div { display: flex; gap: 10px; font-size: .95rem; line-height: 1.6; }
+.b-tally dt { font-weight: 700; min-width: 6.5em; }
+.b-status .b-link { display: flex; margin-bottom: -10px; }

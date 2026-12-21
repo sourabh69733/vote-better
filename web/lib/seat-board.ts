@@ -1,6 +1,7 @@
 import { heldByeElections } from "@/records/held-bye-elections";
 import type { Election, ElectionStatus } from "./elections";
 import { partyColor } from "./party-colors";
+import { shortParty } from "./party-names";
 import { seatHref, seatWinner, turnout, type ElectionResults, type ResultSeat } from "./results";
 import { gapStep, timesMargin, turnoutGap } from "./turnout-gap";
 
@@ -52,13 +53,13 @@ export function boardSeats(results: ElectionResults, countedOn: string): BoardSe
 }
 
 // The seats of each party, most first, with the colour that tells it apart.
-export interface BoardParty { code: string; name: string; color: string; seats: number }
+export interface BoardParty { code: string; name: string; short: string; color: string; seats: number }
 
 export function boardParties(seats: readonly BoardSeat[]): BoardParty[] {
   const won = new Map<string, BoardParty>();
   for (const seat of seats) {
     if (!seat.winner) continue;
-    const entry = won.get(seat.party) ?? { code: seat.party, name: seat.partyName, color: partyColor(seat.party), seats: 0 };
+    const entry = won.get(seat.party) ?? { code: seat.party, name: seat.partyName, short: shortParty(seat.party, seat.partyName), color: partyColor(seat.party), seats: 0 };
     entry.seats += 1;
     won.set(seat.party, entry);
   }

@@ -38,7 +38,7 @@ test("a state with candidate lists is searchable by area and still shows last ti
   assert.match(candidates, /May be out of date, not re-read since 20 Jan 2027/);
   assert.match(html, /could not be read for 1 seat, marked below/);
   assert.ok(html.indexOf("Last time") < html.indexOf('id="candidate-list"'));
-  assert.match(html, /Who won each seat in 2022/);
+  assert.match(html, /All \d+ seats, as they voted in 2022/);
   const winners = html.slice(html.indexOf('id="winner-list"'));
   assert.equal(winners.match(/data-slug=/g)!.length, 117);
   assert.match(html, /group\/winners/);
@@ -50,9 +50,10 @@ test("before any candidate list, last time's winners are open on the page", asyn
   assert.match(html, /id="winner-list"/);
 });
 
-test("a state's board has a tile and a plain link for every seat, and says what the figures are", async () => {
+test("a state's keys are a plain link for every seat, and say what the figures are", async () => {
   const html = await render("goa-assembly-2027");
   assert.match(html, /<h1[^>]*>Goa votes in 2027<\/h1><p[^>]*>Legislative Assembly of Goa<\/p>/);
+  assert.match(html, /All 40 seats, as they voted in 2022/);
   assert.match(html, /Dates not announced yet\./);
   assert.doesNotMatch(html, /Schedule not announced yet/);
   assert.equal(html.match(/data-slug=/g)!.length, 40);
@@ -60,10 +61,15 @@ test("a state's board has a tile and a plain link for every seat, and says what 
   assert.match(html, /In <b>34 of 40 seats<\/b>, more people on the voter list didn/);
   assert.match(html, /All figures: <a href="https:/);
   // Ponda voted again in a bye-election, so its 2022 winner may not be its MLA.
-  assert.match(html, /Bye-election, counted [^<]*MLA may have changed/);
+  assert.match(html, /Ponda<\/span>[\s\S]*?Voted again, May 2026/);
+  // Without JavaScript the keys still show who won; only the controls are hidden.
+  assert.match(html, /<noscript><style>\.b-needs-js/);
+  // A party is shown by the name a voter knows, never by a bare ECI code.
+  assert.doesNotMatch(html, />(AAAP|RVLTGONP|MAG)</);
+  assert.match(html, /<dt>RGP<\/dt><dd>Revolutionary Goans Party<\/dd>/);
 });
 
-test("a result already on the site is a board too, and Uttar Pradesh keeps its list", async () => {
+test("a result already on the site has keys too, and Uttar Pradesh keeps its list", async () => {
   const goa = await render("goa-assembly-2022");
   assert.match(goa, /<h1[^>]*>Goa voted in 2022<\/h1>/);
   assert.equal(goa.match(/data-slug=/g)!.length, 40);
