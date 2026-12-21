@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { findSeat, requireResults, type ResultElectionId, type ResultSeat } from "./results";
-import { countLargerGaps, dotField, gapStep, timesMargin, turnoutGap, whyNoTurnoutGap } from "./turnout-gap";
+import { countLargerGaps, dotField, timesMargin, turnoutGap, whyNoTurnoutGap } from "./turnout-gap";
 
 const goa = (slug: string) => findSeat("goa-assembly-2022", "goa", slug)!;
 const changed = (change: Partial<ResultSeat>): ResultSeat => ({ ...goa("11-panaji"), ...change });
@@ -43,7 +43,6 @@ test("times the margin is rounded down, and a tie has none", () => {
   assert.equal(timesMargin({ didNotVote: 999, margin: 1000 }), "0.9x");
   assert.equal(timesMargin({ didNotVote: 6318, margin: 77 }), "82x");
   assert.equal(timesMargin({ didNotVote: 100, margin: 0 }), null);
-  assert.deepEqual([[10, 10], [11, 10], [49, 10], [50, 10], [5, 0]].map(([didNotVote, margin]) => gapStep({ didNotVote, margin })), [0, 1, 1, 2, 2]);
 });
 
 test("the dots add up to both numbers, whichever is bigger", () => {

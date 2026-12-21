@@ -3,23 +3,21 @@ import type { Election, ElectionStatus } from "./elections";
 import { partyColor } from "./party-colors";
 import { shortParty } from "./party-names";
 import { seatHref, seatWinner, turnout, type ElectionResults, type ResultSeat } from "./results";
-import { gapStep, timesMargin, turnoutGap } from "./turnout-gap";
+import { timesMargin, turnoutGap } from "./turnout-gap";
 
-// A state as a board: one tile per assembly seat, coloured by one thing at a time.
+// A state's seats as keys: one per assembly seat, with one fact printed on each.
 
-export type Lens = "won" | "close" | "turnout" | "gap" | "count";
-
-// What one tile needs, kept short because a board sends one of these per seat to the browser.
+// What one key needs, kept short because the page sends one of these per seat to the browser.
 export interface BoardSeat {
   slug: string; number: number; name: string; area: string; href: string;
   winner: string | null; party: string; partyName: string;
-  margin: number | null; turnout: number | null; count: number;
-  didNotVote: number | null; times: string | null; gapStep: 0 | 1 | 2 | null;
+  margin: number | null; turnout: number | null;
+  didNotVote: number | null; times: string | null;
   // "May 2026" when the seat has voted again since this result.
   again: string | null;
 }
 
-// Above this a board is too long for a phone, so Uttar Pradesh (403) and Rajasthan (200) keep the list for now.
+// Above this the keys are too long for a phone, so Uttar Pradesh (403) and Rajasthan (200) keep the list for now.
 const MOST_TILES = 150;
 
 // General elections to a state assembly. A bye-election round is a few seats, not a state.
@@ -45,8 +43,8 @@ export function boardSeats(results: ElectionResults, countedOn: string): BoardSe
     return {
       slug: seat.slug, number: seat.number ?? 0, name: seat.name, area: seat.parliament?.name ?? seat.state, href: seatHref(seat, results.election.id),
       winner: winner?.name ?? null, party, partyName: party === "IND" ? "Independent" : results.parties[party]?.name ?? party,
-      margin: winner?.margin ?? null, turnout: cast === null ? null : Math.round(cast * 10) / 10, count: seat.candidates.length,
-      didNotVote: gap?.didNotVote ?? null, times: gap && timesMargin(gap), gapStep: gap && gapStep(gap),
+      margin: winner?.margin ?? null, turnout: cast === null ? null : Math.round(cast * 10) / 10,
+      didNotVote: gap?.didNotVote ?? null, times: gap && timesMargin(gap),
       again: again ? monthYear(again.countedOn) : null,
     };
   }).sort((a, b) => a.number - b.number);

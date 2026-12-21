@@ -37,12 +37,6 @@ export function timesMargin({ didNotVote, margin }: TurnoutGap): string | null {
   return times >= 10 ? `${Math.floor(times)}x` : `${(Math.floor(times * 10) / 10).toFixed(1)}x`;
 }
 
-// Three steps that read at a glance: fewer than the margin, up to five times it, and more.
-export function gapStep({ didNotVote, margin }: TurnoutGap): 0 | 1 | 2 {
-  if (didNotVote <= margin) return 0;
-  return didNotVote < margin * 5 ? 1 : 2;
-}
-
 const SCALES = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const MOST_DOTS = 500;
 
