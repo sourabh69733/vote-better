@@ -85,12 +85,12 @@ test("while seats are still being counted the page gives no totals by party", as
   assert.equal(html.match(/Asha Example<\/span><span[^>]*>Red Party/g)!.length, 12);
   assert.match(html, /Last changed here 10 Mar 2027, 4:15 pm/);
   assert.match(html, /Last time<\/h2>/);
-  assert.match(html, /Who won each seat in 2022/);
+  assert.match(html, /All \d+ seats, as they voted in 2022/);
 });
 
 test("the day after, an unfinished count is not called counted, and the last election still shows", async () => {
   const html = await election(NEXT_DAY, midCount);
-  assert.match(html, />Counting<\/span>/);
+  assert.match(html, />Counting<\/(span|b)>/);
   assert.doesNotMatch(html, /Seats won by each party|Results not collected on this site yet/);
   assert.match(html, /Last time<\/h2>/);
   assert.doesNotMatch(html, /\/share\/upcoming\//, "that deck ends with the count, so its link would be dead");
@@ -104,7 +104,7 @@ test("seats by party appear once nothing more is being counted", async () => {
   assert.doesNotMatch(await election(COUNTING_DAY, oneLeft), /Seats won by each party/, "on counting day the last seat may only be late");
   const after = await election(NEXT_DAY, oneLeft);
   assert.match(after, /ECI has declared 39 of 40 seats\.[\s\S]*Seats won by each party/);
-  assert.match(after, />Counted<\/span>/);
+  assert.match(after, />Counted<\/(span|b)>/);
 });
 
 test("a declared seat shows every candidate's votes, the source and the time read", async () => {
@@ -137,7 +137,7 @@ test("the 2022 page points to the 2027 winner once that seat is declared", async
   loadDeclared(ID)!.seats = midCount;
   const old = loadResults("goa-assembly-2022")!.seats;
   assert.match(await seatPage("goa-assembly-2022", old[0].slug), /This seat has voted again\.[\s\S]*See the 2027 result: Asha Example/);
-  assert.doesNotMatch(await seatPage("goa-assembly-2022", old[20].slug), /voted again/);
+  assert.doesNotMatch(await seatPage("goa-assembly-2022", old[20].slug), /This seat has voted again|See the 2027 result/);
 });
 
 test("no share deck or link preview carries a count that is still going on", async () => {

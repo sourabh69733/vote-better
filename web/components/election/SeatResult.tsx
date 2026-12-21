@@ -3,16 +3,14 @@ import type { ReactNode } from "react";
 
 import QuestMark from "@/components/quests/QuestMark";
 import { Breadcrumb, Card, Eyebrow, NotCollected, SectionHeading, StatGrid } from "@/components/ui";
-import { declaredAfter } from "@/lib/declared";
-import { formatDay } from "@/lib/elections";
-import { nominationSeatHref } from "@/lib/nominations";
-import { assemblySeatsIn, candidateHref, ELECTION_INFO, findSeat, formatNumber, latestResult, pendingByElections, marginsInState, ordinal, requireResults, seatHref, seatWinner, turnout, yearOf, type ResultElectionId, type ResultSeat } from "@/lib/results";
+import { assemblySeatsIn, candidateHref, ELECTION_INFO, findSeat, formatNumber, marginsInState, ordinal, requireResults, seatHref, seatWinner, turnout, yearOf, type ResultElectionId, type ResultSeat } from "@/lib/results";
 import { partyColor } from "@/lib/party-colors";
 import MarginStrip from "./MarginStrip";
 import SeatHistory from "./SeatHistory";
-import SourceNote from "./SourceNote";
+import SeatNotices from "./SeatNotices";
+import SeatSource from "./SeatSource";
 
-const reservationLabel: Record<string, string> = { GEN: "General seat", SC: "Reserved for Scheduled Castes", ST: "Reserved for Scheduled Tribes" };
+export const RESERVATION: Record<string, string> = { GEN: "General seat", SC: "Reserved for Scheduled Castes", ST: "Reserved for Scheduled Tribes" };
 
 // One seat in one election, Lok Sabha or assembly. 2024 Lok Sabha seats add candidate pages and a comparison.
 export default function SeatResult({ id, seat, actions, aside }: { id: ResultElectionId; seat: ResultSeat; actions?: ReactNode; aside?: ReactNode }) {
@@ -20,9 +18,6 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
   const year = yearOf(id);
   const info = ELECTION_INFO[id];
   const parent = seat.parliament ? findSeat("lok-sabha-2024", seat.stateSlug, seat.parliament.slug) : undefined;
-  const newer = latestResult(seat.stateSlug, seat.slug, info.body);
-  const declared = declaredAfter(seat, id);
-  const pending = info.body === "assembly" ? pendingByElections(seat, id) : [];
   const segments = id === "lok-sabha-2024" ? assemblySeatsIn(seat.stateSlug, seat.slug) : [];
   const has2024Pages = id === "lok-sabha-2024";
   const party = (code: string) => results.parties[code]?.name ?? code;
@@ -33,13 +28,6 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
   const runnerUp = seat.candidates[1];
   const names = new Map<string, number>();
   for (const candidate of seat.candidates) names.set(candidate.name, (names.get(candidate.name) ?? 0) + 1);
-  const located = seat.candidates.map((candidate) => /^(?:Worksheet, row (\d+)|page (\d+), candidate row (\d+))$/.exec(candidate.locator)).filter((match) => match !== null);
-  const rowNumbers = located.map((match) => Number(match[1] ?? match[3]));
-  const rows = !rowNumbers.length ? undefined
-    : located[0][2] ? `page ${located[0][2]}, rows ${Math.min(...rowNumbers)} to ${Math.max(...rowNumbers)}`
-    : `worksheet rows ${Math.min(...rowNumbers)} to ${Math.max(...rowNumbers)}`;
-  const file = seat.unopposed ? results.references.find((ref) => ref.title.includes("report 2A"))
-    : seat.winnerOnly ? results.references.find((ref) => ref.title.includes("Successful")) : undefined;
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
@@ -49,7 +37,7 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
       <header className="mt-6">
         <Eyebrow>{info.label}{seat.number ? ` · seat ${seat.number}` : ""}{info.body === "lok-sabha" ? ` · ${seat.state}` : ""}</Eyebrow>
         <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">{seat.name}</h1>
-        <p className="mt-3 text-sm text-muted">{reservationLabel[seat.reservation] ?? seat.reservation} · {results.election.name}</p>
+        <p className="mt-3 text-sm text-muted">{RESERVATION[seat.reservation] ?? seat.reservation} · {results.election.name}</p>
         {parent && (
           <p className="mt-2 text-sm text-body">
             Part of the <Link href={seatHref(parent)} className="font-semibold text-link underline underline-offset-4">{parent.name} Lok Sabha seat</Link>.
@@ -57,24 +45,7 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
         )}
       </header>
 
-      {newer && newer.id !== id && (
-        <p className="mt-6 rounded-2xl border border-you bg-you-soft p-4 text-sm leading-6 text-body">
-          <strong className="text-ink">There is a newer result for this seat.</strong>{" "}
-          <Link href={seatHref(newer.seat, newer.id)} className="font-semibold text-link underline">{ELECTION_INFO[newer.id].label}: {newer.winner?.name ?? "see result"}</Link>
-        </p>
-      )}
-      {declared && (
-        <p className="mt-6 rounded-2xl border border-you bg-you-soft p-4 text-sm leading-6 text-body">
-          <strong className="text-ink">This seat has voted again.</strong>{" "}
-          <Link href={nominationSeatHref(declared.election.id, declared.seat)} className="font-semibold text-link underline">See the {declared.election.countingOn!.slice(0, 4)} result: {declared.seat.result!.candidates[0].name}</Link>
-        </p>
-      )}
-      {pending.map((election) => (
-        <NotCollected key={election.id} title={`A bye-election was held here on ${formatDay(election.polls[0].date)}.`} className="mt-6">
-          Its official return is waiting for review on this site, so the MLA shown below may have changed.{" "}
-          <a href={election.sources.at(-1)!.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See the official return ↗</a>
-        </NotCollected>
-      ))}
+      <SeatNotices id={id} seat={seat} />
 
       {winner && (
         <section className="mt-8 overflow-hidden rounded-[24px] border border-line bg-surface" aria-labelledby="winner-heading">
@@ -199,7 +170,7 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
 
       <SeatHistory stateSlug={seat.stateSlug} seatSlug={seat.slug} current={id} />
 
-      <div className="mt-8"><SourceNote data={results} rows={rows} file={file} /></div>
+      <div className="mt-8"><SeatSource results={results} seat={seat} /></div>
     </div>
   );
 }

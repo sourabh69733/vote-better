@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import AssemblySeat from "@/components/election/AssemblySeat";
 import NominationSeat from "@/components/election/NominationSeat";
 import SeatResult from "@/components/election/SeatResult";
 import StoryLauncher from "@/components/story/StoryLauncher";
 import { ButtonLink } from "@/components/ui";
 import { findDeclaredSeat, loadDeclared } from "@/lib/declared";
 import { findNominationSeat, loadNominations, nominationElectionIds, seatName, soleCandidate } from "@/lib/nominations";
-import { ELECTION_INFO, findSeat, isResultElection, loadResults, RESULT_ELECTIONS, seatHref, seatWinner } from "@/lib/results";
+import { ELECTION_INFO, findSeat, isResultElection, loadResults, requireResults, RESULT_ELECTIONS, seatHref, seatWinner } from "@/lib/results";
+import { hasBoard } from "@/lib/seat-board";
 import { resolveDeck } from "@/lib/share/decks";
 import { elections } from "@/records/elections";
 
@@ -74,8 +76,9 @@ export default async function ContestPage({ params }: PageProps) {
   if (!seat) notFound();
   // The seat's share deck plays on the page too: one scene format for both.
   const story = resolveDeck(["seat", id, seat.stateSlug, seat.slug]);
+  const SeatPage = hasBoard(requireResults(id)) ? AssemblySeat : SeatResult;
   return (
-    <SeatResult
+    <SeatPage
       id={id}
       seat={seat}
       actions={<>
