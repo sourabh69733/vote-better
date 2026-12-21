@@ -2,7 +2,9 @@
 
 **Decision, 2026-12-21: the direction is now A, Ballot.** On 2026-12-20 the user picked B, the Board, and round one of it was built. After seeing it on the real pages they changed their mind: "i found ballot better, board has too many colors, hard to read", and "we can still do some improvements in ballot".
 
-**Where it stands:** the second version of Ballot is a mockup only, at `/mockups/refresh/a`. The real election and seat pages still show the Board until the user has looked at it. The first version of A, the Board and the Stories stay below for the record.
+**Where it stands, 2026-12-22:** the user saw the second Ballot mockup and said "Build it". Steps 1 to 4 of the build order for A are built: the assembly seat and election pages for Goa, Manipur, Punjab and Uttarakhand are in the Ballot look, and the Board is gone. The mockups at `/mockups/refresh` stay as they are, for the record, and so do the first version of A, the Board and the Stories below.
+
+![The built pages on a phone: the Goa election, the same seats closest first, and the Panaji seat](design-refresh/ballot-built.jpg)
 
 Written 2026-12-20. Companion to [ui-plan.md](ui-plan.md), which stays the rulebook.
 
@@ -198,14 +200,14 @@ Why not A: the most memorable, but the riskiest to be mistaken for something off
 
 ## Build order for A
 
-Starts once the user is happy with the mockup. Each step can ship alone, and old and new pages can sit together.
+Each step can ship alone, and old and new pages can sit together.
 
 | Step | What ships |
 | --- | --- |
-| 1 | The look as shared pieces: paper, ink and violet tokens, Archivo for titles, the slip, the key, the opening row and the plain chips. Used by no page yet |
-| 2 | Assembly seat page for Goa, Manipur, Punjab and Uttarakhand: result slip, who didn't vote, candidate rows |
-| 3 | Assembly election page: keys with a number on each, the four views and their orders. Needs a checked short name list for the parties in the other three states |
-| 4 | Remove what is left of the Board |
+| 1 | **Built.** The look as shared pieces in `web/components/ballot/`: paper, ink and violet tokens, Archivo for titles, the slip, the key, the row that opens and plain chips. Plain CSS scoped under `.ballot` |
+| 2 | **Built.** Assembly seat page for Goa, Manipur, Punjab and Uttarakhand: a line on when the state votes next, the result slip, who didn't vote, then candidate rows. A slip for a seat that voted again says so |
+| 3 | **Built.** Assembly election page: keys with a number on each, the four views and their orders, both kept in the address. Short party names, each with its source, in `web/lib/party-names.ts` |
+| 4 | **Built.** The Board is removed |
 | 5 | 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
 | 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
 | 7 | Home: state, then seat, then the slip |
@@ -213,13 +215,20 @@ Starts once the user is happy with the mockup. Each step can ship alone, and old
 | 9 | Lok Sabha pages, profiles and the rest. Archivo (90 KB) then replaces Bricolage Grotesque (77 KB); until then a page in the new look may load both |
 | 10 | Uttar Pradesh, with its 80 Lok Sabha areas closed and search on top. Hindi, after a fluent reader has checked the words |
 
-What happens to the round one code, all under `web/`:
+What happened to the round one code, all under `web/`:
 
 | | Code |
 | --- | --- |
 | **Reused as it is** | `lib/turnout-gap.ts` apart from `gapStep`, `GapDots` in `components/election/NonVoters.tsx`, the data side of `lib/seat-board.ts` (`boardSeats`, `boardParties`, `votedAgain`, `hasBoard`, `plainTitle`), `SeatNotices.tsx`, `SeatSource.tsx`, and their tests |
-| **Restyled** | `NonVoters.tsx` around the dots, `AssemblySeat.tsx`, `StateBoard.tsx`, and `SeatBoard.tsx`: its search, views and shareable links stay, its tiles become keys |
-| **Goes** | `lib/board-look.ts` and `gapStep` (colour fills and steps), `MarginBars.tsx`, `CandidateDeck.tsx`, the picked-seat sheet, and `Sticker`, `FactTile` and `ChipRow` in `components/ui.tsx` if nothing else uses them |
+| **Restyled** | `NonVoters.tsx` around the dots, `AssemblySeat.tsx`, `StateBoard.tsx`, and `SeatBoard.tsx`, which became `SeatKeys.tsx`: its search, views and shareable links stay, its tiles became keys. `CandidateDeck.tsx` became `CandidateRows.tsx` |
+| **Gone** | `lib/board-look.ts` and `gapStep` (colour fills and steps), `MarginBars.tsx`, `CandidateDeck.tsx`, `SeatBoard.tsx` with its picked-seat sheet, the "how many stood" view, and `Sticker`, `FactTile` and `ChipRow` in `components/ui.tsx` |
+
+Choices made while building:
+
+- **The keys are the list of seats.** Every key is a link in the page's HTML, so without JavaScript the keys still show who won in seat order, and only the search, views and orders are hidden. The separate folded list that round one kept beside the board would have repeated every link, so it is gone.
+- **An old link with `?seat=` still works:** that seat's key is outlined.
+- **Parts not yet restyled** sit inside the Ballot look with their own layout: the bye-election notices, "Last time", the source note, the schedule and "This seat over the years". Their grey text is darkened to read on paper. A few of their links are under 44 px tall.
+- **The story and share buttons under the slip** are drawn as Ballot buttons there: the story is the page's one violet action.
 
 ## What was built for B
 
@@ -250,7 +259,8 @@ Round one, for the record:
 - No screen reader run. Labels and roles were reviewed in code only.
 - **Ballot's second version** was checked by script in Chrome at 360, 390 and 1280 px: no sideways scroll on any of the 40 seats in English or Hindi, every target 44 px or more apart from links inside a sentence, every keyboard stop shows a ring, no animation with reduced motion on, no console errors. Not tried on a real phone, in Safari or Firefox, or with a screen reader.
 - Only one screen was tried in Hindi, and no fluent reader has checked the words.
-- **The 100 KB JavaScript limit in ui-plan.md is not met, and was not before this work.** Measured from the production build, gzipped: a page with no interactive part of its own, such as About, already loads 140 KB. Round one took the election pages from 145.0 to 149.3 KB and the seat pages from 144.7 to 146.5 KB. The shared 140 KB is what would have to shrink.
+- **The built Ballot pages** were checked by script in Chrome at 360, 390 and 1280 px with reduced motion: no sideways scroll on all 287 assembly seat pages of the four states at 360 px, one h1 each, no running animation, no console errors, a focus ring on every keyboard stop, Enter opens a candidate row, and each view and order shows on the keys and in the address. Not tried on a real phone, in Safari or Firefox, with a screen reader, or with JavaScript turned off in a browser (only the server HTML was checked).
+- **The 100 KB JavaScript limit in ui-plan.md is not met, and was not before this work.** Measured from the production build, gzipped: a page with no interactive part of its own, such as About, already loads 140 KB. Round one took the election pages from 145.0 to 149.3 KB and the seat pages from 144.7 to 146.5 KB. The Ballot build took them down to 147.2 and 145.7 KB. The shared 140 KB is what would have to shrink. Archivo adds 90 KB of font on these pages, on top of the site's two faces.
 - The counting-day state was tried on the Goa page with a made-up results file in a separate copy. It is the old list of results with the board folded below; the board itself does not show the count until step 7.
 - The October 2026 bye-elections are not drawn. All three directions use Goa 2022, so the comparison is fair; step 7 is where the bye-elections come in.
 - No voter has seen these. The five-resident test in `docs/research/jaipur-voter-test.md` has still not been run.
