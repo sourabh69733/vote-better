@@ -1,4 +1,3 @@
-import { Sticker } from "@/components/ui";
 import { formatNumber, type ResultSeat } from "@/lib/results";
 import { dotField, turnoutGap, whyNoTurnoutGap, type TurnoutGap } from "@/lib/turnout-gap";
 
@@ -39,13 +38,13 @@ export function GapDots({ gap, label, className }: { gap: TurnoutGap; label: str
 
 // The people on a seat's voter list who did not vote, beside the votes that decided it. Both numbers are shown
 // the same way whichever is bigger. The site's own colours only: this picture is not about any party.
-export default function NonVoters({ seat, year, className }: { seat: ResultSeat; year: number; className?: string }) {
+export default function NonVoters({ seat, year, className = "" }: { seat: ResultSeat; year: number; className?: string }) {
   const gap = turnoutGap(seat);
   if (!gap) {
     return (
-      <section className={`rounded-[22px] border-2 border-dashed border-line-strong p-4 text-sm leading-6 text-body sm:p-5 ${className ?? ""}`} aria-labelledby="non-voters-heading">
-        <h2 id="non-voters-heading" className="text-lg font-bold tracking-[-0.02em] text-ink">Who didn&apos;t vote</h2>
-        <p className="mt-1">Not shown for this seat. {whyNoTurnoutGap(seat)}</p>
+      <section className={className} aria-labelledby="non-voters-heading">
+        <h2 id="non-voters-heading" className="b-h2">Who didn&apos;t vote</h2>
+        <p className="b-note">Not shown for this seat. {whyNoTurnoutGap(seat)}</p>
       </section>
     );
   }
@@ -53,30 +52,20 @@ export default function NonVoters({ seat, year, className }: { seat: ResultSeat;
   const people = `${formatNumber(gap.didNotVote)} people on the voter list didn't vote`;
   const decided = gap.margin === 0 ? "The top two candidates tied" : `${formatNumber(gap.margin)} ${gap.margin === 1 ? "vote" : "votes"} decided the seat`;
   return (
-    <Sticker className={className} labelledBy="non-voters-heading">
-      <h2 id="non-voters-heading" className="text-[clamp(1.35rem,5vw,1.75rem)] font-extrabold leading-tight tracking-[-0.03em]">Who didn&apos;t vote in {year}</h2>
-      <div className="mt-4 grid gap-5 md:grid-cols-2 md:gap-8">
-        <div>
-          <dl className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col-reverse justify-end">
-              <dt className="mt-2 flex items-start gap-2 text-sm leading-5 text-body"><i className="mt-1 h-3 w-3 shrink-0 rounded-full bg-subtle" aria-hidden="true" />people on the voter list didn&apos;t vote</dt>
-              <dd className="font-display text-[clamp(1.7rem,8vw,2.7rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{formatNumber(gap.didNotVote)}</dd>
-            </div>
-            <div className="flex flex-col-reverse justify-end">
-              <dt className="mt-2 flex items-start gap-2 text-sm leading-5 text-body"><i className="mt-1 h-3 w-3 shrink-0 rounded-full bg-you" aria-hidden="true" />{gap.margin === 0 ? "votes between the top two, a tie" : "votes decided the seat"}</dt>
-              <dd className="font-display text-[clamp(1.7rem,8vw,2.7rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{formatNumber(gap.margin)}</dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-sm leading-6 text-body">
-            {scale === 1 ? "One dot is one person." : `One dot is about ${formatNumber(scale)} people.`}{" "}
-            {beyond > 0
-              ? "Filled dots are people who didn't vote. Empty ones are the rest of the winning margin, which was the bigger number here."
-              : "All the dots are people who didn't vote. As many as the winning margin are lit."}
-          </p>
-          <p className="mt-2 text-xs leading-5 text-muted">Voter lists can include people who have died or moved away. Counted from ECI&apos;s figures for {seat.name}: voters on the list minus votes cast.</p>
-        </div>
-        <GapDots gap={gap} label={`${people}. ${decided}.`} className="h-auto w-full max-w-[440px]" />
-      </div>
-    </Sticker>
+    <section className={className} aria-labelledby="non-voters-heading">
+      <h2 id="non-voters-heading" className="b-h2">Who didn&apos;t vote in {year}</h2>
+      <dl className="b-pair">
+        <div><dt>people on the voter list didn&apos;t vote</dt><dd>{formatNumber(gap.didNotVote)}</dd></div>
+        <div data-lit=""><dt>{gap.margin === 0 ? "votes between the top two, a tie" : gap.margin === 1 ? "vote decided the seat" : "votes decided the seat"}</dt><dd>{formatNumber(gap.margin)}</dd></div>
+      </dl>
+      <GapDots gap={gap} label={`${people}. ${decided}.`} className="block h-auto w-full max-w-[400px]" />
+      <p className="b-note">
+        {scale === 1 ? "One dot is one person." : `One dot is about ${formatNumber(scale)} people.`}{" "}
+        {beyond > 0
+          ? "Filled dots are people who didn't vote. Empty ones are the rest of the winning margin, which was the bigger number here."
+          : "All the dots are people who didn't vote. As many as the winning margin are violet."}
+      </p>
+      <p className="b-note">Voter lists can include people who have died or moved away. Counted from ECI&apos;s figures for {seat.name}: voters on the list minus votes cast.</p>
+    </section>
   );
 }

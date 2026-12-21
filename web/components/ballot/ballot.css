@@ -82,8 +82,7 @@
 .b-rows .n { color: var(--b-soft); }
 .b-rows .who { display: grid; gap: 2px; min-width: 0; }
 .b-rows .name { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
-.b-rows .sub { font-size: .95rem; line-height: 1.35; color: var(--b-soft); padding-left: 17px; text-indent: -17px; }
-.b-rows .sub .b-dot { margin-right: 7px; }
+.b-rows .sub { font-size: .95rem; line-height: 1.35; color: var(--b-soft); }
 .b-rows .warn { font-size: .9rem; font-weight: 700; color: #7a4a00; }
 .b-rows .side { text-align: right; font-size: .9rem; line-height: 1.3; color: var(--b-soft); }
 .b-rows .side b { display: block; font-size: 1.05rem; color: var(--b-ink); }
@@ -103,3 +102,9 @@
 .b-pair dd { font-family: var(--ballot-head), sans-serif; font-stretch: 75%; font-weight: 800; font-size: 2.6rem; line-height: 1; }
 .b-pair dt { margin-top: 4px; font-size: .95rem; line-height: 1.4; color: var(--b-soft); }
 .b-pair [data-lit] dd { color: var(--b-violet); }
+
+/* The actions under a slip. The first is the page's one violet action; any other is plain. */
+.ballot .b-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.ballot .b-actions > :is(a, button) { min-height: 48px; padding: 8px 18px; border-radius: 0; border: 2px solid var(--b-ink); background: var(--b-sheet); color: var(--b-ink); font-size: 1rem; font-weight: 700; box-shadow: none; }
+.ballot .b-actions > :is(a, button):first-child { background: var(--b-violet); color: #fff; box-shadow: 3px 3px 0 var(--b-ink); }
+.ballot .b-actions > :is(a, button):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--b-ink); }

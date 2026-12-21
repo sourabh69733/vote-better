@@ -13,7 +13,7 @@ const draw = (seat: ResultSeat) => renderToStaticMarkup(createElement(NonVoters,
 test("the picture has a text version with both numbers and says what a dot stands for", () => {
   const html = draw(goa("11-panaji"));
   assert.match(html, /aria-label="4,950 people on the voter list didn&#x27;t vote\. 716 votes decided the seat\."/);
-  assert.match(html, /One dot is about 10 people\. All the dots are people who didn/);
+  assert.match(html, /One dot is about 10 people\. All the dots are people who didn[^.]*\. As many as the winning margin are violet/);
   assert.match(html, /Voter lists can include people who have died or moved away/);
   assert.ok((html.match(/<path/g) ?? []).length <= 5, "a few hundred dots are a few elements");
 });

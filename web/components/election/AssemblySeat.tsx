@@ -1,23 +1,36 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import CandidateDeck from "@/components/election/CandidateDeck";
-import MarginBars from "@/components/election/MarginBars";
+import { Ballot, Party, Slip, SlipLine, Status } from "@/components/ballot/Ballot";
+import CandidateRows from "@/components/election/CandidateRows";
 import NonVoters from "@/components/election/NonVoters";
 import SeatHistory from "@/components/election/SeatHistory";
 import SeatNotices from "@/components/election/SeatNotices";
 import { RESERVATION } from "@/components/election/SeatResult";
 import SeatSource from "@/components/election/SeatSource";
 import QuestMark from "@/components/quests/QuestMark";
-import { Breadcrumb, Eyebrow, FactTile, NotCollected, SectionHeading, Sticker } from "@/components/ui";
 import { declaredAfter } from "@/lib/declared";
-import { formatDay } from "@/lib/elections";
+import { electionStatus, formatDay, todayIso } from "@/lib/elections";
+import { loadNominations, nominationSeatHref } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { ELECTION_INFO, findSeat, formatNumber, latestResult, marginsInState, ordinal, pendingByElections, requireResults, seatHref, seatWinner, turnout, yearOf, type ResultElectionId, type ResultSeat } from "@/lib/results";
 import { votedAgain } from "@/lib/seat-board";
 import { elections } from "@/records/elections";
 
-// One assembly seat in a state that has a board: who won, how close it was, how many voted, then everyone who stood.
+const votes = (value: number) => `${formatNumber(value)} ${value === 1 ? "vote" : "votes"}`;
+
+// The state's next general election, when this result is the newest one for the seat: what the voter came for.
+function nextVote(id: ResultElectionId, seat: ResultSeat) {
+  const countedOn = elections.find((election) => election.id === id)?.countingOn ?? "";
+  const next = elections.filter((election) => election.body === "assembly" && election.states.length === 1 && election.states[0] === seat.state
+    && /-assembly-\d{4}$/.test(election.id) && (election.termEndsOn ?? election.polls[0]?.date ?? "") > countedOn && electionStatus(election, todayIso()) !== "counted")
+    .sort((a, b) => (a.termEndsOn ?? "").localeCompare(b.termEndsOn ?? ""))[0];
+  if (!next) return undefined;
+  const listed = loadNominations(next.id)?.seats.find((item) => item.kind === "assembly" && item.stateSlug === seat.stateSlug && item.number === seat.number);
+  return { year: (next.polls[0]?.date ?? next.termEndsOn)?.slice(0, 4), href: listed ? nominationSeatHref(next.id, listed) : `/elections/${next.id}`, listed: Boolean(listed) };
+}
+
+// One assembly seat in a state small enough for keys: the result slip first, then who didn't vote, then everyone who stood.
 export default function AssemblySeat({ id, seat, actions }: { id: ResultElectionId; seat: ResultSeat; actions?: ReactNode }) {
   const results = requireResults(id);
   const info = ELECTION_INFO[id];
@@ -32,99 +45,92 @@ export default function AssemblySeat({ id, seat, actions }: { id: ResultElection
   const beside = (step: number) => results.seats.find((other) => other.stateSlug === seat.stateSlug && other.number === (seat.number ?? 0) + step);
   const [previous, next] = [beside(-1), beside(1)];
   const countedOn = elections.find((election) => election.id === id)?.countingOn;
+  const newest = latestResult(seat.stateSlug, seat.slug, "assembly")?.id === id;
   // Only when nothing on the site says more about it: a newer result and a pending return have their own notice.
-  const held = countedOn && !declaredAfter(seat, id) && latestResult(seat.stateSlug, seat.slug, "assembly")?.id === id && !pendingByElections(seat, id).length ? votedAgain(seat, countedOn) : undefined;
+  const held = countedOn && !declaredAfter(seat, id) && newest && !pendingByElections(seat, id).length ? votedAgain(seat, countedOn) : undefined;
+  const upcoming = newest && !declaredAfter(seat, id) ? nextVote(id, seat) : undefined;
   const names = new Map<string, number>();
   for (const candidate of seat.candidates) names.set(candidate.name, (names.get(candidate.name) ?? 0) + 1);
+  const rank = at < 0 || margins.length < 2 ? null
+    : at === 0 ? `The closest of ${margins.length} seats in ${seat.state}` : at === margins.length - 1 ? `The widest win of ${margins.length} seats in ${seat.state}` : `${ordinal(at + 1)} closest of ${margins.length} seats in ${seat.state}`;
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+    <Ballot className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-6 sm:px-6 sm:pt-10 lg:px-8">
       <QuestMark quest="read-a-result" />
-      <Breadcrumb items={[{ href: "/elections", label: "Elections" }, { href: `/elections/${id}`, label: info.label }]} />
+      <nav className="b-crumbs" aria-label="Breadcrumb">
+        <Link href={`/elections/${id}`}><span aria-hidden="true">←</span> All {seat.state} seats in {year}</Link>
+      </nav>
 
-      <header className="mt-6">
-        <Eyebrow>{info.label}{seat.number ? ` · seat ${seat.number}` : ""}</Eyebrow>
-        <h1 className="mt-3 text-[clamp(2.4rem,9vw,4.2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">{seat.name}</h1>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          {RESERVATION[seat.reservation] ?? seat.reservation}
-          {parent && <>, part of the <Link href={seatHref(parent)} className="font-semibold text-link underline underline-offset-4">{parent.name} Lok Sabha seat</Link></>}
-        </p>
+      <header className="mt-2">
+        <p className="b-kicker">{seat.state} assembly{seat.number ? ` seat ${seat.number}` : ""} · {RESERVATION[seat.reservation] ?? seat.reservation}</p>
+        <h1 className="b-h1 mt-1">{seat.name}</h1>
+        {parent && <p className="b-note">Part of the <Link href={seatHref(parent)}>{parent.name} Lok Sabha seat</Link>.</p>}
       </header>
 
+      {upcoming && (
+        <Status title={`This is the ${year} result.`}>
+          {upcoming.listed
+            ? <>{seat.state} votes again in {upcoming.year}. <Link href={upcoming.href}>See who is standing</Link>.</>
+            : <>{seat.state} votes again in {upcoming.year}. Candidates are not announced yet.</>}
+        </Status>
+      )}
       <SeatNotices id={id} seat={seat} />
       {held && (
-        <NotCollected title={`This seat voted again in a bye-election, counted on ${formatDay(held.countedOn)}.`} className="mt-6">
+        <Status strong title={`This seat voted again in a bye-election, counted on ${formatDay(held.countedOn)}.`}>
           The MLA may have changed. ECI has taken down that result, so it is not on this site yet.{" "}
-          <a href={held.source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">{held.source.title} ↗</a>
-        </NotCollected>
+          <a href={held.source.url} target="_blank" rel="noopener noreferrer">{held.source.title} ↗</a>
+        </Status>
       )}
 
       {winner && (
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <Sticker labelledBy="winner-heading" edge={partyColor(winner.party)} className="md:col-span-2">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted">{winner.how === "unopposed" ? `Elected unopposed in ${year}` : `Won the seat in ${year}`}</p>
-            <h2 id="winner-heading" className="mt-1.5 text-[clamp(1.6rem,6vw,2.3rem)] font-extrabold leading-tight tracking-[-0.035em]">{winner.name}</h2>
-            <p className="mt-1 text-body">{party(winner.party)}</p>
-            {winner.how === "contested" && (
-              <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">
-                {formatNumber(seat.candidates[0].votes)} votes{winner.share === null ? "" : `, ${winner.share.toFixed(2)}% of valid votes`}.
-                {runnerUp ? ` Second was ${runnerUp.name} (${party(runnerUp.party)}) with ${formatNumber(runnerUp.votes)}.` : ""}
-              </p>
-            )}
-            {seat.unopposed && <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">No vote was held. {seat.unopposed.nominated} people filed nominations, {seat.unopposed.rejected} were rejected and {seat.unopposed.withdrawn} withdrew, leaving one candidate.</p>}
-            {winner.how === "winner-only" && (
-              <p className="mt-3 max-w-2xl text-[15px] leading-7 text-body">
-                <strong className="text-ink">Full results not available.</strong>{" "}
-                {winner.margin === null ? "The official result gazette names the winner only; it gives no vote counts." : `ECI's detailed ${year} results file leaves out this seat. The winner and margin come from ECI's list of successful candidates.`}
-              </p>
-            )}
-            {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
-          </Sticker>
-
-          {winner.margin !== null && (
-            <FactTile id="margin-heading" tone="dark" label="Decided by" value={formatNumber(winner.margin)}>
-              <p className="mt-2 text-sm leading-6">
-                {winner.margin === 1 ? "vote" : "votes"}{at >= 0 && margins.length > 1 ? `, the ${at === 0 ? "closest" : at === margins.length - 1 ? "widest win" : `${ordinal(at + 1)} closest`} of ${margins.length} seats in ${seat.state}.` : "."}
-              </p>
-              {at >= 0 && margins.length > 1 && (
-                <>
-                  <MarginBars margins={margins.map((row) => row.margin)} marked={at} light className="mt-4 h-16 w-full" />
-                  <p className="mt-2 text-xs leading-5 text-white/85">One bar per seat, the closest on the left. <Link href={`/elections/${id}?show=close&seat=${seat.slug}#winner-list`} className="font-bold text-white underline underline-offset-4">See it on the {seat.state} board</Link></p>
-                </>
+        <div className="mt-7 grid gap-9 md:grid-cols-2 md:gap-16">
+          <section aria-labelledby="result-heading">
+            <h2 id="result-heading" className="b-h2">Who won in {year}</h2>
+            <Slip title="Result slip" place={<><b>{seat.name}</b> · {info.label}{seat.number ? `, seat ${seat.number}` : ""}</>}
+              after={held ? <b>This seat voted again in a bye-election, counted on {formatDay(held.countedOn)}.</b> : undefined}
+              source={<>Source: <a href={results.source.url} target="_blank" rel="noopener noreferrer">{results.source.authority}, {results.source.title}</a>.</>}>
+              <SlipLine first label={winner.how === "unopposed" ? `Elected unopposed in ${year}` : `Won the seat in ${year}`} big={winner.name}>
+                <Party color={partyColor(winner.party)}>{party(winner.party)}</Party>
+              </SlipLine>
+              {winner.how === "contested" && <SlipLine label="Votes">{votes(seat.candidates[0].votes)}{winner.share === null ? "" : `, ${winner.share.toFixed(2)}% of valid votes`}</SlipLine>}
+              {seat.unopposed && <SlipLine label="Why">No vote was held. {seat.unopposed.nominated} people filed nominations, {seat.unopposed.rejected} were rejected and {seat.unopposed.withdrawn} withdrew, leaving one candidate.</SlipLine>}
+              {winner.how === "winner-only" && (
+                <SlipLine label="Full results not available">
+                  {winner.margin === null ? "The official result gazette names the winner only; it gives no vote counts." : `ECI's detailed ${year} results file leaves out this seat. The winner and margin come from ECI's list of successful candidates.`}
+                </SlipLine>
               )}
-            </FactTile>
-          )}
-          {cast !== null && (
-            <FactTile id="turnout-heading" label="Turnout" value={`${cast.toFixed(1)}%`}>
-              <p className="mt-2 text-sm leading-6 text-body">{formatNumber(seat.votesPolled!)} of {formatNumber(seat.electors!)} people on the voter list voted.</p>
-              <div className="mt-4 h-6 overflow-hidden rounded-full border-2 border-ink bg-track" aria-hidden="true"><i className="block h-full border-r-2 border-ink bg-pop" style={{ width: `${Math.min(cast, 100)}%` }} /></div>
-            </FactTile>
-          )}
-          <NonVoters seat={seat} year={year} className="md:col-span-2" />
+              {winner.margin !== null && <SlipLine label="Won by" big={votes(winner.margin)}>{rank ?? undefined}</SlipLine>}
+              {cast !== null && <SlipLine label="Turnout" big={`${cast.toFixed(1)}%`}>{formatNumber(seat.votesPolled!)} of {formatNumber(seat.electors!)} people on the voter list voted</SlipLine>}
+              {winner.how === "contested" && runnerUp && <SlipLine label="Second">{runnerUp.name} ({party(runnerUp.party)}), {votes(runnerUp.votes)}</SlipLine>}
+            </Slip>
+            {actions ? <div className="b-actions">{actions}</div> : null}
+          </section>
+          <NonVoters seat={seat} year={year} />
         </div>
       )}
 
       {seat.candidates.length > 0 && (
         <section className="mt-10" aria-labelledby="candidates-heading">
-          <SectionHeading id="candidates-heading" title={`Everyone who stood in ${year}`} lead={`${seat.candidates.length} candidates, most votes first, the same card for each. Share is of valid votes, calculated from ECI's figures.`} />
-          <CandidateDeck nota={seat.notaVotes} year={year} candidates={seat.candidates.map((candidate) => ({
-            slug: candidate.slug, rank: candidate.rank, name: candidate.name, party: party(candidate.party), color: partyColor(candidate.party),
+          <h2 id="candidates-heading" className="b-h2">Everyone who stood in {year}</h2>
+          <CandidateRows nota={seat.notaVotes} year={year} candidates={seat.candidates.map((candidate) => ({
+            slug: candidate.slug, name: candidate.name, party: party(candidate.party), color: partyColor(candidate.party),
             votes: candidate.votes, share: candidate.shareOfValidVotes, postal: candidate.postalVotes, symbol: candidate.partySymbol, age: candidate.age,
             source: candidate.locator.replace(/^Worksheet, r/, "R"), sameName: names.get(candidate.name)! > 1,
           }))} />
+          <p className="b-src">Share is of valid votes, worked out from ECI&apos;s figures.</p>
         </section>
       )}
 
       <SeatHistory stateSlug={seat.stateSlug} seatSlug={seat.slug} current={id} />
 
       {(previous || next) && (
-        <nav aria-label="Seats next to this one by number" className="mt-8 flex flex-wrap justify-between gap-3 text-sm font-bold">
-          {previous ? <Link href={seatHref(previous, id)} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-surface px-4 text-ink hover:bg-pop"><span aria-hidden="true">←</span> {previous.name}</Link> : <span />}
-          {next && <Link href={seatHref(next, id)} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-surface px-4 text-ink hover:bg-pop">{next.name} <span aria-hidden="true">→</span></Link>}
+        <nav aria-label="Seats next to this one by number" className="b-crumbs mt-8">
+          {previous ? <Link href={seatHref(previous, id)}><span aria-hidden="true">←</span> {previous.name}</Link> : <span />}
+          {next && <Link href={seatHref(next, id)}>{next.name} <span aria-hidden="true">→</span></Link>}
         </nav>
       )}
 
       <div className="mt-8"><SeatSource results={results} seat={seat} /></div>
-    </div>
+    </Ballot>
   );
 }
