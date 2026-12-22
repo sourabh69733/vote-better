@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Story } from "@/lib/scenes";
 import StoryPlayer from "./StoryPlayer";
 
@@ -28,7 +29,9 @@ export default function StoryLauncher({ story, className = "", variant = "light"
         className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold ${variant === "light" ? "bg-white text-ink hover:bg-white/90" : "bg-brand text-white hover:bg-brand-strong"} ${className}`}>
         <span aria-hidden="true">▶</span> Play story · {story.scenes.length} scenes
       </button>
-      {open && <StoryPlayer story={story} onClose={() => setOpen(false)} />}
+      {/* Drawn at the end of the page, not beside the button: a parent with a clip, filter or transform would
+          otherwise hold the player under the site header, with Close and Pause out of reach. */}
+      {open && createPortal(<StoryPlayer story={story} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }

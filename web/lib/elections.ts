@@ -1,5 +1,5 @@
 // Election calendar: what is being voted on, what is due, and what was counted recently.
-// Records are curated from ECI press notes (see records/elections.ts). Nothing here is fetched live.
+// Records are curated by hand, mostly from ECI press notes (see records/elections.ts). Nothing here is fetched live.
 
 export type ElectionBody = "lok-sabha" | "assembly" | "bye-election";
 
@@ -77,6 +77,15 @@ export function formatDay(value: string): string {
     return new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}-01T00:00:00Z`));
   }
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+}
+
+const list = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
+export const listOf = (items: readonly string[]) => list.format(items);
+
+// Who reported the term dates of elections ECI has not scheduled yet. They are not ECI's own dates.
+export function termSources(elections: readonly Election[]): string[] {
+  const reported = elections.filter((election) => election.termEndsOn && !election.polls.length);
+  return [...new Set(reported.flatMap((election) => election.sources.map((source) => source.publisher.replace(/ \(.*\)$/, ""))))];
 }
 
 export interface ElectionGroups {

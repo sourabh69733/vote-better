@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, lastCheckedOn, todayIso, type Election } from "@/lib/elections";
+import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, lastCheckedOn, listOf, termSources, todayIso, type Election } from "@/lib/elections";
 import { elections } from "@/records/elections";
 
 export const metadata: Metadata = {
   title: "Elections: live, upcoming and recent | Vote Better",
-  description: "Which elections are being held now, which are due, and which were counted recently, with every date linked to the Election Commission's press note.",
+  description: "Which elections are being held now, which are due, and which were counted recently, with the source of the dates for each one.",
 };
 
 export const revalidate = 3600;
@@ -89,6 +89,7 @@ export default function ElectionsPage() {
   const today = todayIso();
   const groups = groupElections(elections, today);
   const checked = lastCheckedOn(elections);
+  const reported = termSources(elections);
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:px-8">
@@ -96,7 +97,7 @@ export default function ElectionsPage() {
         <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-eyebrow">Election calendar{checked ? ` · checked ${formatDay(checked)}` : ""}</p>
         <h1 className="mt-3 text-[clamp(2.4rem,5vw,3.8rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">What is being voted on</h1>
         <p className="mt-3 max-w-xl text-[15px] leading-7 text-body">
-          Voting for the first time? <Link href="/share/first-time-voter" className="font-semibold text-link underline underline-offset-4">Share the three steps</Link>. Elections underway now, the ones due next, and the ones counted recently. Every date comes from an Election Commission of India press note; dates ECI has not announced are left blank.
+          Voting for the first time? <Link href="/share/first-time-voter" className="font-semibold text-link underline underline-offset-4">Share the three steps</Link>. Elections underway now, the ones due next, and the ones counted recently. Each one lists where its dates come from, in most cases an Election Commission of India (ECI) press note.{reported.length ? ` For elections ECI has not scheduled, the month the term ends is as reported by ${listOf(reported)}.` : ""} Dates ECI has not announced are left blank.
         </p>
       </header>
 

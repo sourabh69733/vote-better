@@ -2,7 +2,7 @@
 // carousels and reels. Every template runs the same way for every seat and party, and every
 // frame carries its source. No photos, no predictions, no opinion about anyone.
 
-import { electionStatus, formatDay, pauseState, todayIso, type Election } from "../elections";
+import { electionStatus, formatDay, listOf, pauseState, termSources, todayIso, type Election } from "../elections";
 import { elections as calendar } from "../../records/elections";
 import { heldByeElections } from "../../records/held-bye-elections";
 import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
@@ -216,7 +216,7 @@ export function upcomingDeck(election: Election, today = todayIso()): Deck | nul
   return {
     key: `upcoming/${election.id}`, template: "upcoming", title: `${state} votes in ${nextYear}`, link: `/elections/${election.id}`, name: state, color: BRAND,
     scenes: [
-      { kind: "cover", kicker: `${state.toUpperCase()} · ${formatNumber(total)} SEATS`, title: `${state} votes in ${nextYear}`, subtitle: `${when}. Here is what happened last time.`, source: "Election Commission of India" },
+      { kind: "cover", kicker: `${state.toUpperCase()} · ${formatNumber(total)} SEATS`, title: `${state} votes in ${nextYear}`, subtitle: `${when}. Here is what happened last time.`, source: listOf(termSources([election])) || "Election Commission of India" },
       { kind: "list", kicker: `${state.toUpperCase()} ASSEMBLY ${year}`, title: `Who won in ${year}`, note: `Seats won, and share of the vote (NOTA counted in the total)`, source,
         rows: top.map((party) => ({ label: party.name, detail: `${party.share === null ? "" : `${party.share.toFixed(1)}% of votes`}`, value: `${party.seats} of ${total}`, width: Math.max((party.seats / total) * 100, 2), color: partyColor(party.code) })) },
       ...(closest && closestWinner ? [{ kind: "big" as const, kicker: `CLOSEST FIGHT OF ${year}`, value: formatNumber(closest.margin), unit: closest.margin === 1 ? "vote" : "votes", line: `decided ${closest.seat.name}`, detail: `${closestWinner.name} (${closestWinner.party}) won`, highlight: true, source }] : []),
@@ -283,11 +283,11 @@ function mpRoleDeck(): Deck {
         { title: "Votes on spending", text: "The Lok Sabha votes on the government's demands for grants. (Article 113)" },
         { title: "Recommends local works", text: "Each MP can recommend development works in their area under the MPLADS scheme." },
       ] },
-      cta("See what your MP did", "Find your seat, your MP and their questions in Parliament."),
+      cta("Who won your seat?", "Find your Lok Sabha seat, the votes and everyone who stood."),
     ],
     caption: {
-      en: "What does an MP actually do? Four jobs, straight from the Constitution. Then see what your own MP did on Vote Better.",
-      hi: "MP actually karte kya hain? Constitution ke hisaab se chaar kaam. Phir apne MP ka kaam Vote Better par dekho.",
+      en: "What does an MP actually do? Four jobs, straight from the Constitution. Then see who won your seat on Vote Better.",
+      hi: "MP actually karte kya hain? Constitution ke hisaab se chaar kaam. Phir apni seat ka result Vote Better par dekho.",
     },
     hashtags: ["#VoteBetter", "#KnowYourMP", "#Constitution"],
   };
@@ -341,7 +341,7 @@ function repsDeck(stateSlug: string, seatSlug: string): Deck | null {
         { title: `MLA · ${mlaWinner.name} (${mlaWinner.party})`, text: mlaNote },
         { title: "Ward councillor", text: "Not on Vote Better yet." },
       ] },
-      cta("Do you know yours?", "Find your MP, MLA and councillor from your PIN code."),
+      cta("Do you know yours?", "Find your seat by name and see who won it."),
     ],
     caption: {
       en: `I know who represents me: ${mp.name} (MP, ${pcSeat.name}) and ${mlaWinner.name} (MLA, ${mla.seat.name}). Do you know yours? Find them on Vote Better. Every name comes from Election Commission of India results.`,
@@ -374,6 +374,24 @@ export function resolveDeck(parts: readonly string[]): Deck | null {
   if (template === "quiz" && seat) return quizDeck(id, state, seat);
   if (template === "closest" && !seat) return closestDeck(id, state);
   return null;
+}
+
+// The closest-fights deck for a state, or null where it does not exist: it needs three seats with a margin.
+export const closestHref = (id: ResultElectionId, stateSlug: string) => closestDeck(id, stateSlug) && `/share/closest/${id}/${stateSlug}`;
+
+// Other decks a voter might share next, from the same seat or state. Not every seat has every deck: a state with
+// two seats has no closest fights, and a seat won unopposed has no quiz, so a deck is listed only if it exists.
+export function relatedLinks(deck: Pick<Deck, "key">): { href: string; label: string }[] {
+  const [template, id, state, seat] = deck.key.split("/");
+  const links: { href: string; label: string }[] = [];
+  if ((template === "seat" || template === "quiz") && seat) {
+    links.push(template === "seat" ? { href: `/share/quiz/${id}/${state}/${seat}`, label: "Make it a quiz" } : { href: `/share/seat/${id}/${state}/${seat}`, label: "Seat in 60 seconds" });
+    links.push({ href: `/share/closest/${id}/${state}`, label: "Closest fights in this state" });
+  }
+  if (template === "ballot") links.push({ href: `/elections/${id}`, label: "Candidates in other seats" });
+  if (template === "closest") links.push({ href: `/elections/${id}`, label: "Pick a seat from this election" });
+  links.push({ href: "/share/first-time-voter", label: "First-time voter guide" }, { href: "/share/mp-role", label: "What does an MP do?" });
+  return links.filter(({ href }) => href !== `/share/${deck.key}` && (!href.startsWith("/share/") || resolveDeck(href.split("/").slice(2))));
 }
 
 export const isFormat = (value: string): value is Format => value === "story" || value === "post";

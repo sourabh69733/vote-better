@@ -3,13 +3,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Eyebrow } from "@/components/ui";
-import { candidateHref, ELECTION_INFO, ordinal, requireResults, RESULT_ELECTIONS, searchSeats, seatHref, seatWinner, statesOf, yearOf, type SeatMatch } from "@/lib/results";
+import { candidateHref, ELECTION_INFO, ordinal, requireResults, RESULT_ELECTIONS, resultsCovered, searchSeats, seatHref, seatWinner, statesOf, yearOf, type SeatMatch } from "@/lib/results";
 import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
 
+const covered = resultsCovered();
+
 export const metadata: Metadata = {
   title: "Find your seat | Vote Better",
-  description: "Every Lok Sabha seat in 2024, 2019 and 2014, and every Rajasthan assembly seat in 2023: who won, everyone who contested, and the official ECI source.",
+  description: `Every Lok Sabha seat in ${covered.lokSabha}, and every assembly seat in ${covered.assemblies}: who won, everyone who contested, and the official ECI source.`,
 };
 
 interface PageProps { searchParams: Promise<{ q?: string | string[] }> }
@@ -61,9 +63,9 @@ export default async function SeatsPage({ searchParams }: PageProps) {
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:px-8">
       <header className="border-b border-line pb-8">
-        <Eyebrow>Lok Sabha 2024, 2019, 2014 · Rajasthan Assembly 2023</Eyebrow>
+        <Eyebrow>Lok Sabha and assembly results</Eyebrow>
         <h1 className="mt-3 text-[clamp(2.4rem,5vw,3.8rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">Find your seat</h1>
-        <p className="mt-3 max-w-xl text-[15px] leading-7 text-body">Search your constituency, your state, or the name of anyone who contested in the last three Lok Sabha elections or the 2023 Rajasthan assembly election. Every result comes from the Election Commission of India.</p>
+        <p className="mt-3 max-w-xl text-[15px] leading-7 text-body">Search your constituency, your state, or the name of anyone who contested. This covers the Lok Sabha elections of {covered.lokSabha}, and the assembly elections in {covered.assemblies}. Every result comes from the Election Commission of India.</p>
         <form action="/seats" method="get" className="mt-6 flex max-w-2xl gap-2" role="search">
           <label htmlFor="seat-search" className="sr-only">Search seats, states or candidates</label>
           <input id="seat-search" name="q" defaultValue={query} placeholder="Seat, state or a name" autoComplete="off"

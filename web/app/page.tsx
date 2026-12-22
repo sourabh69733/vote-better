@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, todayIso, type Election } from "@/lib/elections";
+import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, listOf, termSources, todayIso, type Election } from "@/lib/elections";
 import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
+import { shortParty } from "@/lib/party-names";
 import { electionTotals, formatNumber, previousResult, requireResults, seatHref } from "@/lib/results";
+import { DESCRIPTION } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
@@ -15,7 +17,7 @@ const LEARN = [
   { kicker: "First-time voter", title: "Voting for the first time?", text: "Three steps, from getting on the roll to poll day.", href: "/share/first-time-voter", tone: "bg-you text-white" },
   { kicker: "Explained", title: "What does an MP actually do?", text: "Four jobs, straight from the Constitution.", href: "/share/mp-role", tone: "bg-brand text-white" },
   { kicker: "Constitution", title: "Who does what in government", text: "Union, state and local, and how a bill becomes law.", href: "/constitution", tone: "bg-story text-white" },
-  { kicker: "Quests", title: "Five small things to try", text: "Find your MLA, read a result, check a source yourself.", href: "/quests", tone: "bg-pop text-ink" },
+  { kicker: "Quests", title: "Five small things to try", text: "Find your MP, read a result, check a source yourself.", href: "/quests", tone: "bg-pop text-ink" },
 ];
 
 const TRY = ["Varanasi", "Jaipur", "Wayanad", "Mumbai North West"];
@@ -68,16 +70,18 @@ function LastTime({ election }: { election: Election }) {
   const top = last.parties.slice(0, 3);
   const others = total - top.reduce((sum, party) => sum + party.seats, 0);
   const year = last.election.countingOn?.slice(0, 4);
+  // The name a voter knows, as on the Ballot pages, never ECI's code such as AAAP.
+  const named = (party: { code: string; name: string }) => party.code === "IND" ? party.name : shortParty(party.code, party.name);
   return (
     <div className="mt-4">
       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-subtle">Last time, {year}</p>
       <div className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-track" role="img"
-        aria-label={`${year}: ${top.map((party) => `${party.code} ${party.seats}`).join(", ")}${others ? `, others ${others}` : ""} of ${total} seats`}>
+        aria-label={`${year}: ${top.map((party) => `${named(party)} ${party.seats}`).join(", ")}${others ? `, others ${others}` : ""} of ${total} seats`}>
         {top.map((party) => <span key={party.code} className="h-full origin-left animate-[growX_.9s_ease-out_both] motion-reduce:animate-none" style={{ width: `${(party.seats / total) * 100}%`, background: partyColor(party.code) }} />)}
       </div>
       <p className="mt-1.5 text-sm text-body">
-        <span className="font-semibold text-ink">{top[0].code} {top[0].seats}</span> of {total}
-        {top[1] ? <span className="text-muted"> · {top[1].code} {top[1].seats}</span> : null}
+        <span className="font-semibold text-ink">{named(top[0])} {top[0].seats}</span> of {total}
+        {top[1] ? <span className="text-muted"> · {named(top[1])} {top[1].seats}</span> : null}
       </p>
     </div>
   );
@@ -109,6 +113,7 @@ export default function Home() {
   const totals = electionTotals(results);
   const electors = results.seats.reduce((sum, seat) => sum + (seat.electors ?? 0), 0);
   const pin = pinLookupAvailable();
+  const reported = termSources(next);
 
   const closest = totals.closest;
   const closestWinner = closest?.seat.candidates[0];
@@ -151,7 +156,7 @@ export default function Home() {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-8 text-body">
-              Who won your seat, what they did in Parliament, and who is on the ballot next. Every fact links to its official source.
+              {DESCRIPTION}
             </p>
 
             {/* One box: a six-digit PIN goes on to the my-area page, anything else searches seats and people. */}
@@ -216,7 +221,10 @@ export default function Home() {
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {next.map((election) => <ElectionTile key={election.id} election={election} today={today} />)}
             </div>
-            <p className="mt-3 text-xs text-subtle">Dates come from Election Commission press notes.</p>
+            <p className="mt-3 text-xs text-subtle">
+              {[next.some((election) => election.polls.length) && "Polling dates come from the Election Commission.",
+                reported.length > 0 && `The month a term ends is as reported by ${listOf(reported)}, not the Election Commission.`].filter(Boolean).join(" ")}
+            </p>
           </section>
         )}
 
