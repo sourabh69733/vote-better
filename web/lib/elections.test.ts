@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 
-import { byElectionsFor, electionStatus, formatDay, groupElections, lastCheckedOn, todayIso, validateElections, type Election } from "./elections";
+import ElectionsPage from "../app/elections/page";
+import Home from "../app/page";
+import { byElectionsFor, electionStatus, formatDay, groupElections, lastCheckedOn, listOf, termSources, todayIso, validateElections, type Election } from "./elections";
 import { elections } from "@/records/elections";
 
 const source = { title: "Press note", publisher: "ECI", url: "https://example.org/note", checkedOn: "2026-10-31" };
@@ -78,4 +81,15 @@ test("bye-elections list their seats, and a seat's later bye-elections can be fo
   assert.deepEqual(found, ["rajasthan-bye-elections-november-2024"]);
   assert.deepEqual(byElectionsFor(elections, "Rajasthan", 54, "2023-12-03"), []);
   assert.deepEqual(byElectionsFor(elections, "Rajasthan", 165, "2023-12-03").map((e) => e.polls[0].date), ["2024-04-26"]);
+});
+
+test("term dates that ECI has not announced are credited to whoever reported them", () => {
+  const due: Election = { ...base, id: "due-2027", announcedOn: undefined, polls: [], countingOn: undefined, termEndsOn: "2027-03", sources: [{ ...source, publisher: "Wikipedia (a summary)" }] };
+  assert.deepEqual(termSources([base, due]), ["Wikipedia"]);
+  // Once ECI announces the polls, its own notice is the source.
+  assert.deepEqual(termSources([{ ...due, announcedOn: "2027-01-10", polls: [{ date: "2027-02-14" }] }]), []);
+  assert.equal(listOf(["A", "B", "C"]), "A, B and C");
+  const calendar = renderToStaticMarkup(ElectionsPage());
+  for (const name of termSources(elections)) assert.ok(calendar.includes(name), name);
+  for (const html of [calendar, renderToStaticMarkup(Home())]) assert.doesNotMatch(html, /Every date comes|Dates come from/);
 });

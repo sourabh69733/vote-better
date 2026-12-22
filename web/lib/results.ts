@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { elections as calendar } from "../records/elections";
-import { byElectionsFor, type Election } from "./elections";
+import { byElectionsFor, listOf, type Election } from "./elections";
 
 // Lok Sabha results for every election the site has published, in one shape:
 // loading and validation, seat and candidate lookups, links, margins, search and formatting.
@@ -248,6 +248,18 @@ export function electionTotals(results: ElectionResults) {
     return winner?.margin !== null && winner?.margin !== undefined ? [{ seat, margin: winner.margin }] : [];
   }).sort((a, b) => a.margin - b.margin);
   return { candidates, turnout: electors ? (polled / electors) * 100 : null, closest: contested[0] ?? null, widest: contested.at(-1) ?? null };
+}
+
+// What the site has full results for, in words, read from the published files so the text keeps up with them:
+// "2024, 2019 and 2014" and "Rajasthan (2023) and Goa, Manipur and Punjab (2022)". Bye-elections are left out.
+export function resultsCovered() {
+  const published = RESULT_ELECTIONS.filter((id) => !id.includes("bye-election") && loadResults(id));
+  const byYear = new Map<number, string[]>();
+  for (const id of published.filter((item) => ELECTION_INFO[item].body === "assembly")) {
+    byYear.set(yearOf(id), [...(byYear.get(yearOf(id)) ?? []), loadResults(id)!.seats[0].state]);
+  }
+  const groups = [...byYear].sort(([a], [b]) => b - a).map(([year, states]) => `${listOf(states.sort())} (${year})`);
+  return { lokSabha: listOf(published.filter((id) => ELECTION_INFO[id].body === "lok-sabha").map((id) => String(yearOf(id)))), assemblies: groups.join(", and ") };
 }
 
 export function statesOf(results: ElectionResults) {

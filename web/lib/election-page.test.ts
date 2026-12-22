@@ -7,7 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import ElectionPage from "../app/elections/[id]/page";
 import { loadNominations, type Nominations } from "./nominations";
-import { loadResults } from "./results";
+import { loadResults, marginsInState, RESULT_ELECTIONS, statesOf } from "./results";
+import { resolveDeck } from "./share/decks";
 
 const render = async (id: string) => renderToStaticMarkup(await ElectionPage({ params: Promise.resolve({ id }) }));
 
@@ -77,4 +78,15 @@ test("a result already on the site has keys too, and Uttar Pradesh keeps its lis
   const up = await render("uttar-pradesh-assembly-2027");
   assert.doesNotMatch(up, /data-slug=/);
   assert.equal(up.match(/data-state-group/g)!.length, 80);
+});
+
+test("every election links to the closest fights only in states that have that deck", async () => {
+  for (const id of RESULT_ELECTIONS) {
+    const results = loadResults(id);
+    if (!results) continue;
+    const links = [...(await render(id)).matchAll(/href="\/share\/(closest\/[^"]+)"/g)].map((match) => match[1]);
+    for (const link of links) assert.ok(resolveDeck(link.split("/")), link);
+    const enough = statesOf(results).filter((state) => marginsInState(results, state.stateSlug).length >= 3);
+    assert.equal(links.length, enough.length, id);
+  }
 });

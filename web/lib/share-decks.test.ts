@@ -3,8 +3,9 @@ import test from "node:test";
 
 import { elections } from "../records/elections";
 import { findNominationSeat, loadNominations, sharingPause } from "./nominations";
+import { loadResults, RESULT_ELECTIONS } from "./results";
 import { coverSize } from "./scenes";
-import { ballotDeck, imagePath, quizOptions, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
+import { ballotDeck, imagePath, quizOptions, relatedLinks, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
 const factFrames = (deck: Deck) => deck.scenes.filter((frame) => frame.kind !== "cta" && frame.kind !== "quiz");
 
@@ -155,4 +156,27 @@ test("a long one-word seat name is set smaller so it stays in the frame", () => 
   assert.equal(coverSize("Uttar Pradesh votes in 2027", 104, 912), 104);
   const size = coverSize("Thattanchavady", 150, 912);
   assert.ok(size < 150 && size * 0.56 * "Thattanchavady".length <= 912);
+});
+
+test("a share page never links to a deck that does not exist", () => {
+  const labels = (key: string) => relatedLinks({ key }).map((link) => link.label);
+  // Two seats in Goa and Manipur: no closest fights. No vote in Surat: no quiz.
+  for (const key of ["seat/lok-sabha-2024/goa/north-goa", "seat/lok-sabha-2024/manipur/inner-manipur"]) {
+    assert.ok(resolveDeck(key.split("/")), key);
+    assert.deepEqual(labels(key), ["Make it a quiz", "First-time voter guide", "What does an MP do?"]);
+  }
+  assert.deepEqual(labels("seat/lok-sabha-2024/gujarat/surat"), ["Closest fights in this state", "First-time voter guide", "What does an MP do?"]);
+  assert.ok(labels("seat/lok-sabha-2024/rajasthan/jaipur").includes("Closest fights in this state"));
+
+  // One seat from every state in every election is enough: the closest-fights link depends only on the state.
+  for (const id of RESULT_ELECTIONS) {
+    const byState = new Map(loadResults(id)?.seats.map((seat) => [seat.stateSlug, seat]));
+    for (const seat of byState.values()) {
+      for (const template of ["seat", "quiz"]) {
+        for (const { href } of relatedLinks({ key: `${template}/${id}/${seat.stateSlug}/${seat.slug}` })) {
+          if (href.startsWith("/share/")) assert.ok(resolveDeck(href.split("/").slice(2)), `${id} ${seat.name}: ${href}`);
+        }
+      }
+    }
+  }
 });

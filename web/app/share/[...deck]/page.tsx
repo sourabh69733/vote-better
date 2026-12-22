@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import QuestMark from "@/components/quests/QuestMark";
 import ShareKit from "@/components/share/ShareKit";
-import { resolveDeck, type Deck } from "@/lib/share/decks";
+import { relatedLinks, resolveDeck } from "@/lib/share/decks";
 
 interface PageProps { params: Promise<{ deck: string[] }> }
 
@@ -16,20 +16,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return deck
     ? { title: `Share: ${deck.title} | Vote Better`, description: deck.caption.en, robots: { index: false }, openGraph: { images: [`/share/image/post/1/${deck.key}`] } }
     : { title: "Not found" };
-}
-
-// Other decks a voter might share next, from the same seat or state.
-function related(deck: Deck): { href: string; label: string }[] {
-  const [template, id, state, seat] = deck.key.split("/");
-  const links: { href: string; label: string }[] = [];
-  if ((template === "seat" || template === "quiz") && seat) {
-    links.push(template === "seat" ? { href: `/share/quiz/${id}/${state}/${seat}`, label: "Make it a quiz" } : { href: `/share/seat/${id}/${state}/${seat}`, label: "Seat in 60 seconds" });
-    links.push({ href: `/share/closest/${id}/${state}`, label: "Closest fights in this state" });
-  }
-  if (template === "ballot") links.push({ href: `/elections/${id}`, label: "Candidates in other seats" });
-  if (template === "closest") links.push({ href: `/elections/${id}`, label: "Pick a seat from this election" });
-  links.push({ href: "/share/first-time-voter", label: "First-time voter guide" }, { href: "/share/mp-role", label: "What does an MP do?" });
-  return links.filter((link) => link.href !== `/share/${deck.key}`);
 }
 
 export default async function SharePage({ params }: PageProps) {
@@ -54,7 +40,7 @@ export default async function SharePage({ params }: PageProps) {
       <section className="mt-10" aria-labelledby="more-heading">
         <h2 id="more-heading" className="text-lg font-semibold text-ink">More to share</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
-          {related(deck).map((link) => (
+          {relatedLinks(deck).map((link) => (
             <li key={link.href}><Link href={link.href} className="inline-flex min-h-10 items-center rounded-full border border-line-strong bg-white px-4 text-sm font-bold text-link hover:bg-tint">{link.label}</Link></li>
           ))}
         </ul>
