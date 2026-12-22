@@ -1,7 +1,11 @@
 import Link from "next/link";
 
+import { loadDeclared } from "@/lib/declared";
 import { formatDay, todayIso } from "@/lib/elections";
+import { loadNominations } from "@/lib/nominations";
+import { resultsCovered } from "@/lib/results";
 import { freshnessOf, sourceStatuses, type Freshness } from "@/lib/sync-status";
+import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
 
@@ -13,13 +17,15 @@ const FRESHNESS: Record<Exclude<Freshness, "current">, { label: string; classNam
 
 export default function AboutPage() {
   const today = todayIso();
+  const covered = resultsCovered();
+  const listed = elections.filter((election) => loadNominations(election.id));
   return (
     <div className="mx-auto w-full max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-bold text-slate-900">About Vote Better</h1>
       <p className="mt-4 max-w-3xl leading-relaxed text-slate-700">
         Vote Better helps people understand who represents them and who contests
         their elections. Each area, office and person is added with checked public
-        records. Results cover the whole country; Jaipur and Jaipur Rural are the
+        records. Lok Sabha results cover the whole country; Jaipur and Jaipur Rural are the
         first areas with full profiles.
       </p>
 
@@ -39,10 +45,17 @@ export default function AboutPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
           <h2 className="text-xl font-bold text-slate-900">Current scope</h2>
           <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-slate-700">
-            <li>Results: every Lok Sabha seat in 2024, 2019 and 2014, and every Rajasthan assembly seat in 2023.</li>
-            <li>Candidate lists: who filed and who was on the ballot in the October 2026 bye-elections. New elections are added once they are announced.</li>
+            <li>Results: every Lok Sabha seat in {covered.lokSabha}, and every assembly seat in {covered.assemblies}.</li>
+            <li>
+              Candidate lists: who filed and who was on the ballot. New elections are added once they are announced. So far:
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {listed.map((election) => (
+                  <li key={election.id}><Link href={`/elections/${election.id}`} className="font-semibold text-link underline underline-offset-4">{election.name}</Link>{loadDeclared(election.id) ? ", with the results ECI declared" : ""}</li>
+                ))}
+              </ul>
+            </li>
             <li>Full profiles and MP fund works: the MPs for Jaipur and Jaipur Rural.</li>
-            <li>Not covered yet: assembly results outside Rajasthan, city wards and councillors, affidavit details outside Jaipur, and a complete record of constituency work.</li>
+            <li>Not covered yet: assembly results in other states, most bye-election results, city wards and councillors, affidavit details outside Jaipur, and a complete record of constituency work.</li>
             <li>Switched off until reuse terms are confirmed: finding your seat by PIN, and the Digital Sansad MP directory.</li>
           </ul>
           <p className="mt-3 text-sm leading-relaxed text-slate-700">Each page shows when its sources were checked.</p>

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 
-import { assemblySeatsIn, electionTotals, latestResult, pendingByElections, findCandidate, findSeat, formatShort, loadResults, marginOf, marginRank, marginsInState, ordinal, requireResults, searchSeats, seatHistory, seatHref, seatWinner, statesOf, summaryOf, validateResults, type ResultSeat } from "./results";
+import AboutPage from "../app/about/page";
+import SeatsPage from "../app/seats/page";
+import { assemblySeatsIn, electionTotals, latestResult, pendingByElections, findCandidate, findSeat, formatShort, loadResults, marginOf, marginRank, marginsInState, ordinal, requireResults, resultsCovered, searchSeats, seatHistory, seatHref, seatWinner, statesOf, summaryOf, validateResults, type ResultSeat } from "./results";
 
 test("all three Lok Sabha results files load and pass validation", () => {
   for (const id of ["lok-sabha-2024", "lok-sabha-2019", "lok-sabha-2014"] as const) {
@@ -136,4 +139,14 @@ test("bye-elections waiting for review are flagged on their seats, and nothing e
   }
   assert.deepEqual(pendingByElections(findSeat("rajasthan-assembly-2023", "rajasthan", "54-malviya-nagar")!, "rajasthan-assembly-2023"), []);
   assert.equal(assemblySeatsIn("rajasthan", "jaipur").length, 8);
+});
+
+test("About and seat search name every election the site has results for", async () => {
+  assert.deepEqual(resultsCovered(), { lokSabha: "2024, 2019 and 2014", assemblies: "Rajasthan (2023), and Goa, Manipur, Punjab, Uttar Pradesh and Uttarakhand (2022)" });
+  const about = renderToStaticMarkup(AboutPage());
+  for (const html of [about, renderToStaticMarkup(await SeatsPage({ searchParams: Promise.resolve({}) }))]) {
+    assert.ok(html.includes(resultsCovered().assemblies));
+    assert.ok(html.includes(resultsCovered().lokSabha));
+  }
+  assert.match(about, /October 2026<\/a>, with the results ECI declared/);
 });
