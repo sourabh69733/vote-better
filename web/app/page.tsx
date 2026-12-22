@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, listOf, termSources, todayIso, type Election } from "@/lib/elections";
 import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
+import { shortParty } from "@/lib/party-names";
 import { electionTotals, formatNumber, previousResult, requireResults, seatHref } from "@/lib/results";
 import { DESCRIPTION } from "@/lib/site";
 import { elections } from "@/records/elections";
@@ -69,16 +70,18 @@ function LastTime({ election }: { election: Election }) {
   const top = last.parties.slice(0, 3);
   const others = total - top.reduce((sum, party) => sum + party.seats, 0);
   const year = last.election.countingOn?.slice(0, 4);
+  // The name a voter knows, as on the Ballot pages, never ECI's code such as AAAP.
+  const named = (party: { code: string; name: string }) => party.code === "IND" ? party.name : shortParty(party.code, party.name);
   return (
     <div className="mt-4">
       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-subtle">Last time, {year}</p>
       <div className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-track" role="img"
-        aria-label={`${year}: ${top.map((party) => `${party.code} ${party.seats}`).join(", ")}${others ? `, others ${others}` : ""} of ${total} seats`}>
+        aria-label={`${year}: ${top.map((party) => `${named(party)} ${party.seats}`).join(", ")}${others ? `, others ${others}` : ""} of ${total} seats`}>
         {top.map((party) => <span key={party.code} className="h-full origin-left animate-[growX_.9s_ease-out_both] motion-reduce:animate-none" style={{ width: `${(party.seats / total) * 100}%`, background: partyColor(party.code) }} />)}
       </div>
       <p className="mt-1.5 text-sm text-body">
-        <span className="font-semibold text-ink">{top[0].code} {top[0].seats}</span> of {total}
-        {top[1] ? <span className="text-muted"> · {top[1].code} {top[1].seats}</span> : null}
+        <span className="font-semibold text-ink">{named(top[0])} {top[0].seats}</span> of {total}
+        {top[1] ? <span className="text-muted"> · {named(top[1])} {top[1].seats}</span> : null}
       </p>
     </div>
   );
