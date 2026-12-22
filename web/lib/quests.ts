@@ -6,7 +6,7 @@ export type QuestId = "know-your-reps" | "read-a-result" | "trace-a-fact" | "sha
 export interface Quest { id: QuestId; title: string; why: string; start: { label: string; href: string } }
 
 export const QUESTS: Quest[] = [
-  { id: "know-your-reps", title: "Know who represents you", why: "Your MP and your MLA do different jobs. Find both from your PIN code.", start: { label: "Find my area", href: "/my-area" } },
+  { id: "know-your-reps", title: "Know who represents you", why: "Find your Lok Sabha seat to see who was elected your MP in 2024. In the states we have assembly results for, the page lists the MLAs too.", start: { label: "Find my seat", href: "/seats" } },
   { id: "read-a-result", title: "Read one result", why: "See who won your seat, by how much, and who came second.", start: { label: "Find a seat", href: "/seats" } },
   { id: "trace-a-fact", title: "Trace one fact to its source", why: "Open an official document behind a number on this site and check it yourself.", start: { label: "Open a seat's sources", href: "/seats/rajasthan/jaipur#source-heading" } },
   { id: "share-a-story", title: "Share one story", why: "Send a seat's story to a friend, so they look up theirs.", start: { label: "Pick a story", href: "/share/seat/lok-sabha-2024/rajasthan/jaipur" } },

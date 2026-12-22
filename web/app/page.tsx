@@ -15,7 +15,7 @@ const LEARN = [
   { kicker: "First-time voter", title: "Voting for the first time?", text: "Three steps, from getting on the roll to poll day.", href: "/share/first-time-voter", tone: "bg-you text-white" },
   { kicker: "Explained", title: "What does an MP actually do?", text: "Four jobs, straight from the Constitution.", href: "/share/mp-role", tone: "bg-brand text-white" },
   { kicker: "Constitution", title: "Who does what in government", text: "Union, state and local, and how a bill becomes law.", href: "/constitution", tone: "bg-story text-white" },
-  { kicker: "Quests", title: "Five small things to try", text: "Find your MLA, read a result, check a source yourself.", href: "/quests", tone: "bg-pop text-ink" },
+  { kicker: "Quests", title: "Five small things to try", text: "Find your MP, read a result, check a source yourself.", href: "/quests", tone: "bg-pop text-ink" },
 ];
 
 const TRY = ["Varanasi", "Jaipur", "Wayanad", "Mumbai North West"];

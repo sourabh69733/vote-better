@@ -341,7 +341,7 @@ function repsDeck(stateSlug: string, seatSlug: string): Deck | null {
         { title: `MLA · ${mlaWinner.name} (${mlaWinner.party})`, text: mlaNote },
         { title: "Ward councillor", text: "Not on Vote Better yet." },
       ] },
-      cta("Do you know yours?", "Find your MP, MLA and councillor from your PIN code."),
+      cta("Do you know yours?", "Find your seat by name and see who won it."),
     ],
     caption: {
       en: `I know who represents me: ${mp.name} (MP, ${pcSeat.name}) and ${mlaWinner.name} (MLA, ${mla.seat.name}). Do you know yours? Find them on Vote Better. Every name comes from Election Commission of India results.`,

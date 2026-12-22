@@ -32,6 +32,8 @@ export default function SeatResult({ id, seat, actions, aside }: { id: ResultEle
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
       <QuestMark quest="read-a-result" />
+      {/* No detail here: someone who found their MP and MLA by PIN keeps the card that names both. */}
+      {has2024Pages && winner && <QuestMark quest="know-your-reps" />}
       <Breadcrumb items={[{ href: "/elections", label: "Elections" }, { href: `/elections/${id}`, label: info.label }]} />
 
       <header className="mt-6">
