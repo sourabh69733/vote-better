@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!election) return { title: "Election not found" };
   return {
     title: `${election.name} | Vote Better`,
-    description: `${election.name}: schedule from the Election Commission of India${isResultElection(election.id) ? ", and every seat's result with its source" : ""}.`,
+    description: `${election.name}: ${election.polls.length ? "the schedule, with its sources" : "when its term ends, with the source"}${isResultElection(election.id) ? ", and every seat's result with its source" : ""}.`,
   };
 }
 

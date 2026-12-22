@@ -2,7 +2,7 @@
 // carousels and reels. Every template runs the same way for every seat and party, and every
 // frame carries its source. No photos, no predictions, no opinion about anyone.
 
-import { electionStatus, formatDay, pauseState, todayIso, type Election } from "../elections";
+import { electionStatus, formatDay, listOf, pauseState, termSources, todayIso, type Election } from "../elections";
 import { elections as calendar } from "../../records/elections";
 import { heldByeElections } from "../../records/held-bye-elections";
 import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
@@ -216,7 +216,7 @@ export function upcomingDeck(election: Election, today = todayIso()): Deck | nul
   return {
     key: `upcoming/${election.id}`, template: "upcoming", title: `${state} votes in ${nextYear}`, link: `/elections/${election.id}`, name: state, color: BRAND,
     scenes: [
-      { kind: "cover", kicker: `${state.toUpperCase()} · ${formatNumber(total)} SEATS`, title: `${state} votes in ${nextYear}`, subtitle: `${when}. Here is what happened last time.`, source: "Election Commission of India" },
+      { kind: "cover", kicker: `${state.toUpperCase()} · ${formatNumber(total)} SEATS`, title: `${state} votes in ${nextYear}`, subtitle: `${when}. Here is what happened last time.`, source: listOf(termSources([election])) || "Election Commission of India" },
       { kind: "list", kicker: `${state.toUpperCase()} ASSEMBLY ${year}`, title: `Who won in ${year}`, note: `Seats won, and share of the vote (NOTA counted in the total)`, source,
         rows: top.map((party) => ({ label: party.name, detail: `${party.share === null ? "" : `${party.share.toFixed(1)}% of votes`}`, value: `${party.seats} of ${total}`, width: Math.max((party.seats / total) * 100, 2), color: partyColor(party.code) })) },
       ...(closest && closestWinner ? [{ kind: "big" as const, kicker: `CLOSEST FIGHT OF ${year}`, value: formatNumber(closest.margin), unit: closest.margin === 1 ? "vote" : "votes", line: `decided ${closest.seat.name}`, detail: `${closestWinner.name} (${closestWinner.party}) won`, highlight: true, source }] : []),

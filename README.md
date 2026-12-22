@@ -7,7 +7,7 @@ An open-source project to help people in India understand who represents them, w
 | Route | Content | Status |
 | --- | --- | --- |
 | `/` | Search for a seat or candidate, verified areas, Delhi entry point | Public |
-| `/elections` | Election calendar: polls underway, assemblies due next, and recent counts, each dated from an ECI press note | Public, curated by hand |
+| `/elections` | Election calendar: polls underway, assemblies due next, and recent counts, each listing the source of its dates | Public, curated by hand |
 | `/elections/[id]` | One election: schedule timeline with each polling day, and for Lok Sabha 2024, 2019 and 2014 every seat by state with a margin strip and a seat filter | Public |
 | `/elections/[id]/[state]/[seat]` | One seat in 2019 or 2014: winner, margin, how close it was in the state, every candidate, the seat's history across elections. 2024 seats redirect to `/seats` | Public |
 | `/share/[...deck]` | Share kit: Instagram story frames (9:16), carousel slides (4:5), an in-browser reel, and English and Hinglish captions. Decks: `seat/<election>/<state>/<seat>`, `quiz/...`, `closest/<election>/<state>`, `mp-role`, `first-time-voter` | Public, not indexed |

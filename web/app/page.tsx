@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, todayIso, type Election } from "@/lib/elections";
+import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, listOf, termSources, todayIso, type Election } from "@/lib/elections";
 import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
 import { electionTotals, formatNumber, previousResult, requireResults, seatHref } from "@/lib/results";
@@ -109,6 +109,7 @@ export default function Home() {
   const totals = electionTotals(results);
   const electors = results.seats.reduce((sum, seat) => sum + (seat.electors ?? 0), 0);
   const pin = pinLookupAvailable();
+  const reported = termSources(next);
 
   const closest = totals.closest;
   const closestWinner = closest?.seat.candidates[0];
@@ -216,7 +217,10 @@ export default function Home() {
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {next.map((election) => <ElectionTile key={election.id} election={election} today={today} />)}
             </div>
-            <p className="mt-3 text-xs text-subtle">Dates come from Election Commission press notes.</p>
+            <p className="mt-3 text-xs text-subtle">
+              {[next.some((election) => election.polls.length) && "Polling dates come from the Election Commission.",
+                reported.length > 0 && `The month a term ends is as reported by ${listOf(reported)}, not the Election Commission.`].filter(Boolean).join(" ")}
+            </p>
           </section>
         )}
 
