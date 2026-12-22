@@ -283,11 +283,11 @@ function mpRoleDeck(): Deck {
         { title: "Votes on spending", text: "The Lok Sabha votes on the government's demands for grants. (Article 113)" },
         { title: "Recommends local works", text: "Each MP can recommend development works in their area under the MPLADS scheme." },
       ] },
-      cta("See what your MP did", "Find your seat, your MP and their questions in Parliament."),
+      cta("Who won your seat?", "Find your Lok Sabha seat, the votes and everyone who stood."),
     ],
     caption: {
-      en: "What does an MP actually do? Four jobs, straight from the Constitution. Then see what your own MP did on Vote Better.",
-      hi: "MP actually karte kya hain? Constitution ke hisaab se chaar kaam. Phir apne MP ka kaam Vote Better par dekho.",
+      en: "What does an MP actually do? Four jobs, straight from the Constitution. Then see who won your seat on Vote Better.",
+      hi: "MP actually karte kya hain? Constitution ke hisaab se chaar kaam. Phir apni seat ka result Vote Better par dekho.",
     },
     hashtags: ["#VoteBetter", "#KnowYourMP", "#Constitution"],
   };

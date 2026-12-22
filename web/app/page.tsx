@@ -4,6 +4,7 @@ import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, li
 import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
 import { electionTotals, formatNumber, previousResult, requireResults, seatHref } from "@/lib/results";
+import { DESCRIPTION } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
@@ -152,7 +153,7 @@ export default function Home() {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-8 text-body">
-              Who won your seat, what they did in Parliament, and who is on the ballot next. Every fact links to its official source.
+              {DESCRIPTION}
             </p>
 
             {/* One box: a six-digit PIN goes on to the my-area page, anything else searches seats and people. */}
