@@ -376,5 +376,23 @@ export function resolveDeck(parts: readonly string[]): Deck | null {
   return null;
 }
 
+// The closest-fights deck for a state, or null where it does not exist: it needs three seats with a margin.
+export const closestHref = (id: ResultElectionId, stateSlug: string) => closestDeck(id, stateSlug) && `/share/closest/${id}/${stateSlug}`;
+
+// Other decks a voter might share next, from the same seat or state. Not every seat has every deck: a state with
+// two seats has no closest fights, and a seat won unopposed has no quiz, so a deck is listed only if it exists.
+export function relatedLinks(deck: Pick<Deck, "key">): { href: string; label: string }[] {
+  const [template, id, state, seat] = deck.key.split("/");
+  const links: { href: string; label: string }[] = [];
+  if ((template === "seat" || template === "quiz") && seat) {
+    links.push(template === "seat" ? { href: `/share/quiz/${id}/${state}/${seat}`, label: "Make it a quiz" } : { href: `/share/seat/${id}/${state}/${seat}`, label: "Seat in 60 seconds" });
+    links.push({ href: `/share/closest/${id}/${state}`, label: "Closest fights in this state" });
+  }
+  if (template === "ballot") links.push({ href: `/elections/${id}`, label: "Candidates in other seats" });
+  if (template === "closest") links.push({ href: `/elections/${id}`, label: "Pick a seat from this election" });
+  links.push({ href: "/share/first-time-voter", label: "First-time voter guide" }, { href: "/share/mp-role", label: "What does an MP do?" });
+  return links.filter(({ href }) => href !== `/share/${deck.key}` && (!href.startsWith("/share/") || resolveDeck(href.split("/").slice(2))));
+}
+
 export const isFormat = (value: string): value is Format => value === "story" || value === "post";
 export const imagePath = (deck: Pick<Deck, "key">, format: Format, index: number) => `/share/image/${format}/${index + 1}/${deck.key}`;

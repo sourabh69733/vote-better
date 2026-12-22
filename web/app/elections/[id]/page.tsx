@@ -16,7 +16,7 @@ import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, 
 import { loadNominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { hasBoard, plainTitle } from "@/lib/seat-board";
-import { upcomingDeck } from "@/lib/share/decks";
+import { closestHref, upcomingDeck } from "@/lib/share/decks";
 import { elections } from "@/records/elections";
 import { heldByeElections } from "@/records/held-bye-elections";
 
@@ -204,6 +204,7 @@ function Results({ election, results }: { election: Election; results: ElectionR
   const party = (code: string) => results.parties[code]?.name ?? code;
   const states = statesOf(results);
   const onBoard = hasBoard(results);
+  const closest = onBoard ? closestHref(results.election.id, states[0].stateSlug) : null;
   return (
     <>
       <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line-soft sm:grid-cols-4">
@@ -225,7 +226,7 @@ function Results({ election, results }: { election: Election; results: ElectionR
         <section className="mt-10" aria-labelledby="seats-heading">
           <h2 id="seats-heading" className="b-h2">All {results.seats.length} seats</h2>
           <StateBoard results={results} countedOn={election.countingOn!} />
-          <p className="mt-4"><Link href={`/share/closest/${results.election.id}/${states[0].stateSlug}`} className="b-link">Share the closest fights in {states[0].state}</Link></p>
+          {closest && <p className="mt-4"><Link href={closest} className="b-link">Share the closest fights in {states[0].state}</Link></p>}
         </section>
       )}
       {!onBoard && <section className="mt-10" aria-labelledby="seats-heading">
@@ -234,6 +235,7 @@ function Results({ election, results }: { election: Election; results: ElectionR
         <SeatFilter target="seat-list" placeholder="Type a seat, state or winner, e.g. Jaipur" />
         <div id="seat-list" className="mt-4 grid gap-3">
           {states.map((state) => {
+            const closestInState = closestHref(results.election.id, state.stateSlug);
             const dots = marginsInState(results, state.stateSlug).map(({ seat, margin }) => ({ key: seat.slug, name: seat.name, margin, href: seatHref(seat, results.election.id) }));
             return (
               <details key={state.stateSlug} data-state-group className="group rounded-[20px] border border-line bg-white">
@@ -244,9 +246,9 @@ function Results({ election, results }: { election: Election; results: ElectionR
                   </span>
                   {dots.length > 1 && <span className="mt-2 block max-w-xl"><MarginStrip dots={dots} state={state.state} compact /></span>}
                 </summary>
-                {dots.length >= 3 && (
+                {closestInState && (
                   <p className="border-t border-track px-5 pt-3 text-sm">
-                    <Link href={`/share/closest/${results.election.id}/${state.stateSlug}`} className="font-semibold text-link underline underline-offset-4">Share the closest fights in {state.state}</Link>
+                    <Link href={closestInState} className="font-semibold text-link underline underline-offset-4">Share the closest fights in {state.state}</Link>
                   </p>
                 )}
                 <ul className="grid gap-2 p-3 sm:grid-cols-2">
