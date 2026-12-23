@@ -86,4 +86,8 @@ npm --prefix data test
 2. Decide whether Digital Sansad biographies can be republished.
 3. Run the [Jaipur comprehension check](docs/research/jaipur-voter-test.md) with residents.
 
-License: MIT.
+## License
+
+The code is under the [MIT License](LICENSE).
+
+The license does not cover the election records and documents this project reads or copies, such as those from the Election Commission of India, or the files built from them. Those keep the terms of the source they came from. The fonts in `web/assets/fonts/` have their own licenses, listed in [their README](web/assets/fonts/README.md).
