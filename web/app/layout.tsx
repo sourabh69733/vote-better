@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import QuestListener from "@/components/quests/QuestListener";
+import ReportLink from "@/components/ReportLink";
 import SiteNav from "@/components/SiteNav";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = { themeColor: "#f7f6f0" };
+
+const footerLink = "inline-flex min-h-11 items-center text-sm font-semibold text-link hover:underline";
 
 export default function RootLayout({
   children,
@@ -61,15 +64,11 @@ export default function RootLayout({
         {/* Footer */}
         <footer className="mt-10 border-t border-line py-7">
           <div className="mx-auto w-full max-w-[1320px] px-4 text-xs text-subtle sm:px-6 lg:px-8">
-            <p>
-              Open source · Not affiliated with any political party ·{" "}
-              <Link
-                href="/about"
-                className="font-semibold text-link hover:underline"
-              >
-                Data Sources
-              </Link>
-            </p>
+            <p>Open source · Not affiliated with any political party</p>
+            <nav aria-label="About this site" className="mt-1 flex flex-wrap gap-x-6">
+              <Link href="/about" className={footerLink}>Data sources</Link>
+              <ReportLink className={footerLink}>Contact and corrections</ReportLink>
+            </nav>
           </div>
         </footer>
       </body>

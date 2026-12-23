@@ -20,6 +20,10 @@ export function siteAddress(env: Env): string {
 // replaces it with its value when it builds the pages.
 export const SITE_URL = siteAddress({ NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL });
 
+// An address readers can write to. Optional: with none set, the contact page offers GitHub only.
+const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? "";
+export const CONTACT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+
 // A page's main address, for `alternates` in its metadata. The same page also answers with a search, a view or
 // a story in its address (?q=, ?a=&b=, ?story=1); this tells search engines which one to keep. Each page gives
 // its own: set in the layout, one address would be claimed by every page.
