@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
@@ -17,9 +17,10 @@ its own doc, linked from the item.
 - Ballot design: merged into `main` 2026-12-22 (ec3e05e, [PR #8](https://github.com/sourabh69733/vote-better/pull/8)), CI passed on the PR. Assembly election and seat pages for Goa, Manipur, Punjab and Uttarakhand, with "who didn't vote" beside each margin; the Board is removed. The user picked Ballot on 2026-12-21. Not tried on a real phone, Safari, Firefox, a screen reader or with JavaScript off in a real browser. Older parts of these pages (last time, date sources, bye-election notices) are not restyled yet. The mockups at `/mockups/refresh` are on `main` but return 404 in a production build.
 - Full site review: done 2026-12-22 on a production build of `main`. 21 findings: [site-review-2026-12-22.md](architecture/site-review-2026-12-22.md).
 - Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
+- Launch basics (site review items 9 to 13, except monitoring): done 2026-12-23 on `claude/launch-basics` (a2b97d6 to 6a0e9e5, seven commits), reviewed, not pushed or merged. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. Lint, 223 tests and build pass; all 2,570 sitemap pages checked. No real app preview or Vercel deploy tried.
 
 ## Next
-- Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8 to 21 are not started.
+- Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
 - GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand. `docs/operations/deploy.md` still says hourly and needs correcting.
 - Kerala's May 2026 `resultsUrl` in `web/records/elections.ts` is reported dead, because ECI took the page down.
 - CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
@@ -33,6 +34,9 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build.
 
 ## Need you
+- Merge `claude/launch-basics` into `main`?
+- Give a public contact email. Without one, the only way to report a mistake is a public GitHub issue, which needs an account.
+- Choose error monitoring and visitor counts, or neither. The privacy page has to change with it.
 - Find a fluent Hindi reader to check the draft Hindi before any Hindi page ships.
 - Remove the "Guess the margin" quiz from the share section? It asks people to guess a vote count, the idea the user turned down.
 - Close public [issue 2](https://github.com/sourabh69733/vote-better/issues/2)? Its cause is fixed.
@@ -40,14 +44,14 @@ its own doc, linked from the item.
 - Decide Digital Sansad reuse (decision 5).
 - Has ADR replied about using MyNeta figures? Until then they stay local, apart from the 12 Jaipur records noted under Next.
 - Confirm reuse terms for MoSPI eSAKSHI MPLADS data (decision 10) and the boundary maps (decision 8).
-- Get a lawyer to review `/rights` and `/constitution`, affidavit republication (decision 6), and how far the 48 hour pause before polls must go (ballot decks pause now, past-result decks do not).
+- Get a lawyer to review `/rights`, `/constitution` and the new `/privacy` page, affidavit republication (decision 6), and how far the 48 hour pause before polls must go (ballot decks pause now, past-result decks do not).
 - Set up the Instagram account, a short web address and advice on posting during polls (decision 7).
 - Review the nine transcribed Rajasthan bye-election returns (decision 9).
 - Archive three sessions: local_1c5a60e8 (finished), local_797feb56 (Side chat, stale) and local_9369b308 (New session, stale)?
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged, idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics done, waiting for a merge decision, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
