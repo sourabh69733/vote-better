@@ -17,6 +17,7 @@ import { loadNominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { hasBoard, plainTitle } from "@/lib/seat-board";
 import { closestHref, upcomingDeck } from "@/lib/share/decks";
+import { mainAddress } from "@/lib/site";
 import { elections } from "@/records/elections";
 import { heldByeElections } from "@/records/held-bye-elections";
 
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!election) return { title: "Election not found" };
   return {
     title: `${election.name} | Vote Better`,
+    alternates: mainAddress(`/elections/${election.id}`),
     description: `${election.name}: ${election.polls.length ? "the schedule, with its sources" : "when its term ends, with the source"}${isResultElection(election.id) ? ", and every seat's result with its source" : ""}.`,
   };
 }

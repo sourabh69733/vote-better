@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { constitutionSource } from "@/lib/constitution";
+import { mainAddress } from "@/lib/site";
 import { constitutionQuestions, constitutionReviewNote, constitutionTopics } from "@/records/constitution";
 import AskQuestion from "./AskQuestion";
 import BillToLaw from "./BillToLaw";
@@ -8,6 +9,7 @@ import WhoDoesWhat from "./WhoDoesWhat";
 
 export const metadata: Metadata = {
   title: "The Constitution, simply | Vote Better",
+  alternates: mainAddress("/constitution"),
   description: "Plain-language answers about the Constitution of India, with the articles behind each one.",
 };
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, listOf, termSources, todayIso, type Election } from "@/lib/elections";
@@ -5,10 +6,16 @@ import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
 import { shortParty } from "@/lib/party-names";
 import { electionTotals, formatNumber, previousResult, requireResults, seatHref } from "@/lib/results";
-import { DESCRIPTION } from "@/lib/site";
+import { DESCRIPTION, mainAddress } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Vote Better: who won your seat, and by how much",
+  alternates: mainAddress("/"),
+  description: DESCRIPTION,
+};
 
 // The home page speaks to every voter in India, most of whom first meet Vote Better through a shared story.
 // So it leads with story-shaped facts. Area pages such as Jaipur are reached through search, not listed here.

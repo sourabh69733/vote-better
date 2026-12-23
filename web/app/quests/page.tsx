@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import QuestBoard from "@/components/quests/QuestBoard";
 import { Eyebrow } from "@/components/ui";
+import { mainAddress } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Quests | Vote Better",
+  alternates: mainAddress("/quests"),
   description: "Five small things to know before you vote: who represents you, how your seat voted, and how to check a fact yourself.",
 };
 

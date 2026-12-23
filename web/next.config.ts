@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+import { siteAddress } from "./lib/site";
+
+// Stops a production build on Vercel that has no public address, before it can publish links to localhost.
+siteAddress(process.env);
+
 // Headers for every page. The content policy only limits framing, plugins, base URLs and form targets,
 // so it never blocks the site's own scripts and styles.
 const SECURITY_HEADERS = [

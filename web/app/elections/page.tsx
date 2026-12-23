@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, groupElections, lastCheckedOn, listOf, termSources, todayIso, type Election } from "@/lib/elections";
+import { mainAddress } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 export const metadata: Metadata = {
   title: "Elections: live, upcoming and recent | Vote Better",
+  alternates: mainAddress("/elections"),
   description: "Which elections are being held now, which are due, and which were counted recently, with the source of the dates for each one.",
 };
 
