@@ -11,6 +11,7 @@ import { findNominationSeat, loadNominations, nominationElectionIds, seatName, s
 import { ELECTION_INFO, findSeat, isResultElection, loadResults, requireResults, RESULT_ELECTIONS, seatHref, seatWinner } from "@/lib/results";
 import { hasBoard } from "@/lib/seat-board";
 import { resolveDeck } from "@/lib/share/decks";
+import { mainAddress } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 interface PageProps { params: Promise<{ id: string; state: string; seat: string }> }
@@ -43,16 +44,19 @@ function nominationSeat(id: string, state: string, slug: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id, state, seat: slug } = await params;
   const listed = nominationSeat(id, state, slug);
+  const alternates = mainAddress(`/elections/${id}/${state}/${slug}`);
   if (listed) {
     const name = seatName(listed.nominations.seats, listed.seat);
     if (listed.count?.seat.result) {
       return {
         title: `${name}, ${listed.seat.state}: result | Vote Better`,
+        alternates,
         description: `The result declared in ${name} for the ${listed.election.name}: every candidate's votes, with the official ECI source.`,
       };
     }
     return {
       title: `${name}, ${listed.seat.state}: candidates | Vote Better`,
+      alternates,
       description: `${soleCandidate(listed.seat) ? "Who is standing" : "Who is on the ballot"} in ${name} for the ${listed.election.name}, with each candidate's party and the official ECI source.`,
     };
   }
@@ -62,6 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const year = id.slice(-4);
   return {
     title: `${seat.name}, ${seat.state}: ${ELECTION_INFO[id].label} result | Vote Better`,
+    alternates,
     description: `${seatWinner(seat)?.name ?? "The winner"} won ${seat.name} in ${year}. Every candidate, their votes and the official ECI source.`,
   };
 }

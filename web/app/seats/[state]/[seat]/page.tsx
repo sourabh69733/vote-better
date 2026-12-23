@@ -9,7 +9,8 @@ import { listAreaOverviews } from "@/lib/civic-area";
 import { firstWithFunds } from "@/lib/mp-funds";
 import { getSeatFunds } from "@/lib/mp-funds-local";
 import { findMpForSeat } from "@/lib/mp-seat-link";
-import { candidateHref, findSeat, requireResults, seatWinner } from "@/lib/results";
+import { candidateHref, findSeat, requireResults, seatHref, seatWinner } from "@/lib/results";
+import { mainAddress } from "@/lib/site";
 
 interface PageProps { params: Promise<{ state: string; seat: string }> }
 
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!seat) return { title: "Seat not found" };
   return {
     title: `${seat.name}, ${seat.state}: 2024 Lok Sabha result | Vote Better`,
+    alternates: mainAddress(seatHref(seat)),
     description: `${seatWinner(seat)?.name ?? "The winner"} won ${seat.name} in 2024. See every candidate, their votes and the official ECI source.`,
   };
 }

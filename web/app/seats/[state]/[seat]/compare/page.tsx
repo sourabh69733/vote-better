@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { candidateHref, findSeat, formatNumber, requireResults, type ResultCandidate, seatHref } from "@/lib/results";
+import { mainAddress } from "@/lib/site";
 import SourceNote from "@/components/election/SourceNote";
 
 interface PageProps {
@@ -12,7 +13,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { state, seat: slug } = await params;
   const seat = findSeat("lok-sabha-2024", state, slug);
-  return { title: seat ? `Compare candidates in ${seat.name} | Vote Better` : "Seat not found" };
+  if (!seat) return { title: "Seat not found" };
+  return {
+    title: `Compare candidates in ${seat.name} | Vote Better`,
+    alternates: mainAddress(`${seatHref(seat)}/compare`),
+    description: `Put two 2024 Lok Sabha candidates in ${seat.name}, ${seat.state} side by side: party, votes and vote share, from ECI's result.`,
+  };
 }
 
 const genderLabel = { female: "Female", male: "Male", third: "Third gender" } as const;

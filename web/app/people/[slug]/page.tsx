@@ -5,6 +5,7 @@ import { personProfileModel } from "@/lib/person-profile";
 import { findProfile } from "@/lib/profile-address";
 import { requireResults } from "@/lib/results";
 import { listPersonSlugs } from "@/lib/verified-profile";
+import { mainAddress } from "@/lib/site";
 import ProfileView from "@/components/profile/ProfileView";
 
 interface PageProps {
@@ -22,9 +23,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const found = await findProfile(slug);
-  if (found?.person) return { title: `${found.person.name} | Vote Better` };
-  if (found?.mp) return { title: `${sortableMpName(found.mp.name)}, MP for ${found.mp.constituency} | Vote Better` };
-  return { title: "Profile not found" };
+  if (!found) return { title: "Profile not found" };
+  return {
+    title: `${found.person?.name ?? `${sortableMpName(found.mp!.name)}, MP for ${found.mp!.constituency}`} | Vote Better`,
+    alternates: mainAddress(`/people/${found.slug}`),
+    description: (await personProfileModel(found)).headline,
+  };
 }
 
 export default async function PersonPage({ params }: PageProps) {

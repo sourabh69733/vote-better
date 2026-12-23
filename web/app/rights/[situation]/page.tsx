@@ -6,13 +6,19 @@ import RightsCustodyTimeline from "@/components/RightsCustodyTimeline";
 import RightsReading from "@/components/RightsReading";
 import { protestTopics, rightsPaths } from "@/lib/protest-guide";
 import { LEGAL_AID_CHECKED_ON, currentLegalAidHelpline, rightsSources } from "@/lib/rights";
+import { mainAddress } from "@/lib/site";
 
 type Props = { params: Promise<{ situation: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { situation } = await params;
   const path = rightsPaths.find((item) => item.id === situation);
-  return { title: (path?.title ?? "Rights") + " | Vote Better", description: "Detailed explanations of official Indian law, with citations and free legal aid." };
+  if (!path) return { title: "Page not found" };
+  return {
+    title: `${path.title}: your rights | Vote Better`,
+    alternates: mainAddress(`/rights/${path.id}`),
+    description: `${path.title}: what Indian law says, with the sections it comes from and how to reach free legal aid. Legal review is pending.`,
+  };
 }
 
 export default async function RightsSituationPage({ params }: Props) {

@@ -7,6 +7,7 @@ import { ElectionResult } from "@/components/ElectionResult";
 import { getAreaElectionResult } from "@/lib/publication";
 import { FundSummary } from "@/components/profile/FundWorks";
 import { firstWithFunds } from "@/lib/mp-funds";
+import { mainAddress } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ areaId: string }>;
@@ -19,7 +20,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { areaId } = await params;
   const overview = getAreaOverview(areaId);
-  return { title: overview ? `${overview.area.label} | Vote Better` : "Area not found" };
+  if (!overview) return { title: "Area not found" };
+  return {
+    title: `${overview.area.label} | Vote Better`,
+    alternates: mainAddress(`/areas/${areaId}`),
+    description: `Who holds office in the ${overview.area.label}, ${overview.area.state}, since when, and the official records that show it.`,
+  };
 }
 
 export default async function AreaPage({ params }: PageProps) {

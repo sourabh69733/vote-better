@@ -1,3 +1,4 @@
+import ReportLink from "@/components/ReportLink";
 import type { ElectionResults, ResultFile } from "@/lib/results";
 
 const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -48,6 +49,7 @@ export default function SourceNote({ data, rows, reviewedAt, file }: { data: Ele
         </details>
       )}
       <p className="mt-4 text-xs leading-5 text-subtle">{data.source.disclaimer} {data.source.note}</p>
+      <ReportLink className="mt-2 inline-flex min-h-11 items-center font-semibold text-link underline decoration-line-strong underline-offset-4">Report a mistake on this page</ReportLink>
     </section>
   );
 }

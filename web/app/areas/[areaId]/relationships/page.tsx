@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAreaGraph } from "@/lib/civic-graph";
 import { getAreaOverview, listAreaOverviews } from "@/lib/civic-area";
+import { mainAddress } from "@/lib/site";
 import RelationshipGraph from "./RelationshipGraph";
 
 interface PageProps {
@@ -16,7 +17,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { areaId } = await params;
   const overview = getAreaOverview(areaId);
-  return { title: overview ? `${overview.area.name} relationship map | Vote Better` : "Area not found" };
+  if (!overview) return { title: "Area not found" };
+  return {
+    title: `${overview.area.name} relationship map | Vote Better`,
+    alternates: mainAddress(`/areas/${areaId}/relationships`),
+    description: `How ${overview.area.name} is represented: the area, its office and who holds it, with the records behind each link.`,
+  };
 }
 
 export default async function RelationshipsPage({ params }: PageProps) {

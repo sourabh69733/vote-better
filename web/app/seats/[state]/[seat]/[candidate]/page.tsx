@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { findCandidate, formatNumber, requireResults, seatHref, summaryOf } from "@/lib/results";
-import { findCandidacy2024, findMpForSeat } from "@/lib/mp-seat-link";
+import { candidateHref, findCandidate, formatNumber, requireResults, seatHref, summaryOf } from "@/lib/results";
+import { findMpForSeat } from "@/lib/mp-seat-link";
 import { adrMoney, findAdrCandidate, readAdrCandidates } from "@/lib/adr-winners";
 import { eciChip, moneyStats, partyOf, resultStats, type ProfileModel } from "@/lib/profile-model";
-import { mpProfileHref } from "@/lib/profile-address";
-import { getPersonProfile, listPersonSlugs } from "@/lib/verified-profile";
+import { checkedPersonFor, mpProfileHref } from "@/lib/profile-address";
 import { getMpFunds } from "@/lib/mp-funds";
 import { getSeatFunds } from "@/lib/mp-funds-local";
 import { NO_QUESTIONS_NOTE, WORK_NOTE, missingNote, mpWorkRecords } from "@/lib/mp-work";
+import { mainAddress } from "@/lib/site";
 import ProfileView from "@/components/profile/ProfileView";
 
 interface PageProps {
@@ -24,8 +24,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { state, seat, candidate } = await params;
   const found = findCandidate("lok-sabha-2024", state, seat, candidate);
   if (!found) return { title: "Candidate not found" };
+  // A person has one profile, at /people. Where a hand-checked one exists it holds this result and more, so
+  // it is the main address; everyone else has only this page.
+  const person = checkedPersonFor(found.seat, found.candidate);
   return {
     title: `${found.candidate.name}, ${found.seat.name} 2024 | Vote Better`,
+    alternates: mainAddress(person ? `/people/${person.slug}` : candidateHref(found.seat, found.candidate)),
     description: `${found.candidate.name} (${found.candidate.party}) in ${found.seat.name}, ${found.seat.state}: votes, result and the official ECI source.`,
   };
 }
@@ -44,10 +48,7 @@ export default async function CandidatePage({ params }: PageProps) {
   const party = data.parties[candidate.party];
   const won = candidate.rank === 1;
   const eci = eciChip(data, candidate, day(candidate.reviewedAt));
-  const curatedPerson = listPersonSlugs().map((item) => getPersonProfile(item)!).find((person) => {
-    const row = findCandidacy2024(person.name, person.candidacies[0]?.election);
-    return row?.seat.slug === seat.slug && row.seat.stateSlug === seat.stateSlug && row.candidate.slug === candidate.slug;
-  });
+  const curatedPerson = checkedPersonFor(seat, candidate);
   const sittingMp = won ? await findMpForSeat(seat) : undefined;
   // The winner's record in Parliament, the same as on their MP page, and their local area fund works.
   const record = sittingMp ? mpWorkRecords({ memberId: sittingMp.memberId, slug: curatedPerson?.slug }, day) : undefined;
