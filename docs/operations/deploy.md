@@ -59,7 +59,9 @@ Scheduled workflows run only from the default branch, so the scheduled sync star
 
 1. Import the repository in Vercel. Set **Root Directory** to `web`; the framework is detected as Next.js.
 2. Set the production branch to `main`.
-3. Add the environment variable `NEXT_PUBLIC_SITE_URL` with the public address, for example `https://votebetter.in`. Link previews and share images use it.
+3. Add the environment variable `NEXT_PUBLIC_SITE_URL` with the public address and nothing after the domain, for example `https://votebetter.in`. The sitemap, each page's main address, link previews and share images use it. It is read when the site is built, so redeploy after changing it.
+
+   A production build without it stops with an error, so links to `localhost` are never published. The check reads `VERCEL_ENV`, so keep **Enable access to System Environment Variables** on in the project's environment variable settings. Local, CI and preview builds work without the address.
 4. Add the domain.
 
 These stay off in production because their files are not in the repository: PIN search (`PIN_LOOKUP_FILE`, decision 8), and the Sansad MP directory (`VOTE_BETTER_MP_EXPORT`, decision 5). Research and mockup pages answer only in development.
