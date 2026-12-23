@@ -23,7 +23,7 @@ const seat = { state: "goa", seat: "north-goa" };
 // One page of every type a search engine may keep, with the address it should be kept under.
 const PAGES: [address: string, route: string, params?: Record<string, string>][] = [
   ["/", ""],
-  ...["about", "constitution", "contact", "elections", "how-it-works", "quests", "rights", "seats"].map((name): [string, string] => [`/${name}`, `${name}/`]),
+  ...["about", "constitution", "contact", "elections", "how-it-works", "privacy", "quests", "rights", "seats"].map((name): [string, string] => [`/${name}`, `${name}/`]),
   ...rightsPaths.map(({ id }): [string, string, Record<string, string>] => [`/rights/${id}`, "rights/[situation]/", { situation: id }]),
   ["/areas/jaipur-lok-sabha", "areas/[areaId]/", { areaId: "jaipur-lok-sabha" }],
   ["/areas/jaipur-lok-sabha/relationships", "areas/[areaId]/relationships/", { areaId: "jaipur-lok-sabha" }],

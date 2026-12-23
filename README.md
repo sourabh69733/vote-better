@@ -23,6 +23,7 @@ An open-source project to help people in India understand who represents them, w
 | `/constitution` | Plain-language Constitution questions, topics and animations | Public, expert review pending |
 | `/rights` | Protest, police, arrest and legal aid guide for Delhi, with BNSS citations | Public, legal review pending |
 | `/contact` | How to report a mistake: a public GitHub issue, and an email address when `NEXT_PUBLIC_CONTACT_EMAIL` is set. Links across the site fill in the page's address | Public |
+| `/privacy` | What the browser keeps, what the host can see, and what happens to a report | Public, legal review pending |
 | `/mps` | Searchable list of 540 MPs from Digital Sansad, each linking to their `/people` profile. Old `/mps/[memberId]` links redirect there | Shown only when a local export exists; reuse rights under review |
 | `/delhi` | Delhi offices and office holders | Preview data in development; empty in production until a reviewed export is supplied |
 | `/research/*` | PIN lookup and draft MP profiles | Development only |

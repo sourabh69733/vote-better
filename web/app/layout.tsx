@@ -68,6 +68,7 @@ export default function RootLayout({
             <nav aria-label="About this site" className="mt-1 flex flex-wrap gap-x-6">
               <Link href="/about" className={footerLink}>Data sources</Link>
               <ReportLink className={footerLink}>Contact and corrections</ReportLink>
+              <Link href="/privacy" className={footerLink}>Privacy</Link>
             </nav>
           </div>
         </footer>
