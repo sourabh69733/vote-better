@@ -22,9 +22,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const found = await findProfile(slug);
-  if (found?.person) return { title: `${found.person.name} | Vote Better` };
-  if (found?.mp) return { title: `${sortableMpName(found.mp.name)}, MP for ${found.mp.constituency} | Vote Better` };
-  return { title: "Profile not found" };
+  if (!found) return { title: "Profile not found" };
+  return {
+    title: `${found.person?.name ?? `${sortableMpName(found.mp!.name)}, MP for ${found.mp!.constituency}`} | Vote Better`,
+    description: (await personProfileModel(found)).headline,
+  };
 }
 
 export default async function PersonPage({ params }: PageProps) {

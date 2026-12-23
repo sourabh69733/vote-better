@@ -16,7 +16,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { factId } = await params;
   const fact = getFactTrace(jaipurPublication, factId);
-  return { title: fact ? `Fact source | Vote Better` : "Fact not found" };
+  if (!fact) return { title: "Fact not found" };
+  const person = getPersonProfile(fact.subjectId)?.name;
+  return {
+    title: `${label(fact.predicate)}${person ? `, ${person}` : ""}: source | Vote Better`,
+    description: "Where this fact comes from: the official document, the place in it, and when it was captured, checked and published.",
+  };
 }
 
 function display(value: unknown): string {

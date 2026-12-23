@@ -3,7 +3,7 @@ import QuestListener from "@/components/quests/QuestListener";
 import SiteNav from "@/components/SiteNav";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
-import { DESCRIPTION } from "@/lib/site";
+import { DESCRIPTION, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Bricolage Grotesque for headings and big numbers, Plus Jakarta Sans for reading.
@@ -11,12 +11,14 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-disp
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body-face" });
 
 export const metadata: Metadata = {
-  // Set NEXT_PUBLIC_SITE_URL in production so link previews point at the public address.
-  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
+  // With no public address set, Next.js picks one for the preview images itself.
+  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
   title: "Vote Better",
   description: DESCRIPTION,
   applicationName: "Vote Better",
-  openGraph: { type: "website", siteName: "Vote Better", locale: "en_IN", title: "Vote Better", description: DESCRIPTION },
+  // No title or description here, so a link preview takes them from the page itself. The preview image comes
+  // from the nearest opengraph-image file. A page that sets openGraph would lose all of these.
+  openGraph: { type: "website", siteName: "Vote Better", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
 };
 

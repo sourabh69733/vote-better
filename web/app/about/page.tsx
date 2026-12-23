@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { loadDeclared } from "@/lib/declared";
@@ -8,6 +9,11 @@ import { freshnessOf, sourceStatuses, type Freshness } from "@/lib/sync-status";
 import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "About and data sources | Vote Better",
+  description: "Which elections and seats Vote Better covers so far, how each fact is checked, and when each source was last looked at.",
+};
 
 const FRESHNESS: Record<Exclude<Freshness, "current">, { label: string; className: string }> = {
   overdue: { label: "Overdue", className: "bg-[#fdf1df] text-warn" },

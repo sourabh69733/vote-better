@@ -19,7 +19,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { areaId } = await params;
   const overview = getAreaOverview(areaId);
-  return { title: overview ? `${overview.area.label} | Vote Better` : "Area not found" };
+  if (!overview) return { title: "Area not found" };
+  return {
+    title: `${overview.area.label} | Vote Better`,
+    description: `Who holds office in the ${overview.area.label}, ${overview.area.state}, since when, and the official records that show it.`,
+  };
 }
 
 export default async function AreaPage({ params }: PageProps) {
