@@ -6,11 +6,13 @@ import { Eyebrow } from "@/components/ui";
 import { candidateHref, ELECTION_INFO, ordinal, requireResults, RESULT_ELECTIONS, resultsCovered, searchSeats, seatHref, seatWinner, statesOf, yearOf, type SeatMatch } from "@/lib/results";
 import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
+import { mainAddress } from "@/lib/site";
 
 const covered = resultsCovered();
 
 export const metadata: Metadata = {
   title: "Find your seat | Vote Better",
+  alternates: mainAddress("/seats"),
   description: `Every Lok Sabha seat in ${covered.lokSabha}, and every assembly seat in ${covered.assemblies}: who won, everyone who contested, and the official ECI source.`,
 };
 

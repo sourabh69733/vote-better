@@ -6,12 +6,14 @@ import { formatDay, todayIso } from "@/lib/elections";
 import { loadNominations } from "@/lib/nominations";
 import { resultsCovered } from "@/lib/results";
 import { freshnessOf, sourceStatuses, type Freshness } from "@/lib/sync-status";
+import { mainAddress } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "About and data sources | Vote Better",
+  alternates: mainAddress("/about"),
   description: "Which elections and seats Vote Better covers so far, how each fact is checked, and when each source was last looked at.",
 };
 

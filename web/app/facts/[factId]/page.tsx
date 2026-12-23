@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { getFactTrace, jaipurPublication } from "@/lib/publication";
 import { getPersonProfile } from "@/lib/verified-profile";
+import { mainAddress } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ factId: string }>;
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const person = getPersonProfile(fact.subjectId)?.name;
   return {
     title: `${label(fact.predicate)}${person ? `, ${person}` : ""}: source | Vote Better`,
+    alternates: mainAddress(`/facts/${factId}`),
     description: "Where this fact comes from: the official document, the place in it, and when it was captured, checked and published.",
   };
 }

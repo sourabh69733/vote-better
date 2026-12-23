@@ -6,13 +6,14 @@ import { pinLookupAvailable } from "@/lib/my-area";
 import { partyColor } from "@/lib/party-colors";
 import { shortParty } from "@/lib/party-names";
 import { electionTotals, formatNumber, previousResult, requireResults, seatHref } from "@/lib/results";
-import { DESCRIPTION } from "@/lib/site";
+import { DESCRIPTION, mainAddress } from "@/lib/site";
 import { elections } from "@/records/elections";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Vote Better: who won your seat, and by how much",
+  alternates: mainAddress("/"),
   description: DESCRIPTION,
 };
 

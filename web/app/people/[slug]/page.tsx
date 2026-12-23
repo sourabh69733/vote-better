@@ -5,6 +5,7 @@ import { personProfileModel } from "@/lib/person-profile";
 import { findProfile } from "@/lib/profile-address";
 import { requireResults } from "@/lib/results";
 import { listPersonSlugs } from "@/lib/verified-profile";
+import { mainAddress } from "@/lib/site";
 import ProfileView from "@/components/profile/ProfileView";
 
 interface PageProps {
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!found) return { title: "Profile not found" };
   return {
     title: `${found.person?.name ?? `${sortableMpName(found.mp!.name)}, MP for ${found.mp!.constituency}`} | Vote Better`,
+    alternates: mainAddress(`/people/${found.slug}`),
     description: (await personProfileModel(found)).headline,
   };
 }

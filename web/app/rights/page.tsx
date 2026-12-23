@@ -7,9 +7,11 @@ import RightsReading from "@/components/RightsReading";
 import { protestTopics, rightsGlossary, rightsGroups, rightsPaths } from "@/lib/protest-guide";
 import { LEGAL_AID_CHECKED_ON, currentLegalAidHelpline, rightsSources } from "@/lib/rights";
 import { rightsReferences } from "@/lib/rights-references";
+import { mainAddress } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Protest, police and your rights | Vote Better",
+  alternates: mainAddress("/rights"),
   description: "Explore India's core protest laws, police directions, FIRs, arrest safeguards and free legal aid, with official citations.",
 };
 

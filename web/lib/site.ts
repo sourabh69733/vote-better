@@ -20,5 +20,10 @@ export function siteAddress(env: Env): string {
 // replaces it with its value when it builds the pages.
 export const SITE_URL = siteAddress({ NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL });
 
+// A page's main address, for `alternates` in its metadata. The same page also answers with a search, a view or
+// a story in its address (?q=, ?a=&b=, ?story=1); this tells search engines which one to keep. Each page gives
+// its own: set in the layout, one address would be claimed by every page.
+export const mainAddress = (path: string) => ({ canonical: `${SITE_URL}${path}` });
+
 // What every seat on the site really has. Parliament records exist for a few MPs only, so they are not promised here.
 export const DESCRIPTION = "Who won your seat, by how many votes, and everyone who stood. Every fact links to its source.";

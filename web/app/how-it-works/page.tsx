@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PROCESSES_CHECKED_ON, processes } from "@/records/processes";
+import { mainAddress } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "How it works: getting things done, step by step | Vote Better",
+  alternates: mainAddress("/how-it-works"),
   description: "What happens after you file a police complaint, an RTI request, a voter form, a consumer complaint or a government grievance, and how an MP's fund work gets built. Each step from the law.",
 };
 
