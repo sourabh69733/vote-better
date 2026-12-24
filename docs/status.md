@@ -1,11 +1,12 @@
 # Status
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
+- 2026-12-24: no code changed and no work is running. The user said "Not now" to hiding, in the live build, the parts that wait on permission or legal review. The three scheduled syncs since the PR #10 merge are green (they skip until hosting is set up).
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
 - `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passes on `main`. No site is live yet.
@@ -17,7 +18,7 @@ its own doc, linked from the item.
 - Ballot design: merged into `main` 2026-12-22 (ec3e05e, [PR #8](https://github.com/sourabh69733/vote-better/pull/8)), CI passed on the PR. Assembly election and seat pages for Goa, Manipur, Punjab and Uttarakhand, with "who didn't vote" beside each margin; the Board is removed. The user picked Ballot on 2026-12-21. Not tried on a real phone, Safari, Firefox, a screen reader or with JavaScript off in a real browser. Older parts of these pages (last time, date sources, bye-election notices) are not restyled yet. The mockups at `/mockups/refresh` are on `main` but return 404 in a production build.
 - Full site review: done 2026-12-22 on a production build of `main`. 21 findings: [site-review-2026-12-22.md](architecture/site-review-2026-12-22.md).
 - Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
-- Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
+- Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
 
 ## Next
 - Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
@@ -31,7 +32,7 @@ its own doc, linked from the item.
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
 
 ## Blocked
-- Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build.
+- Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build, and the rights pages show too. The user chose on 2026-12-24 not to hide them for now, so they go public if the site goes live before they are cleared.
 
 ## Need you
 - Give a public contact email. Without one, the only way to report a mistake is a public GitHub issue, which needs an account.
@@ -49,7 +50,7 @@ its own doc, linked from the item.
 - Archive three sessions: local_1c5a60e8 (finished), local_797feb56 (Side chat, stale) and local_9369b308 (New session, stale)?
 
 ## Sessions
-- local_60e1bdf9: vote-better manager (this note), working.
+- local_60e1bdf9: vote-better manager (this note), idle.
 - local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
