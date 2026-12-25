@@ -5,8 +5,9 @@ name: Data sync
 
 on:
   schedule:
-    # Hourly; each source's refresh interval decides whether it runs. Most sources run daily or
-    # weekly; candidate lists run every few hours while an election is between announcement and polling.
+    # Asks for a run every hour; GitHub really starts one every 3 to 7 hours. Each source's refresh interval
+    # decides whether it runs. Most sources run weekly or monthly; candidate lists run at most every 3 hours
+    # while an election is between announcement and polling. Start a run by hand when it matters.
     - cron: "15 * * * *"
   workflow_dispatch:
 
@@ -76,7 +77,7 @@ jobs:
         continue-on-error: true
         run: npm run sync -- --due 2>&1 | tee "$RUNNER_TEMP/sync.log"
 
-      # Most hours nothing is due; then there is nothing to export or report.
+      # Most runs find nothing due; then there is nothing to export or report.
       - name: Check whether anything ran
         id: ran
         if: steps.settings.outputs.ready == 'true'
@@ -85,7 +86,7 @@ jobs:
 
       - name: Rebuild site data
         if: steps.ran.outputs.any == 'true'
-        run: npm run export:all 2>&1 | tee "$RUNNER_TEMP/export.log"
+        run: npm run export:all -- --changed 2>&1 | tee "$RUNNER_TEMP/export.log"
 
       - name: Write the pull request summary
         if: steps.ran.outputs.any == 'true'
@@ -95,7 +96,7 @@ jobs:
             echo
             echo "**Sources run**"
             echo '```'
-            grep -E '^(▶|  (succeeded|partial|failed):)|^Nothing is due' "$RUNNER_TEMP/sync.log" || echo "(no sync output)"
+            grep -E '^(▶|  (succeeded|partial|failed):)|^Skipped|^Nothing is due' "$RUNNER_TEMP/sync.log" || echo "(no sync output)"
             echo '```'
             echo "**Export**"
             echo '```'

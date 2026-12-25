@@ -6,6 +6,15 @@ import pg from "pg";
 
 const migrationDir = fileURLToPath(new URL("../migrations/", import.meta.url));
 
+// Every migration in the repository, in order, with the hash recorded once it is applied.
+export async function migrationFiles(): Promise<{ file: string; sql: string; hash: string }[]> {
+  const files = (await readdir(migrationDir)).filter((name) => /^\d+_[a-z0-9_-]+\.sql$/.test(name)).sort();
+  return Promise.all(files.map(async (file) => {
+    const sql = await readFile(join(migrationDir, file), "utf8");
+    return { file, sql, hash: createHash("sha256").update(sql).digest("hex") };
+  }));
+}
+
 export async function migrate(pool: pg.Pool): Promise<void> {
   const client = await pool.connect();
   try {
@@ -18,10 +27,7 @@ export async function migrate(pool: pg.Pool): Promise<void> {
         recorded_at timestamptz NOT NULL DEFAULT clock_timestamp()
       )
     `);
-    const files = (await readdir(migrationDir)).filter((name) => /^\d+_[a-z0-9_-]+\.sql$/.test(name)).sort();
-    for (const file of files) {
-      const sql = await readFile(join(migrationDir, file), "utf8");
-      const hash = createHash("sha256").update(sql).digest("hex");
+    for (const { file, sql, hash } of await migrationFiles()) {
       const current = await client.query<{ content_hash: string }>("SELECT content_hash FROM schema_migration WHERE version = $1", [file]);
       if (current.rows.length) {
         if (current.rows[0].content_hash !== hash) throw new Error(`migration changed after application: ${file}`);
