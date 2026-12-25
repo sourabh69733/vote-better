@@ -119,6 +119,13 @@
 .p1-card .p1-tiles { --across: 5; }
 .p1-cards { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; }
 
+/* E. The piles. */
+.p1-stack { display: block; width: 100%; max-width: 560px; height: 400px; touch-action: pan-y; }
+.p1-stack[data-turns] { cursor: grab; }
+.p1-stack[data-turns]:active { cursor: grabbing; }
+.p1-turn { display: grid; max-width: 560px; margin-top: 4px; font-weight: 700; }
+.p1-turn input { width: 100%; height: 44px; accent-color: var(--b-violet); }
+
 @media (prefers-reduced-motion: reduce) {
   .p1 *, .p1 *::before { transition: none !important; animation: none !important; }
 }

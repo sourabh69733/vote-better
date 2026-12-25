@@ -8,6 +8,7 @@ export const PROTOTYPES = [
   { key: "tiles", letter: "B", name: "Every seat, one tile", line: "A whole state you can rearrange with one tap, and never lose your seat." },
   { key: "changed", letter: "C", name: "What changed", line: "Three Lok Sabha elections side by side, one line per seat." },
   { key: "story", letter: "D", name: "The seat's story in one scroll", line: "One picture that zooms from the whole voter list to the votes that decided it." },
+  { key: "stack", letter: "E", name: "Votes as piles of paper", line: "3D piles you can turn, down to the single sheets that made the difference." },
 ] as const;
 
 // Every prototype has the same frame, so only the picture differs when they are compared.
