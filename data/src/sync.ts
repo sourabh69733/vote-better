@@ -121,8 +121,11 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 // The lock is held on a dedicated connection until the source's own promise settles, so an
 // overlapping sync skips the source instead of running it twice. A run that passes its deadline
 // is logged as failed and the runner moves on; its work may still be finishing in the background.
+// Reading a big election can take an hour without touching the database, and a hosted one goes to sleep after a
+// few idle minutes. A small query each minute keeps it, and the lock, awake; if the connection drops anyway, the
+// run carries on and is logged over a new one.
 export async function runSource(
-  pool: pg.Pool, source: SourceDefinition, log: (message: string) => void = () => {}, options: { timeoutMs?: number } = {},
+  pool: pg.Pool, source: SourceDefinition, log: (message: string) => void = () => {}, options: { timeoutMs?: number; heartbeatMs?: number } = {},
 ): Promise<RunOutcome> {
   const timeoutMs = options.timeoutMs ?? (source.timeoutMinutes ?? DEFAULT_TIMEOUT_MINUTES) * 60_000;
   const lock = await pool.connect();
@@ -138,10 +141,20 @@ export async function runSource(
     return { outcome: "skipped", detail: "another sync is running this source" };
   }
 
+  let dropped = false;
+  const onDrop = () => { if (!dropped) log("the database connection dropped; the run carries on without its lock"); dropped = true; };
+  lock.on("error", onDrop);
+  const heartbeat = setInterval(() => { if (!dropped) lock.query("SELECT 1").catch(onDrop); }, options.heartbeatMs ?? 60_000);
   const startedAt = new Date();
   const run = source.run({ pool, store: new CivicStore(pool), log })
     .then((result): RunResult & { timedOut?: boolean } => result, (error): RunResult => ({ outcome: "failed", items: 0, detail: message(error) }));
-  void run.finally(() => lock.query("SELECT pg_advisory_unlock(hashtext($1))", [`sync:${source.id}`]).catch(() => {}).finally(() => lock.release()));
+  void run.finally(async () => {
+    clearInterval(heartbeat);
+    if (!dropped) await lock.query("SELECT pg_advisory_unlock(hashtext($1))", [`sync:${source.id}`]).catch(() => { dropped = true; });
+    lock.off("error", onDrop);
+    if (dropped) lock.on("error", () => {});
+    lock.release(dropped);
+  });
 
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<RunResult & { timedOut: true }>((done) => {
@@ -172,6 +185,8 @@ function table(rows: string[][]): string {
 async function main(args: string[]): Promise<void> {
   validateRegistry();
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://vote_better:local_dev_only@127.0.0.1:55432/vote_better" });
+  // An idle connection the server closes is replaced on the next query; without a listener it would end the process.
+  pool.on("error", () => {});
   let timedOut = false;
   try {
     await migrate(pool);

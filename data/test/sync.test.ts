@@ -129,6 +129,20 @@ test("every run is logged, including a source that throws", async () => {
   await assert.rejects(pool.query("DELETE FROM sync_run WHERE registry_id = $1", [id]), /immutable/);
 });
 
+test("a run outlives a dropped database connection and is still logged", async () => {
+  const id = `test-drop-${Date.now()}`;
+  const lines: string[] = [];
+  const result = await runSource(pool, fake(id, async () => {
+    const ended = await pool.query("SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' AND objid::bigint = hashtext($1)::bigint & 4294967295", [`sync:${id}`]);
+    assert.equal(ended.rowCount, 1);
+    await new Promise((done) => setTimeout(done, 200));
+    return { outcome: "succeeded", items: 1, detail: "read while the database slept" };
+  }), (line) => lines.push(line), { heartbeatMs: 20 });
+  assert.equal(result.outcome, "succeeded");
+  assert.equal((await lastRuns(pool)).get(id)?.last?.outcome, "succeeded");
+  assert.deepEqual(lines, ["the database connection dropped; the run carries on without its lock"]);
+});
+
 test("a run that passes its deadline is logged as failed and the runner moves on", async () => {
   const id = `test-slow-${Date.now()}`;
   let release!: () => void;
