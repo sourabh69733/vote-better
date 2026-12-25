@@ -6,6 +6,7 @@ import type { SeatFacts, Source } from "./data";
 export const PROTOTYPES = [
   { key: "hundred", letter: "A", name: "If your seat were 100 people", line: "Who voted, who they chose and who didn't vote, as 100 figures." },
   { key: "tiles", letter: "B", name: "Every seat, one tile", line: "A whole state you can rearrange with one tap, and never lose your seat." },
+  { key: "changed", letter: "C", name: "What changed", line: "Three Lok Sabha elections side by side, one line per seat." },
 ] as const;
 
 // Every prototype has the same frame, so only the picture differs when they are compared.
