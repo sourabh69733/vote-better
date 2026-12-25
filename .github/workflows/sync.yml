@@ -85,7 +85,7 @@ jobs:
 
       - name: Rebuild site data
         if: steps.ran.outputs.any == 'true'
-        run: npm run export:all 2>&1 | tee "$RUNNER_TEMP/export.log"
+        run: npm run export:all -- --changed 2>&1 | tee "$RUNNER_TEMP/export.log"
 
       - name: Write the pull request summary
         if: steps.ran.outputs.any == 'true'
