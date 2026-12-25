@@ -1,37 +1,58 @@
 # Status
 
-Updated: 2026-12-17
+Updated: 2026-12-24
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
+- 2026-12-24: no code changed and no work is running. The user said "Not now" to hiding, in the live build, the parts that wait on permission or legal review. The three scheduled syncs since the PR #10 merge are green (they skip until hosting is set up).
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
-- All work sits on branch `phase0`, draft [PR #1](https://github.com/sourabh69733/vote-better/pull/1): pushed 2026-12-17 with the profile and rehearsal work. CI results are on the PR.
+- `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passes on `main`. No site is live yet.
+- Data sync: skips and ends green until the Neon and R2 secrets are set. Merged into `main` 2026-12-18 (4b8eb57, [PR #3](https://github.com/sourabh69733/vote-better/pull/3)) and every run on GitHub since then is green. [Issue 2](https://github.com/sourabh69733/vote-better/issues/2), from the earlier failures, is still open.
+- 2027 rehearsal gaps: merged into `main` 2026-12-18 (4c31d84, [PR #4](https://github.com/sourabh69733/vote-better/pull/4)), CI passed on the PR. Same-name seats, uncontested seats, DMK and AIADMK colours, link previews. Not tried on a full state run.
+- Raw ECI pages stored together, compressed: merged into `main` 2026-12-19 (2e52ab7, [PR #5](https://github.com/sourabh69733/vote-better/pull/5)), CI passed on the PR. Worker measured 13 times less storage on Goa 2022. Not tried on the hosted bucket or a state as large as Uttar Pradesh.
+- Party colours: merged into `main` 2026-12-20 (2963744, [PR #6](https://github.com/sourabh69733/vote-better/pull/6)), CI passed on the PR. Only a party's code or full name gets its colour, so splinter parties are grey. RLD and seven others are now coloured by full name too.
+- Results for the 2027 round: merged into `main` 2026-12-20 (370e978, [PR #7](https://github.com/sourabh69733/vote-better/pull/7)), CI passed on the PR. Declared results are read from ECI's results site seat by seat, with no live leads. Includes the October 2026 bye-election results; two of the six were checked against ECI's live pages. Rehearsed on Puducherry 2026 (30 of 30 seats, from archived pages). Not tried under counting-day load or on the hosted sync. Counting-day steps are in `data/README.md`.
+- Ballot design: merged into `main` 2026-12-22 (ec3e05e, [PR #8](https://github.com/sourabh69733/vote-better/pull/8)), CI passed on the PR. Assembly election and seat pages for Goa, Manipur, Punjab and Uttarakhand, with "who didn't vote" beside each margin; the Board is removed. The user picked Ballot on 2026-12-21. Not tried on a real phone, Safari, Firefox, a screen reader or with JavaScript off in a real browser. Older parts of these pages (last time, date sources, bye-election notices) are not restyled yet. The mockups at `/mockups/refresh` are on `main` but return 404 in a production build.
+- Full site review: done 2026-12-22 on a production build of `main`. 21 findings: [site-review-2026-12-22.md](architecture/site-review-2026-12-22.md).
+- Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
+- Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
 
 ## Next
-- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-16): follow the switch-on steps in `data/README.md`.
-- Phase B go-live once hosting exists: merge `phase0` to `main` so the hourly sync starts. Steps in [deploy.md](operations/deploy.md).
+- Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
+- GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand. `docs/operations/deploy.md` still says hourly and needs correcting.
+- Kerala's May 2026 `resultsUrl` in `web/records/elections.ts` is reported dead, because ECI took the page down.
+- CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
+- Trinamool: both factions are grey while ECI decides who keeps the name. The Supreme Court has given it four months (exact start date not checked). Revisit the colour after the ruling.
+- Ballot build steps 5 to 10 (2027 candidates, counting day, home, share images, other pages, Uttar Pradesh and Hindi) come after steps 1 to 4. Ten steps in `docs/architecture/design-refresh.md` on the design branch. Home should not say all five states vote in "early 2027", because no dates are announced and Uttar Pradesh's term ends in May. Election and seat pages measured 145 to 149 KB of JavaScript (worker's figure), over the 100 KB limit, as they were before this work.
+- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-20; Goa's chief electoral officer expects the model code in January): follow the switch-on steps in `data/README.md`.
+- Phase B go-live once hosting exists. Steps in [deploy.md](operations/deploy.md). Before the site goes live, remove the ADR figures for 12 Jaipur candidates in `web/records/jaipur-disclosures.ts`, or have ADR's written yes. The user chose on 2026-12-17 to keep them in the repo until then, after being told the repo is public.
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
 
 ## Blocked
-- Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. They work locally only.
+- Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build, and the rights pages show too. The user chose on 2026-12-24 not to hide them for now, so they go public if the site goes live before they are cleared.
 
 ## Need you
+- Give a public contact email. Without one, the only way to report a mistake is a public GitHub issue, which needs an account.
+- Choose error monitoring and visitor counts, or neither. The privacy page has to change with it.
+- Find a fluent Hindi reader to check the draft Hindi before any Hindi page ships.
+- Remove the "Guess the margin" quiz from the share section? It asks people to guess a vote count, the idea the user turned down.
+- Close public [issue 2](https://github.com/sourabh69733/vote-better/issues/2)? Its cause is fixed.
 - Create the Neon, Cloudflare R2 and Vercel accounts and add the GitHub secrets from [deploy.md](operations/deploy.md) (decision 4).
-- Say when `phase0` (draft PR #1) can merge to `main`.
 - Decide Digital Sansad reuse (decision 5).
-- Has ADR replied about using MyNeta figures? Until then they stay local.
+- Has ADR replied about using MyNeta figures? Until then they stay local, apart from the 12 Jaipur records noted under Next.
 - Confirm reuse terms for MoSPI eSAKSHI MPLADS data (decision 10) and the boundary maps (decision 8).
-- Get a lawyer to review `/rights` and `/constitution`, affidavit republication (decision 6), and how far the 48 hour pause before polls must go (ballot decks pause now, past-result decks do not).
+- Get a lawyer to review `/rights`, `/constitution` and the new `/privacy` page, affidavit republication (decision 6), and how far the 48 hour pause before polls must go (ballot decks pause now, past-result decks do not).
 - Set up the Instagram account, a short web address and advice on posting during polls (decision 7).
 - Review the nine transcribed Rajasthan bye-election returns (decision 9).
 - Archive three sessions: local_1c5a60e8 (finished), local_797feb56 (Side chat, stale) and local_9369b308 (New session, stale)?
 
 ## Sessions
-- local_60e1bdf9: vote-better manager (this note), working.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, done and merged; branch and worktree kept for now.
+- local_60e1bdf9: vote-better manager (this note), idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged, idle.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
