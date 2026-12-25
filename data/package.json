@@ -9,6 +9,8 @@
     "sync": "node --import tsx src/sync.ts",
     "test": "node --import tsx test/preflight.ts && node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "deploy:upload": "node --import tsx src/deploy-upload.ts",
+    "deploy:check": "node --import tsx src/deploy-check.ts",
     "db:migrate": "node --import tsx src/migrate.ts",
     "import:jaipur": "node --import tsx src/import-jaipur.ts",
     "import:eci-2024": "node --import tsx src/import-eci-2024.ts",

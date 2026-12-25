@@ -16,9 +16,11 @@ import {
 
 const target = fileURLToPath(new URL("../../web/records/generated/lok-sabha-2024.json", import.meta.url));
 
-// ECI writes names in capitals. Keep the source text and add a readable form.
+// ECI writes names in capitals. Keep the source text and add a readable form. A few carry an invisible joiner,
+// which splits the name for search and screen readers; Indian scripts need theirs to be written correctly.
 export function readableName(value: string): string {
-  return value.toLowerCase().replace(/(^|[\s.(\-'"‘“/])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
+  const visible = /[\u0900-\u0dff]/.test(value) ? value : value.replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "");
+  return visible.toLowerCase().replace(/(^|[\s.(\-'"‘“/])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 
 export async function publishPendingResults(pool: pg.Pool, sourceUrl = ECI_GE2024_DETAILED_RESULT_URL): Promise<number> {
