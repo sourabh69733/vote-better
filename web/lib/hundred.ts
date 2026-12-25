@@ -1,4 +1,4 @@
-import { seatWinner, type ResultSeat } from "./results";
+import type { ResultSeat } from "./results";
 
 // "If your seat were 100 people": the whole voter list of one seat, scaled to exactly 100.
 
@@ -29,15 +29,14 @@ export interface SeatHundred {
 // that was cast and not counted. Null when the official record does not give every number this needs.
 export function seatHundred(seat: ResultSeat): SeatHundred | null {
   const [first, second] = seat.candidates;
-  const margin = seatWinner(seat)?.margin ?? null;
-  if (!first || !second || margin === null || !seat.electors || seat.votesPolled === null || seat.votesPolled > seat.electors) return null;
+  if (!first || !second || !seat.electors || seat.votesPolled === null || seat.votesPolled > seat.electors) return null;
   const others = seat.candidates.slice(2).reduce((sum, candidate) => sum + candidate.votes, 0);
   const none = seat.votesPolled - first.votes - second.votes - others;
   if (none < 0) return null;
   const votes = [first.votes, second.votes, others, none, seat.electors - seat.votesPolled];
   const people = toHundred(votes);
   const keys: HundredKey[] = ["winner", "second", "others", "none", "home"];
-  return { groups: keys.map((key, index) => ({ key, votes: votes[index], people: people[index] })), electors: seat.electors, polled: seat.votesPolled, margin, each: seat.electors / 100 };
+  return { groups: keys.map((key, index) => ({ key, votes: votes[index], people: people[index] })), electors: seat.electors, polled: seat.votesPolled, margin: first.votes - second.votes, each: seat.electors / 100 };
 }
 
 // A group can be real and still too small for a figure. The page says so instead of showing 0.
