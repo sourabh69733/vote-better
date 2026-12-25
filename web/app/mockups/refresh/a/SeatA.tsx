@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GapDots } from "@/components/election/NonVoters";
+import { GapDots } from "./GapDots";
 import { dotField } from "@/lib/turnout-gap";
 import MockBar from "../MockBar";
 import { goaCandidates, goaSeats, goaSource, num, type MockSeat, type MockSource } from "../data";

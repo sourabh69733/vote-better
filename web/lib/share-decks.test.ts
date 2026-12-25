@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { elections } from "../records/elections";
 import { findNominationSeat, loadNominations, sharingPause } from "./nominations";
-import { loadResults, RESULT_ELECTIONS } from "./results";
+import { formatNumber, loadResults, RESULT_ELECTIONS } from "./results";
 import { coverSize } from "./scenes";
 import { ballotDeck, imagePath, quizOptions, relatedLinks, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
@@ -20,6 +20,33 @@ test("a seat deck tells the result in order, with a source on every fact", () =>
   assert.match(deck.caption.hi, /3,31,767 votes se jeet haasil ki/);
   assert.ok(deck.hashtags.includes("#LokSabha2024"));
   assert.equal(imagePath(deck, "story", 0), "/share/image/story/1/seat/lok-sabha-2024/rajasthan/jaipur");
+});
+
+test("an assembly seat's deck carries the gap beside who didn't vote, for all 287 seats and no others", () => {
+  let seen = 0;
+  for (const id of RESULT_ELECTIONS) {
+    for (const seat of loadResults(id)?.seats ?? []) {
+      const scenes = resolveDeck(["seat", id, seat.stateSlug, seat.slug])!.scenes.filter((scene) => scene.kind === "gap");
+      const shown = /^(goa|manipur|punjab|uttarakhand)-assembly-2022$/.test(id);
+      assert.equal(scenes.length, shown ? 1 : 0, `${id} ${seat.name}`);
+      for (const scene of scenes) {
+        seen += 1;
+        const margin = seat.candidates[0].votes - seat.candidates[1].votes;
+        const home = seat.electors! - seat.votesPolled!;
+        assert.equal(scene.margin, formatNumber(margin));
+        assert.equal(scene.home, formatNumber(home));
+        assert.equal(scene.marginIsMore, margin > home);
+        assert.ok(Math.abs(scene.side ** 2 - Math.min(margin, home) / Math.max(margin, home)) < 1e-9, seat.name);
+        assert.match(scene.source!, /^Election Commission of India/);
+        assert.match(scene.note, /Voter lists can include people who have died or moved away/);
+        assert.doesNotMatch(JSON.stringify(scene), /would have|could have|changed the result/i);
+      }
+    }
+  }
+  assert.equal(seen, 287);
+  const note = (slug: string) => resolveDeck(["seat", "goa-assembly-2022", "goa", slug])!.scenes.find((scene) => scene.kind === "gap")!.note;
+  assert.match(note("21-ponda"), /Ponda voted again in a bye-election, counted on 4 May 2026/);
+  assert.doesNotMatch(note("11-panaji"), /voted again/);
 });
 
 test("the quiz offers the true margin between a tenth and ten times it", () => {

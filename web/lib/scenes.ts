@@ -7,6 +7,8 @@ export type Scene = { source?: string } & (
   | { kind: "person"; kicker: string; name: string; initials: string; party: string | null; color: string; role: string; place: string }
   | { kind: "race"; kicker: string; title: string; rows: { name: string; party: string; color: string; share: number; votes: string; self?: boolean }[]; others?: string }
   | { kind: "big"; kicker: string; value: string; unit: string; line: string; detail?: string; highlight?: boolean }
+  // Two counts as two boxes of one shape, on one scale. `side` is the smaller box's share of the bigger one's width and height.
+  | { kind: "gap"; kicker: string; margin: string; decided: string; home: string; didNotVote: string; side: number; marginIsMore: boolean; note: string }
   | { kind: "money"; kicker: string; title: string; assets?: string; liabilities?: string; assetShare?: number; cases?: number }
   | { kind: "work"; kicker: string; title: string; questions?: number; debates?: number; topics: { name: string; width: number }[] }
   | { kind: "list"; kicker: string; title: string; note?: string; rows: { label: string; detail: string; value: string; width: number; color: string }[] }

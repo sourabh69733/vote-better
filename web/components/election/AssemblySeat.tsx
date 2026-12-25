@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 
 import { Ballot, Party, Slip, SlipLine, Status } from "@/components/ballot/Ballot";
 import CandidateRows from "@/components/election/CandidateRows";
-import NonVoters from "@/components/election/NonVoters";
 import SeatHistory from "@/components/election/SeatHistory";
 import SeatNotices from "@/components/election/SeatNotices";
 import { RESERVATION } from "@/components/election/SeatResult";
 import SeatSource from "@/components/election/SeatSource";
+import SeatStory from "@/components/election/SeatStory";
 import QuestMark from "@/components/quests/QuestMark";
 import { declaredAfter } from "@/lib/declared";
 import { electionStatus, formatDay, todayIso } from "@/lib/elections";
@@ -30,7 +30,7 @@ function nextVote(id: ResultElectionId, seat: ResultSeat) {
   return { year: (next.polls[0]?.date ?? next.termEndsOn)?.slice(0, 4), href: listed ? nominationSeatHref(next.id, listed) : `/elections/${next.id}`, listed: Boolean(listed) };
 }
 
-// One assembly seat in a state small enough for keys: the result slip first, then who didn't vote, then everyone who stood.
+// One assembly seat in a state small enough for keys: the result slip first, then how it was decided, then everyone who stood.
 export default function AssemblySeat({ id, seat, actions }: { id: ResultElectionId; seat: ResultSeat; actions?: ReactNode }) {
   const results = requireResults(id);
   const info = ELECTION_INFO[id];
@@ -84,7 +84,7 @@ export default function AssemblySeat({ id, seat, actions }: { id: ResultElection
 
       {winner && (
         <div className="mt-7 grid gap-9 md:grid-cols-2 md:gap-16">
-          <section aria-labelledby="result-heading">
+          <section aria-labelledby="result-heading" className="b-beside">
             <h2 id="result-heading" className="b-h2">Who won in {year}</h2>
             <Slip title="Result slip" place={<><b>{seat.name}</b> · {info.label}{seat.number ? `, seat ${seat.number}` : ""}</>}
               after={held ? <b>This seat voted again in a bye-election, counted on {formatDay(held.countedOn)}.</b> : undefined}
@@ -105,7 +105,7 @@ export default function AssemblySeat({ id, seat, actions }: { id: ResultElection
             </Slip>
             {actions ? <div className="b-actions">{actions}</div> : null}
           </section>
-          <NonVoters seat={seat} year={year} />
+          <SeatStory results={results} seat={seat} year={year} />
         </div>
       )}
 

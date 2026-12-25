@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
 
 import Chips from "@/components/ballot/Chips";
 import Key from "@/components/ballot/Key";
+import { remember, useAddress } from "@/components/election/boardAddress";
+import { num } from "@/lib/count";
 import type { BoardParty, BoardSeat } from "@/lib/seat-board";
 
 type View = "won" | "close" | "turnout" | "gap";
@@ -25,27 +27,10 @@ const EXPLAIN: Record<View, string> = {
   gap: "People on the voter list who didn't vote, beside the winning margin. Voter lists can include people who have died or moved away.",
 };
 
-const num = (value: number) => value.toLocaleString("en-IN");
-
-// What the keys show and their order are kept in the address, so a view can be sent to someone else.
-const CHANGED = "vb-keys";
-function subscribe(update: () => void) {
-  window.addEventListener("popstate", update);
-  window.addEventListener(CHANGED, update);
-  return () => { window.removeEventListener("popstate", update); window.removeEventListener(CHANGED, update); };
-}
-function remember(changes: Record<string, string | null>) {
-  const url = new URL(window.location.href);
-  for (const [key, value] of Object.entries(changes)) if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
-  window.history.replaceState(window.history.state, "", url);
-  window.dispatchEvent(new Event(CHANGED));
-}
-
 // Every seat as a white key that opens it. The view picked is printed on each key as words and numbers:
 // nothing is filled with colour. Party colour is only the small dot beside a party's name.
 export default function SeatKeys({ seats, parties, gaps, year }: { seats: BoardSeat[]; parties: BoardParty[]; gaps: { larger: number; known: number }; year: string }) {
-  const search = useSyncExternalStore(subscribe, () => window.location.search, () => "");
-  const params = new URLSearchParams(search);
+  const params = useAddress();
   const view: View = VIEWS.find(([key]) => key === params.get("show"))?.[0] ?? "won";
   const sorted = params.get("order") === "1";
   const marked = params.get("seat");

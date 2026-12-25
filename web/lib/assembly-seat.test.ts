@@ -11,9 +11,9 @@ const page = async (id: string, state: string, seat: string) => renderToStaticMa
 const goa = (slug: string) => findSeat("goa-assembly-2022", "goa", slug)!;
 const draw = (change: Partial<ResultSeat>) => renderToStaticMarkup(createElement(AssemblySeat, { id: "goa-assembly-2022", seat: { ...goa("11-panaji"), ...change } }));
 
-test("the seat page leads with the result slip, then who didn't vote, then everyone who stood", async () => {
+test("the seat page leads with the result slip, then how it was decided, then everyone who stood", async () => {
   const html = await page("goa-assembly-2022", "goa", "11-panaji");
-  const order = ["This is the 2022 result", "Result slip", "Won the seat in 2022", "Won by", "Turnout", "Who didn&#x27;t vote in 2022", "Everyone who stood in 2022", "Where this comes from"].map((text) => html.indexOf(text));
+  const order = ["This is the 2022 result", "Result slip", "Won the seat in 2022", "Won by", "Turnout", "How Panaji was decided in 2022", "beside who didn&#x27;t vote", "Everyone who stood in 2022", "Where this comes from"].map((text) => html.indexOf(text));
   assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), order.join());
   assert.match(html, /Vote Better · not official/);
   assert.match(html, /716 votes<\/dd><dd>10th closest of 40 seats in Goa/);
@@ -49,7 +49,7 @@ test("a seat with no vote, or only a winner, leaves out the figures it does not 
   const unopposed = draw({ unopposed: { winner: "A Person", party: "IND", nominated: 3, rejected: 1, withdrawn: 1 }, electors: null, votesPolled: null, candidates: [] });
   assert.match(unopposed, /Elected unopposed in 2022[\s\S]*3 people filed nominations/);
   assert.match(unopposed, /Not shown for this seat\. No vote was held/);
-  assert.doesNotMatch(unopposed, /Won by|Turnout|Everyone who stood/);
+  assert.doesNotMatch(unopposed, /Won by|Turnout|Everyone who stood|was decided/);
   const winnerOnly = draw({ winnerOnly: { winner: "A Person", party: "IND", margin: null }, electors: null, votesPolled: null, candidates: [] });
   assert.match(winnerOnly, /names the winner only; it gives no vote counts/);
   assert.doesNotMatch(winnerOnly, /Won by|Turnout/);
@@ -59,5 +59,5 @@ test("Uttar Pradesh seats keep their page", async () => {
   const seat = requireResults("uttar-pradesh-assembly-2022").seats[0];
   const html = await page("uttar-pradesh-assembly-2022", seat.stateSlug, seat.slug);
   assert.match(html, /How close was it, compared with Uttar Pradesh/);
-  assert.doesNotMatch(html, /Who didn&#x27;t vote/);
+  assert.doesNotMatch(html, /Who didn&#x27;t vote|was decided in/);
 });
