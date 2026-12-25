@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Chips from "@/components/ballot/Chips";
-import { isCalm } from "../useCalm";
+import { isCalm } from "@/components/ballot/useCalm";
 import { draw } from "./draw";
 import { between, cameraFor, place, type Camera, type Pile, type View } from "./piles";
 

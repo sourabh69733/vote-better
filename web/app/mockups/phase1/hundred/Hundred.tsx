@@ -5,7 +5,7 @@ import Chips from "@/components/ballot/Chips";
 import { peopleText, type SeatHundred } from "@/lib/hundred";
 import { num } from "../num";
 import type { Person } from "../data";
-import { isCalm } from "../useCalm";
+import { isCalm } from "@/components/ballot/useCalm";
 import HundredPicture, { STEPS, type Step } from "./HundredPicture";
 
 export default function Hundred({ name, hundred, people }: { name: string; hundred: SeatHundred; people: Person[] }) {
