@@ -76,9 +76,35 @@
 .b-key .line b { font-size: 1.05rem; }
 .b-key .line small { display: block; font-size: .88rem; color: var(--b-soft); }
 .b-key .again { font-size: .85rem; font-weight: 700; color: var(--b-violet); }
+/* The narrowest phones: "Independent" has to fit beside its dot. */
+@media (max-width: 340px) { .b-key .line { font-size: .85rem; } .b-key .line .b-party { gap: 5px; } }
 .b-key[data-state="counting"] { border-style: dashed; background: none; }
 .b-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 24px; padding-bottom: 5px; border-bottom: 2px solid var(--b-ink); font-size: 1.25rem; }
 .b-group span { font-family: var(--font-body-face), sans-serif; font-stretch: 100%; font-weight: 400; font-size: .9rem; }
+
+/* Every seat of a state as one small tile. They are real lists in reading order, and useFlip moves each from where it was. */
+.ballot .b-sub { margin-top: 22px; font-size: 1.45rem; scroll-margin-top: 84px; }
+.b-tiles { --across: 5; max-width: 620px; overflow-anchor: none; }
+@media (min-width: 360px) { .b-tiles[data-many] { --across: 6; } }
+@media (min-width: 640px) { .b-tiles, .b-tiles[data-many] { --across: 10; } }
+.b-tiles .b-group { font-family: var(--ballot-head), sans-serif; font-stretch: 75%; font-weight: 800; margin: 16px 0 6px; padding-bottom: 3px; font-size: 1.2rem; }
+.b-tiles .b-group > :last-child { white-space: nowrap; }
+.b-tiles .b-group .b-party { font: inherit; }
+/* Dense, so the line about a picked seat can follow its tile in the page and still open under that tile's whole row. */
+.b-tiles ul { display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); grid-auto-flow: dense; gap: 4px; }
+.b-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 50px; padding: 3px 5px 4px; background: var(--b-sheet); border: 2px solid var(--b-ink); cursor: pointer; }
+.b-tile input { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); margin: 0; opacity: 0; cursor: pointer; scroll-margin: 84px 0 170px; }
+.b-tile span { font-size: .8rem; line-height: 1.1; color: var(--b-soft); }
+.b-tile b { font: 800 1.08rem/1 var(--ballot-head), sans-serif; font-stretch: 75%; white-space: nowrap; }
+.b-tiles[data-many] .b-tile { padding-inline: 3px; }
+.b-tiles[data-many] .b-tile b:not(.solo) { font-size: 1rem; }
+.b-tile b.solo { margin: auto; font-size: 1.4rem; }
+.b-tile .b-dot { width: 13px; height: 13px; }
+.b-tile:hover { background: var(--b-violet-soft); }
+.b-tile:has(:focus-visible) { outline: 3px solid var(--b-violet); outline-offset: 2px; z-index: 2; }
+.b-tile[data-on], .b-tile[data-on] span { background: var(--b-violet); color: #fff; }
+.b-tiles .about { grid-column: 1 / -1; padding: 8px 10px 4px; background: var(--b-sheet); border: 2px solid var(--b-violet); font-size: .95rem; line-height: 1.45; }
+.b-tiles .about strong { display: block; font: 800 1.3rem/1.15 var(--ballot-head), sans-serif; font-stretch: 75%; }
 
 /* Rows that open: the whole row is the control, with a quiet arrow. Same fields in every row. */
 .b-rows { margin-top: 14px; max-width: 760px; background: var(--b-sheet); border: 2px solid var(--b-ink); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { isCalm } from "@/components/ballot/useCalm";
+import { isCalm } from "./useCalm";
 
 // Moves each [data-tile] from where it was to where it is now. The page's own order changes first, so the keyboard
 // and a screen reader always follow what is on screen; the movement is only drawn on top.

@@ -5,7 +5,7 @@ import Chips from "@/components/ballot/Chips";
 import type { BoardSeat } from "@/lib/seat-board";
 import { tileGroups, type TileView } from "@/lib/tile-order";
 import { num, votes } from "../num";
-import { useFlip } from "./useFlip";
+import { useFlip } from "@/components/ballot/useFlip";
 
 export type Tile = Omit<BoardSeat, "area" | "times"> & { color: string; short: string };
 const VIEWS: readonly (readonly [TileView, string])[] = [["number", "Number"], ["close", "Closest"], ["turnout", "Turnout"], ["winner", "Winner"]];

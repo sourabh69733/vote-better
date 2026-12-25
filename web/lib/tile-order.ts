@@ -39,6 +39,6 @@ export function tileGroups(seats: readonly Seat[], view: TileView): TileGroup[] 
   known.sort((a, b) => (view === "close" ? value(a)! - value(b)! : value(b)! - value(a)!) || a.number - b.number);
   const groups = view === "close"
     ? group(known, (seat) => String(MARGINS.findLastIndex(([from]) => seat.margin! >= from)), (key) => MARGINS[Number(key)][1])
-    : group(known, (seat) => String(Math.floor(seat.turnout! / 5) * 5), (key) => `${key}% to ${Number(key) + 5}% voted`);
-  return unknown.length ? [...groups, { key: "unknown", label: "Not in the official record", slugs: unknown.map((seat) => seat.slug) }] : groups;
+    : group(known, (seat) => String(Math.floor(seat.turnout! / 5) * 5), (key) => (Number(key) >= 100 ? "Everyone voted" : `${key}% to ${Number(key) + 4}.9% voted`));
+  return unknown.length ? [...groups, { key: "unknown", label: "No figure in the official record", slugs: unknown.map((seat) => seat.slug) }] : groups;
 }
