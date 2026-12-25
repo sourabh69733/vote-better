@@ -7,7 +7,7 @@ export default function Phase1Index() {
   devOnly();
   return (
     <Ballot className="p1">
-      <h1 className="p1-title">Three ways to show a result</h1>
+      <h1 className="p1-title">Four ways to show a result</h1>
       <p className="b-note">Working prototypes on published results. Try each one with the same question: how close was Ponda, and how many people didn&apos;t vote?</p>
       <ul className="p1-index">
         {PROTOTYPES.map((item) => (
