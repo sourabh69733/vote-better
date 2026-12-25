@@ -239,7 +239,9 @@ async function main(args: string[]): Promise<void> {
     if (failures) process.exitCode = 1;
   } finally {
     // A timed-out run still holds a connection; do not wait on it forever.
-    await Promise.race([pool.end(), new Promise((done) => setTimeout(done, timedOut ? 5_000 : 60_000))]);
+    let giveUp: NodeJS.Timeout | undefined;
+    await Promise.race([pool.end(), new Promise((done) => { giveUp = setTimeout(done, timedOut ? 5_000 : 60_000); })]);
+    clearTimeout(giveUp);
     if (timedOut) process.exit(process.exitCode ?? 1);
   }
 }
