@@ -1,12 +1,15 @@
 # Status
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
-- 2026-12-24: no code changed and no work is running. The user said "Not now" to hiding, in the live build, the parts that wait on permission or legal review. The three scheduled syncs since the PR #10 merge are green (they skip until hosting is set up).
+- Everything is on `main` as of 2026-12-25 (aec663f, [PR #11](https://github.com/sourabh69733/vote-better/pull/11), docs only). New work happens on `phase1`, cut from it and pushed.
+- Production readiness: with local_2cd5c43c on `claude/production-ready` since 2026-12-25. Patch the packages, rehearse the hosted sync on copies, add a check command and an exact list of steps for the user.
+- Phase 1, better ways to show the data: with local_f3e6cfa2 on `claude/phase1-prototypes` since 2026-12-25. Five prototypes to compare (100 people, seat tiles, what changed, a scrolling seat story, one 3D idea), then the user picks.
+- Data check 2026-12-25: all nine published result files pass (seat counts, vote totals, turnout, rank order, no duplicate addresses). One name in New Delhi 2024 has a hidden character. Data tests: 202 pass, 1 skipped.
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
 - `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passes on `main`. No site is live yet.
@@ -21,6 +24,7 @@ its own doc, linked from the item.
 - Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
 
 ## Next
+- Launch blocker: Next.js 16.3.4 has a published critical hole (remote code execution in the image generator behind our share images). Patch before going live.
 - Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
 - GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand. `docs/operations/deploy.md` still says hourly and needs correcting.
 - Kerala's May 2026 `resultsUrl` in `web/records/elections.ts` is reported dead, because ECI took the page down.
@@ -50,9 +54,9 @@ its own doc, linked from the item.
 - Archive three sessions: local_1c5a60e8 (finished), local_797feb56 (Side chat, stale) and local_9369b308 (New session, stale)?
 
 ## Sessions
-- local_60e1bdf9: vote-better manager (this note), idle.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged, idle.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
+- local_60e1bdf9: vote-better manager (this note), working.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; building the phase 1 prototypes.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; working on production readiness.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.
