@@ -34,7 +34,7 @@ import { CivicStore } from "./store.js";
 export type ReuseStatus =
   | "open-licence"        // published under an open licence that allows reuse
   | "to-confirm"          // government publication; the site's reuse policy still needs checking
-  | "under-review"        // reuse is undecided; keep output local
+  | "under-review"        // reuse is undecided; keep output local, and skip it in the scheduled cloud job
   | "restricted";         // do not collect automatically
 
 export interface RunContext {
@@ -70,7 +70,7 @@ export interface SourceDefinition {
   // Due only while the election's votes are being counted and for two days after, then only when named.
   // everyHours is the shortest gap here too.
   countingWindow?: { electionId: string; everyHours: number };
-  // Runs only when named: it needs OCR tools the scheduled job does not install, and people to check what it reads.
+  // Runs only when named: it needs people, or tools the scheduled job does not install, or its site no longer serves it.
   onRequestOnly?: boolean;
   // Writes only to ignored data/raw, which the cloud job does not keep, and is not published yet: it is due
   // on a local machine running `sync --due`, and skipped in the scheduled cloud job.
@@ -232,6 +232,9 @@ export const registry: SourceDefinition[] = [
     url: "https://election.rajasthan.gov.in/Lok_Sabha_Election_2024/ElectionResults/Form21E/Form21E-7.pdf",
     format: "pdf",
     refreshDays: null,
+    // Collected and published in October 2026. The CEO's site has since answered with an error page in place of the
+    // PDF, so a scheduled run would only fail again and mark the published result stale.
+    onRequestOnly: true,
     reuse: { status: "to-confirm", note: "Statutory return; transcribed by hand and checked." },
     supplies: ["candidate.name", "candidate.party", "candidate.votesPolled", "contest.total*"],
     review: "per-fact",

@@ -56,6 +56,12 @@ export function openPollWindows(calendar: readonly CalendarElection[], now = new
     .map((election) => election.id));
 }
 
+// The scheduled cloud job puts what it collects in a pull request against a public repository, so it leaves out
+// every source whose reuse is still undecided, even when named. Local runs still collect them as drafts.
+export function heldInCloud(source: Pick<SourceDefinition, "reuse">, inCloud = process.env.GITHUB_ACTIONS === "true"): boolean {
+  return inCloud && source.reuse.status === "under-review";
+}
+
 const COUNTING_STARTS = "T08:00:00+05:30";
 
 // Elections whose votes are being counted, from 8 am on counting day, when counting starts everywhere, to the
@@ -115,8 +121,11 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 // The lock is held on a dedicated connection until the source's own promise settles, so an
 // overlapping sync skips the source instead of running it twice. A run that passes its deadline
 // is logged as failed and the runner moves on; its work may still be finishing in the background.
+// Reading a big election can take an hour without touching the database, and a hosted one goes to sleep after a
+// few idle minutes. A small query each minute keeps it, and the lock, awake; if the connection drops anyway, the
+// run carries on and is logged over a new one.
 export async function runSource(
-  pool: pg.Pool, source: SourceDefinition, log: (message: string) => void = () => {}, options: { timeoutMs?: number } = {},
+  pool: pg.Pool, source: SourceDefinition, log: (message: string) => void = () => {}, options: { timeoutMs?: number; heartbeatMs?: number } = {},
 ): Promise<RunOutcome> {
   const timeoutMs = options.timeoutMs ?? (source.timeoutMinutes ?? DEFAULT_TIMEOUT_MINUTES) * 60_000;
   const lock = await pool.connect();
@@ -132,10 +141,20 @@ export async function runSource(
     return { outcome: "skipped", detail: "another sync is running this source" };
   }
 
+  let dropped = false;
+  const onDrop = () => { if (!dropped) log("the database connection dropped; the run carries on without its lock"); dropped = true; };
+  lock.on("error", onDrop);
+  const heartbeat = setInterval(() => { if (!dropped) lock.query("SELECT 1").catch(onDrop); }, options.heartbeatMs ?? 60_000);
   const startedAt = new Date();
   const run = source.run({ pool, store: new CivicStore(pool), log })
     .then((result): RunResult & { timedOut?: boolean } => result, (error): RunResult => ({ outcome: "failed", items: 0, detail: message(error) }));
-  void run.finally(() => lock.query("SELECT pg_advisory_unlock(hashtext($1))", [`sync:${source.id}`]).catch(() => {}).finally(() => lock.release()));
+  void run.finally(async () => {
+    clearInterval(heartbeat);
+    if (!dropped) await lock.query("SELECT pg_advisory_unlock(hashtext($1))", [`sync:${source.id}`]).catch(() => { dropped = true; });
+    lock.off("error", onDrop);
+    if (dropped) lock.on("error", () => {});
+    lock.release(dropped);
+  });
 
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<RunResult & { timedOut: true }>((done) => {
@@ -166,6 +185,8 @@ function table(rows: string[][]): string {
 async function main(args: string[]): Promise<void> {
   validateRegistry();
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://vote_better:local_dev_only@127.0.0.1:55432/vote_better" });
+  // An idle connection the server closes is replaced on the next query; without a listener it would end the process.
+  pool.on("error", () => {});
   let timedOut = false;
   try {
     await migrate(pool);
@@ -173,7 +194,7 @@ async function main(args: string[]): Promise<void> {
     const calendar = await loadCalendar();
     const windows = openPollWindows(calendar);
     const counting = openCountingWindows(calendar);
-    const due = (source: SourceDefinition) => isDue(source, runs.get(source.id), new Date(), windows, undefined, counting);
+    const due = (source: SourceDefinition) => !heldInCloud(source) && isDue(source, runs.get(source.id), new Date(), windows, undefined, counting);
     const dryRun = args.includes("--dry-run");
     const names = args.filter((arg) => !arg.startsWith("--"));
 
@@ -192,9 +213,12 @@ async function main(args: string[]): Promise<void> {
 
     const unknown = names.filter((name) => !registry.some((source) => source.id === name));
     if (unknown.length) throw new Error(`unknown source: ${unknown.join(", ")}`);
-    const selected = names.length
+    // Local-only and on-request sources are never due in the cloud job, so they need no line here.
+    const held = registry.filter((source) => heldInCloud(source) && (names.length ? names.includes(source.id) : !source.localOnly && !source.onRequestOnly));
+    if (held.length) process.stdout.write(`Skipped, reuse not decided yet: ${held.map((source) => source.id).join(", ")}\n`);
+    const selected = (names.length
       ? registry.filter((source) => names.includes(source.id))
-      : registry.filter(due);
+      : registry.filter(due)).filter((source) => !held.includes(source));
     const ordered = inDependencyOrder(selected, registry);
     if (!ordered.length) { process.stdout.write("Nothing is due.\n"); return; }
 
@@ -215,7 +239,9 @@ async function main(args: string[]): Promise<void> {
     if (failures) process.exitCode = 1;
   } finally {
     // A timed-out run still holds a connection; do not wait on it forever.
-    await Promise.race([pool.end(), new Promise((done) => setTimeout(done, timedOut ? 5_000 : 60_000))]);
+    let giveUp: NodeJS.Timeout | undefined;
+    await Promise.race([pool.end(), new Promise((done) => { giveUp = setTimeout(done, timedOut ? 5_000 : 60_000); })]);
+    clearTimeout(giveUp);
     if (timedOut) process.exit(process.exitCode ?? 1);
   }
 }
