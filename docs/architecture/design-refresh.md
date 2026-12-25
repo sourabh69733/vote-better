@@ -193,6 +193,7 @@ Why not A: the most memorable, but the riskiest to be mistaken for something off
 
 - **Figures.** People on the voter list minus votes cast, beside the winner's margin. Both come from the seat's published ECI result through `web/lib/turnout-gap.ts`. In 2022 more people didn't vote than the margin in 34 of 40 seats in Goa, 42 of 60 in Manipur, 103 of 117 in Punjab and 70 of 70 in Uttarakhand. The pages work these out; they are written here only as a check.
 - **Seat page.** A field of dots for the people who didn't vote, and as many as the margin light up. The page says what one dot stands for.
+- **Since replaced** on seat pages by [the seat's story](phase1-data-views.md#what-was-built).
 - **When the margin is bigger**, as in Poriem (3,678 and 13,943), both numbers are shown the same way and the rest of the margin is empty dots.
 - **Board.** Three steps: fewer than the margin, up to five times it, five times or more. The tile says how many times.
 - **Words.** "On the voter list", with a note that lists can include people who have died or moved. It never says who they would have chosen, that they would have changed the result, or that a winner is less legitimate. No party colour.
@@ -222,6 +223,8 @@ What happened to the round one code, all under `web/`:
 | **Reused as it is** | `lib/turnout-gap.ts` apart from `gapStep`, `GapDots` in `components/election/NonVoters.tsx`, the data side of `lib/seat-board.ts` (`boardSeats`, `boardParties`, `votedAgain`, `hasBoard`, `plainTitle`), `SeatNotices.tsx`, `SeatSource.tsx`, and their tests |
 | **Restyled** | `NonVoters.tsx` around the dots, `AssemblySeat.tsx`, `StateBoard.tsx`, and `SeatBoard.tsx`, which became `SeatKeys.tsx`: its search, views and shareable links stay, its tiles became keys. `CandidateDeck.tsx` became `CandidateRows.tsx` |
 | **Gone** | `lib/board-look.ts` and `gapStep` (colour fills and steps), `MarginBars.tsx`, `CandidateDeck.tsx`, `SeatBoard.tsx` with its picked-seat sheet, the "how many stood" view, and `Sticker`, `FactTile` and `ChipRow` in `components/ui.tsx` |
+
+The dots were later replaced by the seat's story, and tiles came back above the keys: see [what was built in phase 1](phase1-data-views.md#what-was-built). `GapDots` moved to the round one mockup.
 
 Choices made while building:
 

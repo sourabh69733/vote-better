@@ -20,6 +20,34 @@ Run the site in development and open `/mockups/phase1`. Production serves a 404.
 
 **Build D first**, then B. The printed slip stays above every picture: for one number, text is still fastest.
 
+## What was built
+
+D is on the assembly seat pages of Goa, Manipur, Punjab and Uttarakhand, and B is on their state pages (the 2022 results, and "last time" on the 2027 pages). A, C and E stay as prototypes. The prototypes still run in development; live pages don't import from them.
+
+**The story, on a seat page** (`components/election/SeatStory.tsx`, numbers in `lib/seat-story.ts`)
+
+- **No picture is pinned.** In the prototype the words slid behind the picture and most of the screen was empty. Now each step is a small picture with its own words under it. When a picture comes into view, its bars start where the last picture left them and move into place. The whole story is under 1,300 px at 390 px wide, against 5,145 px for the prototype page.
+- **Up to four steps:** who voted, what they chose, the gap up close, and the gap beside who didn't vote.
+- **A step that shows nothing new is dropped.** The close-up is there only when the margin is under a tenth of the winner's votes: 55 of the 287 seats. It says where its bars start, because that is not 0. A tie has no close-up and no boxes. A seat without a voter list still shows its votes, and says what is missing.
+- **When the margin is the bigger number** (38 seats), the violet and grey swap places and the words say so.
+- **The first four candidates have a row each** and the rest are added together, unless there are five or fewer. NOTA and votes that were cast but not counted have rows too, so the rows add up to the votes cast.
+- **Share story:** the last picture is a card in the seat's deck and an exported image. It carries the voter list note, and says when the seat has voted again. Result decks were never part of the 48 hour pause, which covers candidate lists; that has not changed.
+
+**The tiles, on a state page** (`components/election/SeatTiles.tsx`, order in `lib/tile-order.ts`)
+
+- **Nothing is fixed to the screen.** The line about a picked seat opens under that tile's own row, so it can't cover a tile or the keyboard focus.
+- **The picked seat** stays violet in every order, is outlined on the keys below, and is kept in the address with the order, so both can be sent to someone.
+- **One keyboard stop.** The tiles are a set of radio buttons: arrow keys move through them and Tab goes to the seat's link. Without JavaScript they are links in seat order.
+
+| Page weight, gzipped | Script before | Script after | HTML before | HTML after |
+| --- | --- | --- | --- | --- |
+| Seat page, Ponda | 149.2 KB | 149.7 KB | 9.9 KB | 11.5 KB |
+| Seat page, Sahnewal (19 candidates) | 149.2 KB | 149.7 KB | 11.3 KB | 12.8 KB |
+| State page, Goa (40 seats) | 150.8 KB | 153.3 KB | 11.6 KB | 15.0 KB |
+| State page, Punjab (117 seats) | 150.8 KB | 153.3 KB | 19.5 KB | 25.9 KB |
+
+The one stylesheet went from 18.4 to 19.5 KB. No new dependencies.
+
 ## Compared
 
 | | Steps to both answers | Seconds (judgement) | Easy to misread | As a story image |
