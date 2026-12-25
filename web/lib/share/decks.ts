@@ -8,6 +8,9 @@ import { heldByeElections } from "../../records/held-bye-elections";
 import { ELECTION_INFO, findSeat, latestResult, pendingByElections, previousResult, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, ordinal, type ResultElectionId, type ResultSeat, seatHistory, seatHref, seatWinner, turnout, yearOf } from "../results";
 import { ballotIsShareable, candidateGroups, findNominationSeat, loadNominations, nominationSeatHref, seatName, seatPoll, sharingPause, type Nominations, type NominationSeat } from "../nominations";
 import { partyColor } from "../party-colors";
+import { hasBoard, votedAgain } from "../seat-board";
+import { boxSide } from "../seat-story";
+import { turnoutGap } from "../turnout-gap";
 import type { Scene, Story } from "../scenes";
 
 export type Format = "story" | "post";
@@ -62,6 +65,21 @@ const pagePath = (id: ResultElectionId, seat: ResultSeat) => id === "lok-sabha-2
 
 const BRAND = "#1e6b4d";
 
+// The seat page's last picture: the votes that decided the seat, beside the people who didn't vote. Only for the states
+// whose seat pages show it, and not for a tie, where there is no gap to draw. An image travels without its page, so it
+// carries the note on voter lists, and says so when the seat has voted again since.
+function gapScene(results: ElectionResults, seat: ResultSeat, kicker: string, source: string): Scene | null {
+  const gap = hasBoard(results) ? turnoutGap(seat) : null;
+  if (!gap || !gap.margin || !gap.didNotVote) return null;
+  const again = votedAgain(seat, calendar.find((election) => election.id === results.election.id)?.countingOn ?? "");
+  return {
+    kind: "gap", kicker, source, side: boxSide(gap), marginIsMore: gap.margin > gap.didNotVote,
+    margin: formatNumber(gap.margin), decided: `${gap.margin === 1 ? "vote" : "votes"} decided ${seat.name}`,
+    home: formatNumber(gap.didNotVote), didNotVote: `${gap.didNotVote === 1 ? "person" : "people"} on the voter list didn't vote`,
+    note: `Both on one scale. Voter lists can include people who have died or moved away.${again ? ` ${seat.name} voted again in a bye-election, counted on ${formatDay(again.countedOn)}.` : ""}`,
+  };
+}
+
 const cta = (title: string, text: string): Scene => ({ kind: "cta", kicker: "CHECK IT YOURSELF", title, text });
 
 function seatDeck(id: ResultElectionId, stateSlug: string, seatSlug: string): Deck | null {
@@ -106,6 +124,9 @@ function seatDeck(id: ResultElectionId, stateSlug: string, seatSlug: string): De
       ...(state !== null ? { detail: `${state.toFixed(1)}% across ${seat.state}.` } : {}),
     });
   }
+
+  const gap = gapScene(results, seat, kicker, source);
+  if (gap) scenes.push(gap);
 
   const history = seatHistory(seat.stateSlug, seat.slug, ELECTION_INFO[id].body);
   if (history.length > 1) {
