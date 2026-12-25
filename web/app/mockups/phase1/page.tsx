@@ -14,6 +14,7 @@ export default function Phase1Index() {
           <li key={item.key}><Link href={`/mockups/phase1/${item.key}`}><b aria-hidden="true">{item.letter}</b><span><strong>{item.name}</strong>{item.line}</span></Link></li>
         ))}
       </ul>
+      <p className="mt-4"><Link className="b-link" href="/mockups/phase1/cards">All five as story images</Link></p>
     </Ballot>
   );
 }
