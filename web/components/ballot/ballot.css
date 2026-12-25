@@ -157,9 +157,9 @@
 
 /* A seat's story: a few pictures in a row, each with its own words. data-wait is set by StoryMotion while a picture is
    below the screen: it holds the picture before it, and taking it away lets every bar move into place. */
-.b-story { display: grid; gap: 30px; margin-top: 14px; max-width: 480px; }
+.b-story { display: grid; gap: 25px; margin-top: 14px; max-width: 480px; }
 .b-story h3 { font-size: 1.35rem; }
-.b-bar-pic { position: relative; height: 16px; margin-top: 4px; overflow: hidden; }
+.b-bar-pic { position: relative; height: 12px; margin-top: 3px; overflow: hidden; }
 .b-bar-pic.tall { height: 40px; margin-top: 8px; }
 .b-bar-pic > i { position: absolute; inset: 0; transform-origin: 0 0; background: var(--b-ink); transform: translateX(calc(var(--x) * 100%)) scaleX(var(--w)); transition: transform 1s cubic-bezier(.45, 0, .2, 1), background-color .6s; }
 .b-bar-pic > i[data-tone="home"] { background: var(--b-home); }
@@ -168,8 +168,8 @@
 .b-bar-pic[data-wait] > i[data-tone="home"] { background: var(--b-ink); }
 .b-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 5px; font-size: .95rem; font-weight: 700; line-height: 1.35; }
 .b-ends > :last-child { text-align: right; }
-.b-choices { display: grid; gap: 9px; margin-top: 10px; }
-.b-choices p, .b-zoom p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .95rem; line-height: 1.3; }
+.b-choices { display: grid; gap: 7px; margin-top: 10px; }
+.b-choices p, .b-zoom p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .95rem; line-height: 1.25; }
 .b-choices p > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .b-zoom { margin-top: 10px; }
 .b-zoom p + div { margin-top: 3px; }
@@ -180,7 +180,7 @@
 .b-zoom .b-bar-pic::after { content: ""; position: absolute; inset: 0 auto 0 -1px; width: 8px; background: linear-gradient(45deg, var(--b-paper) 50%, transparent 51%) 0 0 / 8px 8px, linear-gradient(135deg, var(--b-paper) 50%, transparent 51%) 0 0 / 8px 8px; }
 .b-story .b-pair { margin: 10px 0 12px; }
 /* Two areas on one scale: the frame is the bigger number, and the box inside has the frame's own shape. */
-.b-boxes { position: relative; height: 170px; overflow: hidden; background: var(--b-home); }
+.b-boxes { position: relative; height: 122px; overflow: hidden; background: var(--b-home); }
 .b-boxes[data-more] { background: var(--b-violet); }
 .b-boxes > i { position: absolute; inset: 0; background: var(--b-violet); transform-origin: 0 100%; transform: scale(var(--side)); transition: transform .9s cubic-bezier(.45, 0, .2, 1); }
 .b-boxes[data-more] > i { background: var(--b-home); }

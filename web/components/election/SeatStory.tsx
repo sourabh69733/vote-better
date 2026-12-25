@@ -106,7 +106,7 @@ export default function SeatStory({ results, seat, year }: { results: ElectionRe
                   <i style={{ "--side": Number(side.toFixed(5)) } as CSSProperties} />
                 </div>
                 <p className="b-note">
-                  Both are on one scale. {more ? "Violet is the votes that decided the seat, the bigger number here. The grey box is" : "The violet box is the votes that decided the seat. Grey is"} everyone on the voter list who didn&apos;t vote. These are two separate counts, and nothing here says who anyone would pick.
+                  Both on one scale. {more ? "Violet decided the seat, and is the bigger number here. The grey box is people who didn't vote." : "The violet box decided the seat. Grey is people who didn't vote."} They are separate counts: nothing here says who anyone would pick.
                 </p>
               </>
             )}

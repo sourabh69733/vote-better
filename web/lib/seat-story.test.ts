@@ -61,7 +61,7 @@ test("Ponda gets every step", () => {
 test("a margin that is easy to see is not zoomed, and one bigger than the people who didn't vote says so", () => {
   const html = draw(goa("18-poriem"));
   assert.doesNotMatch(html, /up close|not 0|hardly see/);
-  assert.match(html, /Violet is the votes that decided the seat, the bigger number here/);
+  assert.match(html, /Violet decided the seat, and is the bigger number here/);
   assert.doesNotMatch(draw(goa("21-ponda")), /the bigger number here/);
 });
 
