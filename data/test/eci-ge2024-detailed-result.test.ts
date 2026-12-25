@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as XLSX from "xlsx";
 
+import { readableName } from "../src/export-lok-sabha-2024.js";
 import {
   normalizeEciGe2024DetailedResult, parseEciGe2024DetailedResult,
 } from "../src/normalize/eci-ge2024-detailed-result.js";
@@ -80,4 +81,10 @@ test("checks reject a changed or inconsistent report", () => {
 
   const tie = seat("Kerala", "Idukki", [["X", "INC", 100, 0], ["Y", "CPI(M)", 100, 0]], 5);
   assert.throws(() => parseEciGe2024DetailedResult(workbook(tie), 1), /tie for first place/);
+});
+
+test("a readable name drops an invisible joiner, except in an Indian script", () => {
+  assert.equal(readableName("UPEN\u200dDRA"), "Upendra");
+  assert.equal(readableName("K. D'SOUZA (SMT.)"), "K. D'Souza (Smt.)");
+  assert.equal(readableName("\u0915\u094d\u200d\u0937"), "\u0915\u094d\u200d\u0937");
 });
