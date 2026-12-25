@@ -2,7 +2,9 @@
    small dot from lib/party-colors.ts, with the party's name beside it. Scoped under .ballot so pages move over one at a time. */
 .ballot {
   --b-paper: #f3efe2; --b-sheet: #fffefa; --b-ink: #161616; --b-soft: #3d3b35; --b-rule: #cfc8b4; --b-violet: #4a2bb3; --b-violet-soft: #e7e0fa;
-  /* The "who didn't vote" dots read the site's colour names. */
+  /* People who didn't vote, in a picture. */
+  --b-home: #9a937e;
+  /* Older parts of the page read the site's colour names. */
   --color-you: var(--b-violet); --color-subtle: #8b877a; --color-line-strong: #b9b29c; --color-surface: var(--b-paper);
   color: var(--b-ink); font-variant-numeric: tabular-nums;
   /* Paper from edge to edge, behind a column of any width. */
@@ -74,9 +76,35 @@
 .b-key .line b { font-size: 1.05rem; }
 .b-key .line small { display: block; font-size: .88rem; color: var(--b-soft); }
 .b-key .again { font-size: .85rem; font-weight: 700; color: var(--b-violet); }
+/* The narrowest phones: "Independent" has to fit beside its dot. */
+@media (max-width: 340px) { .b-key .line { font-size: .85rem; } .b-key .line .b-party { gap: 5px; } }
 .b-key[data-state="counting"] { border-style: dashed; background: none; }
 .b-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 24px; padding-bottom: 5px; border-bottom: 2px solid var(--b-ink); font-size: 1.25rem; }
 .b-group span { font-family: var(--font-body-face), sans-serif; font-stretch: 100%; font-weight: 400; font-size: .9rem; }
+
+/* Every seat of a state as one small tile. They are real lists in reading order, and useFlip moves each from where it was. */
+.ballot .b-sub { margin-top: 22px; font-size: 1.45rem; scroll-margin-top: 84px; }
+.b-tiles { --across: 5; max-width: 620px; overflow-anchor: none; }
+@media (min-width: 360px) { .b-tiles[data-many] { --across: 6; } }
+@media (min-width: 640px) { .b-tiles, .b-tiles[data-many] { --across: 10; } }
+.b-tiles .b-group { font-family: var(--ballot-head), sans-serif; font-stretch: 75%; font-weight: 800; margin: 16px 0 6px; padding-bottom: 3px; font-size: 1.2rem; }
+.b-tiles .b-group > :last-child { white-space: nowrap; }
+.b-tiles .b-group .b-party { font: inherit; }
+/* Dense, so the line about a picked seat can follow its tile in the page and still open under that tile's whole row. */
+.b-tiles ul { display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); grid-auto-flow: dense; gap: 4px; }
+.b-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 50px; padding: 3px 5px 4px; background: var(--b-sheet); border: 2px solid var(--b-ink); cursor: pointer; }
+.b-tile input { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); margin: 0; opacity: 0; cursor: pointer; scroll-margin: 84px 0 170px; }
+.b-tile span { font-size: .8rem; line-height: 1.1; color: var(--b-soft); }
+.b-tile b { font: 800 1.08rem/1 var(--ballot-head), sans-serif; font-stretch: 75%; white-space: nowrap; }
+.b-tiles[data-many] .b-tile { padding-inline: 3px; }
+.b-tiles[data-many] .b-tile b:not(.solo) { font-size: 1rem; }
+.b-tile b.solo { margin: auto; font-size: 1.4rem; }
+.b-tile .b-dot { width: 13px; height: 13px; }
+.b-tile:hover { background: var(--b-violet-soft); }
+.b-tile:has(:focus-visible) { outline: 3px solid var(--b-violet); outline-offset: 2px; z-index: 2; }
+.b-tile[data-on], .b-tile[data-on] span { background: var(--b-violet); color: #fff; }
+.b-tiles .about { grid-column: 1 / -1; padding: 8px 10px 4px; background: var(--b-sheet); border: 2px solid var(--b-violet); font-size: .95rem; line-height: 1.45; }
+.b-tiles .about strong { display: block; font: 800 1.3rem/1.15 var(--ballot-head), sans-serif; font-stretch: 75%; }
 
 /* Rows that open: the whole row is the control, with a quiet arrow. Same fields in every row. */
 .b-rows { margin-top: 14px; max-width: 760px; background: var(--b-sheet); border: 2px solid var(--b-ink); }
@@ -123,3 +151,43 @@
 .b-tally dl > div { display: flex; gap: 10px; font-size: .95rem; line-height: 1.6; }
 .b-tally dt { font-weight: 700; min-width: 6.5em; }
 .b-status .b-link { display: flex; margin-bottom: -10px; }
+
+/* On a wide, tall screen the slip stays beside the story, which is longer. 80px clears the site's header. */
+@media (min-width: 768px) and (min-height: 900px) { .b-beside { position: sticky; top: 80px; align-self: start; } }
+
+/* A seat's story: a few pictures in a row, each with its own words. data-wait is set by StoryMotion while a picture is
+   below the screen: it holds the picture before it, and taking it away lets every bar move into place. */
+.b-story { display: grid; gap: 25px; margin-top: 14px; max-width: 480px; }
+.b-story h3 { font-size: 1.35rem; }
+.b-bar-pic { position: relative; height: 12px; margin-top: 3px; overflow: hidden; }
+.b-bar-pic.tall { height: 40px; margin-top: 8px; }
+.b-bar-pic > i { position: absolute; inset: 0; transform-origin: 0 0; background: var(--b-ink); transform: translateX(calc(var(--x) * 100%)) scaleX(var(--w)); transition: transform 1s cubic-bezier(.45, 0, .2, 1), background-color .6s; }
+.b-bar-pic > i[data-tone="home"] { background: var(--b-home); }
+.b-bar-pic > i[data-tone="gap"] { background: var(--b-violet); }
+[data-wait] .b-bar-pic > i, .b-bar-pic[data-wait] > i { transform: translateX(calc(var(--x0) * 100%)) scaleX(var(--w0)); transition: none; }
+.b-bar-pic[data-wait] > i[data-tone="home"] { background: var(--b-ink); }
+.b-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 5px; font-size: .95rem; font-weight: 700; line-height: 1.35; }
+.b-ends > :last-child { text-align: right; }
+.b-choices { display: grid; gap: 7px; margin-top: 10px; }
+.b-choices p, .b-zoom p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .95rem; line-height: 1.25; }
+.b-choices p > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.b-zoom { margin-top: 10px; }
+.b-zoom p + div { margin-top: 3px; }
+.b-zoom div + p { margin-top: 10px; }
+.b-zoom .b-bar-pic > b { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; color: #fff; font: 800 1.6rem/1 var(--ballot-head), sans-serif; font-stretch: 75%; transition: opacity .4s .8s; }
+[data-wait] .b-bar-pic > b { opacity: 0; transition: none; }
+/* A torn left edge: these bars don't start at 0. */
+.b-zoom .b-bar-pic::after { content: ""; position: absolute; inset: 0 auto 0 -1px; width: 8px; background: linear-gradient(45deg, var(--b-paper) 50%, transparent 51%) 0 0 / 8px 8px, linear-gradient(135deg, var(--b-paper) 50%, transparent 51%) 0 0 / 8px 8px; }
+.b-story .b-pair { margin: 10px 0 12px; }
+/* Two areas on one scale: the frame is the bigger number, and the box inside has the frame's own shape. */
+.b-boxes { position: relative; height: 122px; overflow: hidden; background: var(--b-home); }
+.b-boxes[data-more] { background: var(--b-violet); }
+.b-boxes > i { position: absolute; inset: 0; background: var(--b-violet); transform-origin: 0 100%; transform: scale(var(--side)); transition: transform .9s cubic-bezier(.45, 0, .2, 1); }
+.b-boxes[data-more] > i { background: var(--b-home); }
+.b-boxes[data-wait] > i { transform: scale(0); transition: none; }
+@media (prefers-reduced-motion: reduce) { .b-story * { transition: none !important; } }
+@media print {
+  .b-story i { print-color-adjust: exact; }
+  [data-wait] .b-bar-pic > i, .b-bar-pic[data-wait] > i { transform: translateX(calc(var(--x) * 100%)) scaleX(var(--w)); }
+  .b-boxes[data-wait] > i { transform: scale(var(--side)); }
+}

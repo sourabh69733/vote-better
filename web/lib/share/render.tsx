@@ -10,6 +10,9 @@ import { FORMATS, type Deck, type Format } from "./decks";
 // The site's ink, with its lime and violet accents (web/app/globals.css).
 const C = { bg: "#0f2a20", ink: "#ffffff", soft: "#c9d6cf", mint: "#c6f16a", violet: "#c4b2ff", line: "rgba(255,255,255,0.18)", card: "rgba(255,255,255,0.08)" };
 
+// People who didn't vote, in the gap picture. Dark enough beside the violet, light enough on the ink.
+const HOME = "#8d8873";
+
 // Inter for text, Bricolage Grotesque for titles and big numbers, as on the site.
 const DISPLAY = "Bricolage";
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700 | 800; style: "normal" }[]> | undefined;
@@ -139,6 +142,25 @@ function Body({ frame, s }: { frame: Scene; s: number }) {
           {frame.detail ? <div style={{ fontSize: 40 * s, lineHeight: 1.3, color: C.mint, fontWeight: 700 }}>{frame.detail}</div> : null}
         </div>
       );
+    case "gap": {
+      const tones = frame.marginIsMore ? { frame: C.violet, box: HOME } : { frame: HOME, box: C.violet };
+      const figure = (value: string, text: string, color: string) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 * s, width: 440 * s }}>
+          <div style={{ fontSize: (value.length > 6 ? 104 : 128) * s, fontWeight: 800, letterSpacing: -3 * s, lineHeight: 1, color, fontFamily: DISPLAY }}>{value}</div>
+          <div style={{ fontSize: 38 * s, lineHeight: 1.25 }}>{text}</div>
+        </div>
+      );
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 40 * s }}>
+          {kicker}
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 24 * s }}>{figure(frame.margin, frame.decided, C.violet)}{figure(frame.home, frame.didNotVote, C.ink)}</div>
+          <div style={{ display: "flex", alignItems: "flex-end", width: "100%", height: 620 * s, background: tones.frame }}>
+            <div style={{ width: `${frame.side * 100}%`, height: `${frame.side * 100}%`, background: tones.box }} />
+          </div>
+          <div style={{ fontSize: 34 * s, lineHeight: 1.35, color: C.soft }}>{frame.note}</div>
+        </div>
+      );
+    }
     case "list":
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 36 * s }}>

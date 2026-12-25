@@ -1,12 +1,16 @@
 # Status
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
-- 2026-12-24: no code changed and no work is running. The user said "Not now" to hiding, in the live build, the parts that wait on permission or legal review. The three scheduled syncs since the PR #10 merge are green (they skip until hosting is set up).
+- `main` is at da4188f as of 2026-12-25. New work happens on `phase1`, which has everything in `main`.
+- Production readiness: merged into `main` 2026-12-25 (da4188f, [PR #12](https://github.com/sourabh69733/vote-better/pull/12)), CI passed on the PR. Next.js 16.5.3 and `npm audit` at 0, hosted sync skips the undecided Sansad sources, `deploy:check` and `deploy:upload` commands, full export down from 6 minutes to 6 seconds (worker's figure), result checks in the web tests, step by step deploy guide. All 2,570 sitemap pages load on the patched build. Rehearsed on local copies only: nothing has run on real Neon, R2, Vercel or GitHub.
+- Phase 1, better ways to show the data: five prototypes done 2026-12-25 on `claude/phase1-prototypes` (b443e0b to a5ed5b6), looked at on a phone-size screen, not pushed or merged. Comparison is in `docs/architecture/phase1-data-views.md` on that branch. It recommends the scrolling story for seat pages, tiles for state pages, 100 people for home, and 3D nowhere. If the scrolling story is built, its caption must stay in view: it slides behind the picture between steps. The user picked the story, then the tiles, on 2026-12-25.
+- Seat story and state tiles for Goa, Manipur, Punjab and Uttarakhand: done 2026-12-25 on `claude/phase1-build` (6aa4ce2 to 25a9422), reviewed, gate passes, not pushed or merged. The numbers in all 287 seat stories match the raw result files, and all 2,570 sitemap pages load. Not tried on a real phone, Safari, Firefox or a screen reader. JavaScript per page is 150 to 153 KB (worker's figure), still over the 100 KB limit.
+- Data check 2026-12-25: all nine published result files pass (seat counts, vote totals, turnout, rank order, no duplicate addresses). One name in New Delhi 2024 has a hidden character. Data tests: 202 pass, 1 skipped.
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
 - `phase0` merged into `main` 2026-12-17 (7729c91, [PR #1](https://github.com/sourabh69733/vote-better/pull/1)). CI passes on `main`. No site is live yet.
@@ -21,8 +25,10 @@ its own doc, linked from the item.
 - Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
 
 ## Next
+- `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
 - Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
-- GitHub runs the hourly sync only every 3.4 to 6.9 hours (10 scheduled runs, 17 to 20 December 2026). On counting day and nomination deadline days, start runs by hand. `docs/operations/deploy.md` still says hourly and needs correcting.
+- GitHub runs the hourly sync only every 3 to 7 hours. On counting day and nomination deadline days, start runs by hand. Whether ECI's site accepts GitHub's servers is not known until the first hosted run.
+- Jaipur Form 21E: the Rajasthan site now returns an error page instead of the PDF (worker's finding), so this source runs only when named.
 - Kerala's May 2026 `resultsUrl` in `web/records/elections.ts` is reported dead, because ECI took the page down.
 - CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
 - Trinamool: both factions are grey while ECI decides who keeps the name. The Supreme Court has given it four months (exact start date not checked). Revisit the colour after the ruling.
@@ -35,6 +41,10 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build, and the rights pages show too. The user chose on 2026-12-24 not to hide them for now, so they go public if the site goes live before they are cleared.
 
 ## Need you
+- Merge `claude/phase1-build` into `phase1`, and then `main`?
+- Hold MPLADS works (`mospi-mplads-works`) back from the hosted sync until its reuse terms are confirmed? As it stands, the first hosted run collects it and puts it in the public data pull request.
+- Vercel plan: the free one allows about 70,000 first visits a month and can't be topped up. Pro is $20 a month. Decide before counting day.
+- When setting up hosting: let GitHub Actions open pull requests, and protect `main` with the three checks. Both are off now.
 - Give a public contact email. Without one, the only way to report a mistake is a public GitHub issue, which needs an account.
 - Choose error monitoring and visitor counts, or neither. The privacy page has to change with it.
 - Find a fluent Hindi reader to check the draft Hindi before any Hindi page ships.
@@ -50,9 +60,9 @@ its own doc, linked from the item.
 - Archive three sessions: local_1c5a60e8 (finished), local_797feb56 (Side chat, stale) and local_9369b308 (New session, stale)?
 
 ## Sessions
-- local_60e1bdf9: vote-better manager (this note), idle.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged, idle.
-- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged, idle.
+- local_60e1bdf9: vote-better manager (this note), working.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles built, idle.
+- local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
 - local_797feb56: Side chat, idle since 2026-11-01, stale.

@@ -68,6 +68,26 @@ export default function Scene({ scene, color, onClose }: { scene: SceneData; col
           )}
         </Frame>
       );
+    case "gap": {
+      const [frame, box] = scene.marginIsMore ? ["#cdb8ff", "#8d8873"] : ["#8d8873", "#cdb8ff"];
+      return (
+        <Frame>
+          <Kicker>{scene.kicker}</Kicker>
+          <dl className={`mt-4 grid grid-cols-2 gap-4 ${enter}`} style={step(1)}>
+            {[[scene.margin, scene.decided, "#cdb8ff"], [scene.home, scene.didNotVote, undefined]].map(([value, text, tone]) => (
+              <div key={text} className="flex flex-col-reverse justify-end">
+                <dt className="mt-1 text-[15px] leading-snug text-white/85">{text}</dt>
+                <dd className="text-[2.6rem] font-semibold leading-none tracking-[-0.03em] tabular-nums" style={{ color: tone }}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6 flex h-[min(14rem,24svh)] items-end" style={{ background: frame }} aria-hidden="true">
+            <div className="origin-bottom-left animate-[popIn_.7s_ease-out_both] motion-reduce:animate-none" style={{ animationDelay: "500ms", width: `${scene.side * 100}%`, height: `${scene.side * 100}%`, background: box }} />
+          </div>
+          <p className={`mt-4 text-sm leading-5 text-white/70 ${enter}`} style={step(4)}>{scene.note}</p>
+        </Frame>
+      );
+    }
     case "money":
       return (
         <Frame>
