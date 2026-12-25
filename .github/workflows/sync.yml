@@ -95,7 +95,7 @@ jobs:
             echo
             echo "**Sources run**"
             echo '```'
-            grep -E '^(▶|  (succeeded|partial|failed):)|^Nothing is due' "$RUNNER_TEMP/sync.log" || echo "(no sync output)"
+            grep -E '^(▶|  (succeeded|partial|failed):)|^Skipped|^Nothing is due' "$RUNNER_TEMP/sync.log" || echo "(no sync output)"
             echo '```'
             echo "**Export**"
             echo '```'

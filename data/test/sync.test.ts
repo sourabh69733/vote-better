@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
 import { registry, validateRegistry, type SourceDefinition } from "../src/registry.js";
-import { backoffMs, inDependencyOrder, isDue, lastRuns, openCountingWindows, openPollWindows, runSource } from "../src/sync.js";
+import { backoffMs, heldInCloud, inDependencyOrder, isDue, lastRuns, openCountingWindows, openPollWindows, runSource } from "../src/sync.js";
 import { createTestPool, prepareTestDatabase } from "./db.js";
 
 const pool = createTestPool();
@@ -32,6 +32,13 @@ test("a source is due until it completes, then again after its interval", () => 
   assert.equal(isDue({ refreshDays: 1, onRequestOnly: true }, undefined, now), false);
   assert.equal(isDue({ refreshDays: 7, localOnly: true }, undefined, now, new Set(), false), true, "a local-only source is due on a local machine");
   assert.equal(isDue({ refreshDays: 7, localOnly: true }, undefined, now, new Set(), true), false, "and skipped in the cloud job");
+});
+
+test("the cloud job leaves out every source whose reuse is undecided; a local run does not", () => {
+  const held = registry.filter((source) => heldInCloud(source, true)).map((source) => source.id);
+  for (const id of ["sansad-ls-members", "sansad-ls-biographies", "sansad-ls-questions", "sansad-ls-debates"]) assert.ok(held.includes(id), `${id} waits for a decision`);
+  assert.ok(!held.includes("eci-ge2024-results"));
+  assert.deepEqual(registry.filter((source) => heldInCloud(source, false)), []);
 });
 
 test("an election's sources are checked every few hours from its announcement to its last poll day", () => {

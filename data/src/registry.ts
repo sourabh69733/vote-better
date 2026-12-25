@@ -34,7 +34,7 @@ import { CivicStore } from "./store.js";
 export type ReuseStatus =
   | "open-licence"        // published under an open licence that allows reuse
   | "to-confirm"          // government publication; the site's reuse policy still needs checking
-  | "under-review"        // reuse is undecided; keep output local
+  | "under-review"        // reuse is undecided; keep output local, and skip it in the scheduled cloud job
   | "restricted";         // do not collect automatically
 
 export interface RunContext {

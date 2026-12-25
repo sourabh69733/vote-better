@@ -56,6 +56,12 @@ export function openPollWindows(calendar: readonly CalendarElection[], now = new
     .map((election) => election.id));
 }
 
+// The scheduled cloud job puts what it collects in a pull request against a public repository, so it leaves out
+// every source whose reuse is still undecided, even when named. Local runs still collect them as drafts.
+export function heldInCloud(source: Pick<SourceDefinition, "reuse">, inCloud = process.env.GITHUB_ACTIONS === "true"): boolean {
+  return inCloud && source.reuse.status === "under-review";
+}
+
 const COUNTING_STARTS = "T08:00:00+05:30";
 
 // Elections whose votes are being counted, from 8 am on counting day, when counting starts everywhere, to the
@@ -173,7 +179,7 @@ async function main(args: string[]): Promise<void> {
     const calendar = await loadCalendar();
     const windows = openPollWindows(calendar);
     const counting = openCountingWindows(calendar);
-    const due = (source: SourceDefinition) => isDue(source, runs.get(source.id), new Date(), windows, undefined, counting);
+    const due = (source: SourceDefinition) => !heldInCloud(source) && isDue(source, runs.get(source.id), new Date(), windows, undefined, counting);
     const dryRun = args.includes("--dry-run");
     const names = args.filter((arg) => !arg.startsWith("--"));
 
@@ -192,9 +198,12 @@ async function main(args: string[]): Promise<void> {
 
     const unknown = names.filter((name) => !registry.some((source) => source.id === name));
     if (unknown.length) throw new Error(`unknown source: ${unknown.join(", ")}`);
-    const selected = names.length
+    // Local-only and on-request sources are never due in the cloud job, so they need no line here.
+    const held = registry.filter((source) => heldInCloud(source) && (names.length ? names.includes(source.id) : !source.localOnly && !source.onRequestOnly));
+    if (held.length) process.stdout.write(`Skipped, reuse not decided yet: ${held.map((source) => source.id).join(", ")}\n`);
+    const selected = (names.length
       ? registry.filter((source) => names.includes(source.id))
-      : registry.filter(due);
+      : registry.filter(due)).filter((source) => !held.includes(source));
     const ordered = inDependencyOrder(selected, registry);
     if (!ordered.length) { process.stdout.write("Nothing is due.\n"); return; }
 
