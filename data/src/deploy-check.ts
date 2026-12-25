@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import pg from "pg";
 
+import { bucketConfig } from "./blob-store.js";
 import { ECI_GE2024_REFERENCES } from "./import-eci-2024.js";
 import { ECI_HISTORY } from "./import-eci-history.js";
 import { migrationFiles } from "./migrate.js";
@@ -216,7 +217,7 @@ export function checkEndpoint(env: Env): Check {
 
 // Settings carry the names of the GitHub secrets, so one list serves both places.
 export const bucketClient = (env: Env) => new S3Client({
-  region: "auto", endpoint: env.BLOB_ENDPOINT!.trim(), maxAttempts: 2,
+  ...bucketConfig(env.BLOB_ENDPOINT!.trim()), maxAttempts: 2,
   credentials: { accessKeyId: env.BLOB_ACCESS_KEY_ID!.trim(), secretAccessKey: env.BLOB_SECRET_ACCESS_KEY!.trim() },
 });
 

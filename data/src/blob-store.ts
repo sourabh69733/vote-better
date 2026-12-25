@@ -1,4 +1,4 @@
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client, type S3ClientConfig } from "@aws-sdk/client-s3";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -77,6 +77,11 @@ export class S3BlobStore implements BlobStore {
   }
 }
 
+// The SDK adds a CRC32 checksum to every upload by default, and Cloudflare's list of what R2 supports leaves that
+// out for whole objects. Every file is checked against its own SHA-256 name when it is read, so nothing is lost.
+export const bucketConfig = (endpoint: string): S3ClientConfig =>
+  ({ region: "auto", endpoint, requestChecksumCalculation: "WHEN_REQUIRED", responseChecksumValidation: "WHEN_REQUIRED" });
+
 let client: S3Client | undefined;
 
 // Where a source keeps its raw files, relative to data/raw. With BLOB_BUCKET set they also go to
@@ -85,6 +90,6 @@ export function openBlobStore(prefix: string, env: NodeJS.ProcessEnv = process.e
   const directory = fileURLToPath(new URL(`../raw/${prefix}`, import.meta.url));
   if (!env.BLOB_BUCKET) return new LocalBlobStore(directory);
   if (!env.BLOB_ENDPOINT) throw new Error("BLOB_BUCKET is set but BLOB_ENDPOINT is not");
-  client ??= new S3Client({ region: "auto", endpoint: env.BLOB_ENDPOINT });
+  client ??= new S3Client(bucketConfig(env.BLOB_ENDPOINT));
   return new S3BlobStore(client, env.BLOB_BUCKET, prefix.endsWith("/") ? prefix : `${prefix}/`, directory);
 }
