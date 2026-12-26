@@ -4,8 +4,9 @@ import ReportLink from "@/components/ReportLink";
 import SiteNav from "@/components/SiteNav";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
-import { DESCRIPTION, SITE_URL } from "@/lib/site";
+import { DESCRIPTION, MARK_CHECK, SITE_URL } from "@/lib/site";
 import "./globals.css";
+import "@/components/site.css";
 
 // Bricolage Grotesque for headings and big numbers, Plus Jakarta Sans for reading.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", axes: ["opsz"] });
@@ -23,9 +24,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#f7f6f0" };
-
-const footerLink = "inline-flex min-h-11 items-center text-sm font-semibold text-link hover:underline";
+export const viewport: Viewport = { themeColor: "#f3efe2" };
 
 export default function RootLayout({
   children,
@@ -37,13 +36,14 @@ export default function RootLayout({
     <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-canvas text-ink font-sans">
         {/* Header */}
-        <header className="sticky top-0 z-50 border-b border-line bg-canvas/90 backdrop-blur-md">
-          <div className="relative mx-auto flex h-16 w-full sm:h-[72px] max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5 group">
-              <span className="grid h-9 w-9 -rotate-6 place-items-center rounded-xl bg-ink text-xl font-black text-pop transition-transform group-hover:rotate-0" aria-hidden="true">✓</span>
-              <span className="font-display whitespace-nowrap text-xl font-bold tracking-[-0.025em] text-ink">
-                Vote Better
-              </span>
+        <header className="site site-head">
+          <div className="site-in">
+            <Link href="/" className="site-name">
+              <svg viewBox="0 0 64 64" className="site-mark" aria-hidden="true">
+                <rect width="64" height="64" fill="currentColor" />
+                <path d={MARK_CHECK} transform="translate(11.52 11.52) scale(1.7067)" fill="none" stroke="var(--b-sheet)" strokeWidth="3.6" />
+              </svg>
+              Vote Better
             </Link>
             <SiteNav links={[
               { href: "/seats", label: "Seats" },
@@ -62,13 +62,13 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
 
         {/* Footer */}
-        <footer className="mt-10 border-t border-line py-7">
-          <div className="mx-auto w-full max-w-[1320px] px-4 text-xs text-subtle sm:px-6 lg:px-8">
+        <footer className="site site-foot">
+          <div className="site-in">
             <p>Open source · Not affiliated with any political party</p>
-            <nav aria-label="About this site" className="mt-1 flex flex-wrap gap-x-6">
-              <Link href="/about" className={footerLink}>Data sources</Link>
-              <ReportLink className={footerLink}>Contact and corrections</ReportLink>
-              <Link href="/privacy" className={footerLink}>Privacy</Link>
+            <nav aria-label="About this site">
+              <Link href="/about">Data sources</Link>
+              <ReportLink>Contact and corrections</ReportLink>
+              <Link href="/privacy">Privacy</Link>
             </nav>
           </div>
         </footer>

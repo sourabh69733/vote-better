@@ -63,9 +63,10 @@ html {
   color-scheme: light;
 }
 
-/* The Ballot colours, for the pages and for the story player, which is drawn outside them at the end of the body.
-   They are here because a file of their own would tie the Ballot title face to every page with a story. */
-.ballot, .story {
+/* The Ballot colours, for the pages, for the site's header and footer, and for the story player, which is drawn outside
+   them at the end of the body. They are here because a file of their own would tie the Ballot title face to every page
+   with a story. */
+.ballot, .site, .story {
   --b-paper: #f3efe2; --b-sheet: #fffefa; --b-ink: #161616; --b-soft: #3d3b35; --b-rule: #cfc8b4; --b-violet: #4a2bb3; --b-violet-soft: #e7e0fa;
   /* People who didn't vote, in a picture. */
   --b-home: #9a937e;
