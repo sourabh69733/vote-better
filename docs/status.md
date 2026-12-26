@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
@@ -10,6 +10,7 @@ its own doc, linked from the item.
 - Production readiness: merged into `main` 2026-12-25 (da4188f, [PR #12](https://github.com/sourabh69733/vote-better/pull/12)), CI passed on the PR. Next.js 16.5.3 and `npm audit` at 0, hosted sync skips the undecided Sansad sources, `deploy:check` and `deploy:upload` commands, full export down from 6 minutes to 6 seconds (worker's figure), result checks in the web tests, step by step deploy guide. All 2,570 sitemap pages load on the patched build. Rehearsed on local copies only: nothing has run on real Neon, R2, Vercel or GitHub.
 - Phase 1, better ways to show the data: five prototypes done 2026-12-25, now on `main` under `/mockups`, which returns 404 in a production build. Comparison: [phase1-data-views.md](architecture/phase1-data-views.md). It recommends the scrolling story for seat pages, tiles for state pages, 100 people for home, and 3D nowhere. The user picked the story, then the tiles, on 2026-12-25. Both are merged; the rest is not started.
 - Seat story and state tiles for Goa, Manipur, Punjab and Uttarakhand: merged into `main` 2026-12-25 (547cab2, [PR #13](https://github.com/sourabh69733/vote-better/pull/13)), CI passed on the PR. The numbers in all 287 seat stories match the raw result files, and all 2,570 sitemap pages load. Not tried on a real phone, Safari, Firefox or a screen reader. JavaScript per page is 150 to 153 KB (worker's figure), still over the 100 KB limit.
+- Share cards in the Ballot look (share images, link previews, story player): started 2026-12-26 on `claude/ballot-share`, by local_f3e6cfa2.
 - Data check 2026-12-25: all nine published result files pass (seat counts, vote totals, turnout, rank order, no duplicate addresses). One name in New Delhi 2024 has a hidden character. Data tests: 202 pass, 1 skipped.
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
@@ -26,7 +27,8 @@ its own doc, linked from the item.
 
 ## Next
 - `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
-- Seat share images still use the old dark green look, so they don't match the Ballot pages (share images are one of the Ballot steps not started). Punjab's state page is about 12 phone screens long, because the seat list is still below the tiles.
+- MPLADS works stay on in the hosted sync: the user chose this on 2026-12-25, with MoSPI's reuse terms still unconfirmed. The new figures go public only when the data pull request is merged. The deploy guide says so in 0377263 on `claude/production-ready`, not merged yet.
+- Punjab's state page is about 12 phone screens long, because the seat list is still below the tiles.
 - Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
 - GitHub runs the hourly sync only every 3 to 7 hours. On counting day and nomination deadline days, start runs by hand. Whether ECI's site accepts GitHub's servers is not known until the first hosted run.
 - Jaipur Form 21E: the Rajasthan site now returns an error page instead of the PDF (worker's finding), so this source runs only when named.
@@ -42,7 +44,6 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build, and the rights pages show too. The user chose on 2026-12-24 not to hide them for now, so they go public if the site goes live before they are cleared.
 
 ## Need you
-- Hold MPLADS works (`mospi-mplads-works`) back from the hosted sync until its reuse terms are confirmed? As it stands, the first hosted run collects it and puts it in the public data pull request.
 - Vercel plan: the free one allows about 70,000 first visits a month and can't be topped up. Pro is $20 a month. Decide before counting day.
 - When setting up hosting: let GitHub Actions open pull requests, and protect `main` with the three checks. Both are off now.
 - Give a public contact email. Without one, the only way to report a mistake is a public GitHub issue, which needs an account.
@@ -61,7 +62,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged, idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look, working.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
