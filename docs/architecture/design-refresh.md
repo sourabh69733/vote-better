@@ -211,7 +211,7 @@ Each step can ship alone, and old and new pages can sit together.
 | 4 | **Built.** The Board is removed |
 | 5 | 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
 | 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
-| 7 | Home: state, then seat, then the slip |
+| 7 | **Built, [see below](#the-home-page).** Home: state, then seat, then the seat as 100 people |
 | 8 | **Share images built, see below.** Still open: ink marks in place of quests. The 48 hour pause is unchanged |
 | 9 | Lok Sabha pages, profiles and the rest. Archivo (90 KB) then replaces Bricolage Grotesque (77 KB); until then a page in the new look may load both |
 | 10 | Uttar Pradesh, with its 80 Lok Sabha areas closed and search on top. Hindi, after a fluent reader has checked the words |
@@ -245,6 +245,24 @@ The share images, the link previews and the story player now use the Ballot look
 - **Two traps with `next/font`.** A second `Archivo()` call that shares any file with the Ballot pages makes Turbopack preload the 90 KB face on every profile, or fetch it twice on a seat page. So the player takes the face from the page if it is there, and loads `web/components/story/face.ts` if not. For the same reason the Ballot colours are in `app/globals.css`.
 
 `npm run share-images -- all` draws every frame and link preview from the real records and reports any that fail, or that touch the progress bars, the footer, the margins or the areas Instagram covers. Give it a deck address to draw only some.
+
+## The home page
+
+![Before and after on a phone, and after a seat is picked](design-refresh/home-phone-before-after.jpg)
+
+![Before and after on a wide screen](design-refresh/home-desktop-before-after.jpg)
+
+Home now starts with something to do: pick a state, pick a seat, and see how it voted as 100 people, without leaving the page.
+
+- **The example.** Before anyone picks, the page shows the closest result, in votes, among the states that vote next. It leaves out seats that voted again and never looks at the party. Today that is Wabgai in Manipur, 50 votes. A state on its own shows its own closest seat. Both say "An example". The rule is `closestSeat` in `web/lib/home-seat.ts`.
+- **The picture.** Twenty figures to a row, in five groups. The winning gap is violet and to scale, so a gap smaller than one figure lights only part of one. When the groups look level and the votes were not, as in Ponda, the words say so. When the seat changes, each figure walks to its new place, in under a second.
+- **Seats without a picture** (unopposed, or no voter list on record) keep the winner and say what is missing. No seat that can be picked today is one of these.
+- **The seats** come from `/home/seats/<election>`, one file per state, made at build time and fetched when that state is picked: 3 KB for Goa, 27 KB for Uttar Pradesh.
+- **The address** is the only place the pick is kept: `/?state=goa&seat=21-ponda`. One small inline script holds the example back when a link names another seat. Without it, a slow phone showed the wrong seat for about six seconds. It stores and sends nothing.
+- **Without JavaScript** the example shows, the states are links to their pages, and the box searches every seat.
+- **JavaScript** loaded on arrival, measured in Chrome: 155.7 KB on a phone (was 158.3) and 167.5 KB on a wide screen (was 170.1). The page's own scripts grew by 5.1 KB, to 148.6 KB. The total is lower because the links in the page no longer load the pages behind them ahead of time.
+
+Cut: the green hero with its two tilted story cards, the coloured bars of seats won on each state, the "Try" searches, the Lok Sabha block with four big numbers (now one sentence), the coloured learning cards and the icons beside the promises.
 
 ## What was built for B
 
