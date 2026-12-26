@@ -1,14 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import type { Story } from "@/lib/scenes";
 import Scene from "./Scene";
+import "./story.css";
+
 
 const SCENE_MS = 4500;
 
+// `font` is the font family of the Ballot titles.
 // Plays a story: full screen on phones, a centred card on larger screens.
 // Tap right or left, hold to pause, swipe down or press Escape to close.
-export default function StoryPlayer({ story, onClose }: { story: Story; onClose: () => void }) {
+export default function StoryPlayer({ story, font, onClose }: { story: Story; font: string; onClose: () => void }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -85,9 +88,8 @@ export default function StoryPlayer({ story, onClose }: { story: Story; onClose:
   const scene = story.scenes[index];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07120d]/80 backdrop-blur-sm sm:p-6" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous scene"
-        className="mr-4 hidden h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20 disabled:opacity-30 sm:grid">‹</button>
+    <div className="story-back" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous scene">‹</button>
 
       <div
         ref={dialog}
@@ -98,32 +100,31 @@ export default function StoryPlayer({ story, onClose }: { story: Story; onClose:
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => { clearTimeout(holdTimer.current); press.current = null; setPaused(false); }}
-        className="relative flex h-full w-full touch-none select-none flex-col overflow-hidden bg-ink text-white outline-none sm:h-[min(760px,92vh)] sm:w-[min(430px,92vw)] sm:rounded-[28px] sm:shadow-2xl"
+        className="story"
+        style={{ "--ballot-head": font } as CSSProperties}
       >
-        <div className="absolute inset-x-0 top-0 h-1" style={{ background: story.color }} aria-hidden="true" />
-        <div className="relative z-10 flex gap-1 px-4 pt-4">
+        <div className="bars">
           {story.scenes.map((item, position) => (
-            <span key={`${item.kind}-${position}`} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
-              <span className="block h-full bg-white" style={{ width: `${position < index ? 100 : position === index ? progress * 100 : 0}%` }} />
-            </span>
+            <span key={`${item.kind}-${position}`}><i style={{ width: `${position < index ? 100 : position === index ? progress * 100 : 0}%` }} /></span>
           ))}
         </div>
-        <div className="relative z-10 flex items-center justify-between px-4 pt-3 text-sm">
-          <span className="font-semibold text-white/80">{story.name}</span>
-          <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play" : "Pause"} className="grid h-9 w-9 place-items-center rounded-full text-white/80 hover:bg-white/10">{paused ? "▶" : "❚❚"}</button>
-            <button type="button" onClick={onClose} aria-label="Close story" className="grid h-9 w-9 place-items-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button>
+        <div className="top">
+          <span>{story.name}</span>
+          <div className="flex shrink-0">
+            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play" : "Pause"}>{paused ? "▶" : "❚❚"}</button>
+            <button type="button" onClick={onClose} aria-label="Close story">×</button>
           </div>
         </div>
-        <div className="relative flex-1" aria-live="polite">
-          <Scene key={index} scene={scene} color={story.color} onClose={onClose} />
+        <div className="view" aria-live="polite">
+          <Scene key={index} scene={scene} onClose={onClose} />
         </div>
-        {scene.source && <p className="relative z-10 px-7 pb-2 text-center text-xs leading-4 text-white/60">Source: {scene.source}</p>}
-        <p className="relative z-10 pb-4 text-center text-xs text-white/45">{index + 1} of {story.scenes.length} · tap to continue</p>
+        <div className="foot">
+          {scene.source && <p>Source: {scene.source}</p>}
+          <p>{index + 1} of {story.scenes.length} · tap to continue</p>
+        </div>
       </div>
 
-      <button type="button" onClick={() => go(index + 1)} disabled={index === last} aria-label="Next scene"
-        className="ml-4 hidden h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20 disabled:opacity-30 sm:grid">›</button>
+      <button type="button" onClick={() => go(index + 1)} disabled={index === last} aria-label="Next scene">›</button>
     </div>
   );
 }

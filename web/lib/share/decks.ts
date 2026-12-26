@@ -63,8 +63,6 @@ const chamber = (id: ResultElectionId) => ELECTION_INFO[id].body === "lok-sabha"
 
 const pagePath = (id: ResultElectionId, seat: ResultSeat) => id === "lok-sabha-2024" ? `/seats/${seat.stateSlug}/${seat.slug}` : `/elections/${id}/${seat.stateSlug}/${seat.slug}`;
 
-const BRAND = "#1e6b4d";
-
 // The seat page's last picture: the votes that decided the seat, beside the people who didn't vote. Only for the states
 // whose seat pages show it, and not for a tie, where there is no gap to draw. An image travels without its page, so it
 // carries the note on voter lists, and says so when the seat has voted again since.
@@ -145,7 +143,7 @@ function seatDeck(id: ResultElectionId, stateSlug: string, seatSlug: string): De
   const rank = rankLine(results, seat);
   const marginText = winner.margin === null ? "" : ` by ${formatNumber(winner.margin)} votes`;
   return {
-    key: `seat/${id}/${seat.stateSlug}/${seat.slug}`, template: "seat", title: `${seat.name}, ${label}`, link: pagePath(id, seat), name: seat.name, color: partyColor(winner.party), scenes,
+    key: `seat/${id}/${seat.stateSlug}/${seat.slug}`, template: "seat", title: `${seat.name}, ${label}`, link: pagePath(id, seat), name: seat.name, scenes,
     caption: {
       en: `${seat.name}, ${label}: ${winner.name} (${winner.party}) won${winner.how === "unopposed" ? " unopposed" : marginText}.${rank ? ` ${rank}` : ""}${share !== null ? ` Turnout was ${share.toFixed(1)}%.` : ""} How close was your seat? Check it yourself on Vote Better. Every number is from the Election Commission of India.`,
       hi: `${seat.name}, ${label}: ${winner.name} (${winner.party}) ne${winner.margin === null ? " bina muqable ke" : ` ${formatNumber(winner.margin)} votes se`} jeet haasil ki.${share !== null ? ` Turnout ${share.toFixed(1)}% raha.` : ""} Aapki seat kitni close thi? Vote Better par khud check karo. Saare numbers Election Commission of India se.`,
@@ -173,7 +171,7 @@ function quizDeck(id: ResultElectionId, stateSlug: string, seatSlug: string): De
   const source = resultSource(results, seat);
   const rank = rankLine(results, seat);
   return {
-    key: `quiz/${id}/${seat.stateSlug}/${seat.slug}`, template: "quiz", title: `Guess the margin: ${seat.name}, ${year}`, link: pagePath(id, seat), name: seat.name, color: partyColor(winner.party),
+    key: `quiz/${id}/${seat.stateSlug}/${seat.slug}`, template: "quiz", title: `Guess the margin: ${seat.name}, ${year}`, link: pagePath(id, seat), name: seat.name,
     scenes: [
       { kind: "quiz", kicker: "GUESS THE MARGIN", question: `${seat.name}, ${seat.state}. ${ELECTION_INFO[id].label}. How many votes decided it?`, options: quizOptions(winner.margin), hint: "Answer on the next slide" },
       { kind: "big", kicker: "THE ANSWER", value: formatNumber(winner.margin), unit: "votes", highlight: true, source,
@@ -198,7 +196,7 @@ function closestDeck(id: ResultElectionId, stateSlug: string): Deck | null {
   const year = yearOf(id);
   const max = top.at(-1)!.margin;
   return {
-    key: `closest/${id}/${stateSlug}`, template: "closest", title: `Closest fights in ${state}, ${year}`, link: `/elections/${id}`, name: state, color: BRAND,
+    key: `closest/${id}/${stateSlug}`, template: "closest", title: `Closest fights in ${state}, ${year}`, link: `/elections/${id}`, name: state,
     scenes: [
       { kind: "list", kicker: kickerOf(id, state), title: `The ${top.length} closest fights`, note: "Winning margin in votes", source: resultSource(results),
         rows: top.map(({ seat, margin }) => {
@@ -235,7 +233,7 @@ export function upcomingDeck(election: Election, today = todayIso()): Deck | nul
   const share = stateTurnout(results, results.seats[0].stateSlug);
   const when = election.polls.length ? `Polling from ${formatDay(election.polls[0].date)}` : election.termEndsOn ? `The house's term ends ${formatDay(election.termEndsOn)}` : "Dates not announced yet";
   return {
-    key: `upcoming/${election.id}`, template: "upcoming", title: `${state} votes in ${nextYear}`, link: `/elections/${election.id}`, name: state, color: BRAND,
+    key: `upcoming/${election.id}`, template: "upcoming", title: `${state} votes in ${nextYear}`, link: `/elections/${election.id}`, name: state,
     scenes: [
       { kind: "cover", kicker: `${state.toUpperCase()} · ${formatNumber(total)} SEATS`, title: `${state} votes in ${nextYear}`, subtitle: `${when}. Here is what happened last time.`, source: listOf(termSources([election])) || "Election Commission of India" },
       { kind: "list", kicker: `${state.toUpperCase()} ASSEMBLY ${year}`, title: `Who won in ${year}`, note: `Seats won, and share of the vote (NOTA counted in the total)`, source,
@@ -272,7 +270,7 @@ export function ballotDeck(election: Election, nominations: Pick<Nominations, "c
   const frames = Array.from({ length: count }, (_, index) => ballot.slice(Math.round((index * ballot.length) / count), Math.round(((index + 1) * ballot.length) / count)));
   const year = (poll ?? election.polls[0])?.date.slice(0, 4);
   return {
-    key: `ballot/${election.id}/${seat.stateSlug}/${seat.slug}`, template: "ballot", title: `On the ballot: ${name}`, link: nominationSeatHref(election.id, seat), name, color: BRAND,
+    key: `ballot/${election.id}/${seat.stateSlug}/${seat.slug}`, template: "ballot", title: `On the ballot: ${name}`, link: nominationSeatHref(election.id, seat), name,
     scenes: [
       { kind: "cover", kicker: voting ? `${seat.state} · Voting ${voting}` : seat.state, title: name, subtitle: `Who is on the ballot? All ${ballot.length} candidates, in ballot order.`, source },
       ...frames.map((rows): Scene => ({
@@ -293,7 +291,7 @@ const MP_SOURCE = "Constitution of India, Articles 75, 107 and 113 · MPLADS gui
 
 function mpRoleDeck(): Deck {
   return {
-    key: "mp-role", template: "mp-role", title: "What does an MP actually do?", link: "/constitution", name: "Vote Better", color: BRAND,
+    key: "mp-role", template: "mp-role", title: "What does an MP actually do?", link: "/constitution", name: "Vote Better",
     scenes: [
       { kind: "cover", kicker: "EXPLAINED", title: "What does an MP actually do?", subtitle: "Four jobs, from the Constitution", source: MP_SOURCE },
       { kind: "points", kicker: "THE JOB · 1 OF 2", title: "In Parliament", source: MP_SOURCE, points: [
@@ -318,7 +316,7 @@ const VOTER_SOURCE = "Election Commission of India · CEO Delhi press release, 1
 
 function firstTimeVoterDeck(): Deck {
   return {
-    key: "first-time-voter", template: "first-time-voter", title: "Voting for the first time?", link: "/elections", name: "Vote Better", color: BRAND,
+    key: "first-time-voter", template: "first-time-voter", title: "Voting for the first time?", link: "/elections", name: "Vote Better",
     scenes: [
       { kind: "cover", kicker: "FIRST-TIME VOTER", title: "Voting for the first time?", subtitle: "Three things to do before poll day", source: VOTER_SOURCE },
       { kind: "points", kicker: "STEP 1 AND 2", title: "Get on the roll", source: VOTER_SOURCE, points: [
@@ -354,7 +352,7 @@ function repsDeck(stateSlug: string, seatSlug: string): Deck | null {
   const source = `Election Commission of India: Lok Sabha 2024, ${ELECTION_INFO[mla.id].label}`;
   return {
     key: `reps/${stateSlug}/${seatSlug}`, template: "reps", title: `My representatives: ${mla.seat.name}`, link: seatHref(mla.seat, mla.id),
-    name: mla.seat.name, color: partyColor(mlaWinner.party),
+    name: mla.seat.name,
     scenes: [
       { kind: "cover", kicker: `MY AREA · ${mla.seat.state.toUpperCase()}`, title: "I know who represents me", subtitle: `${mla.seat.name}, in ${pcSeat.name}`, source },
       { kind: "points", kicker: "MY REPRESENTATIVES", title: "Three people, three jobs", source, points: [

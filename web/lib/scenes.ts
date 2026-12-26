@@ -26,8 +26,6 @@ export type SceneKind = Scene["kind"];
 
 export interface Story {
   name: string;
-  // Accent colour, usually the party colour of the person the story is about.
-  color: string;
   scenes: Scene[];
 }
 
