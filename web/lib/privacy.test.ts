@@ -10,7 +10,9 @@ test("the code stores and sends only what the privacy page says", () => {
   assert.ok(files.length > 100);
   const using = (pattern: RegExp) => files.filter((name) => pattern.test(readFileSync(name, "utf8")));
   assert.deepEqual(using(/localStorage\./), ["lib/quests.ts"]);
-  assert.deepEqual(using(/sessionStorage|indexedDB|document\.cookie|next\/headers|sendBeacon|serviceWorker|geolocation|<iframe|<script|next\/script/), []);
-  // The share kit fetches its own pictures; nothing else in the browser asks for anything.
-  assert.deepEqual(using(/\bfetch\(|XMLHttpRequest|new WebSocket|EventSource/), ["components/share/ShareKit.tsx"]);
+  // The home page's one inline script holds back the example seat when a link names another. It stores and sends nothing.
+  assert.deepEqual(using(/sessionStorage|indexedDB|document\.cookie|next\/headers|sendBeacon|serviceWorker|geolocation|<iframe|<script|next\/script/), ["components/home/SeatFinder.tsx"]);
+  // The home page fetches a picked state's results from this site, and the share kit its own pictures. Nothing else in
+  // the browser asks for anything.
+  assert.deepEqual(using(/\bfetch\(|XMLHttpRequest|new WebSocket|EventSource/).sort(), ["components/home/SeatFinder.tsx", "components/share/ShareKit.tsx"]);
 });
