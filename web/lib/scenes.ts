@@ -11,7 +11,8 @@ export type Scene = { source?: string } & (
   | { kind: "gap"; kicker: string; margin: string; decided: string; home: string; didNotVote: string; side: number; marginIsMore: boolean; note: string }
   | { kind: "money"; kicker: string; title: string; assets?: string; liabilities?: string; assetShare?: number; cases?: number }
   | { kind: "work"; kicker: string; title: string; questions?: number; debates?: number; topics: { name: string; width: number }[] }
-  | { kind: "list"; kicker: string; title: string; note?: string; rows: { label: string; detail: string; value: string; width: number; color: string }[] }
+  | { kind: "list"; kicker: string; title: string; note?: string; // The dot in a party's colour sits beside its name: in the detail, or in the label when `dot` says so.
+    rows: { label: string; detail: string; value: string; width: number; color: string; dot?: "label" }[] }
   // The candidates on one ballot, in ballot order. Every row has the same fields and the same look: no colours, photos or figures.
   | { kind: "ballot"; kicker: string; title: string; rows: { number: number; name: string; party: string }[] }
   | { kind: "timeline"; kicker: string; title: string; items: { when: string; text: string }[] }
@@ -30,9 +31,27 @@ export interface Story {
   scenes: Scene[];
 }
 
-// The size for a cover title, so a long one-word seat name such as Thattanchavady stays inside the frame.
-// `width` is the room in the same unit as `size`; a letter takes about 0.56 of the type size.
+// How wide a line of the condensed title face is, in the type's own size. Rounded up for each kind of letter, so a
+// title sized with it stays inside its frame.
+const WIDE: readonly (readonly [RegExp, number])[] = [[/[MW%@]/, 0.8], [/[mw]/, 0.74], [/[A-HJ-LN-VX-Z&₹]/, 0.64], [/[Iijlrtf]/, 0.32], [/[ .,:;'’·-]/, 0.28]];
+export const textWidth = (text: string) => [...text].reduce((sum, letter) => sum + (WIDE.find(([kind]) => kind.test(letter))?.[1] ?? 0.5), 0);
+
+// The size for a title, so a long one-word seat name such as Thattanchavady stays inside the frame.
+// `width` is the room in the same unit as `size`.
 export function coverSize(title: string, size: number, width: number) {
-  const longest = Math.max(...title.split(/\s+/).map((word) => word.length), 1);
-  return Math.min(size, Math.floor((width / (longest * 0.56)) * 100) / 100);
+  const longest = Math.max(...title.split(/\s+/).map(textWidth), 0.5);
+  return Math.min(size, Math.floor((width / longest) * 100) / 100);
+}
+
+// The same, for a title that also has to fit a number of lines.
+export function titleSize(title: string, size: number, width: number, lines: number) {
+  const words = title.split(/\s+/).map(textWidth);
+  const rows = (at: number) => {
+    let count = 1, line = 0;
+    for (const word of words) { const next = line ? line + 0.28 + word : word; if (next * at > width && line) { count += 1; line = word; } else line = next; }
+    return count;
+  };
+  let at = coverSize(title, size, width);
+  while (rows(at) > lines && at > size / 4) at *= 0.96;
+  return Math.floor(at * 100) / 100;
 }

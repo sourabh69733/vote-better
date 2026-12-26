@@ -4,7 +4,7 @@ import test from "node:test";
 import { elections } from "../records/elections";
 import { findNominationSeat, loadNominations, sharingPause } from "./nominations";
 import { formatNumber, loadResults, RESULT_ELECTIONS } from "./results";
-import { coverSize } from "./scenes";
+import { coverSize, textWidth, titleSize } from "./scenes";
 import { ballotDeck, imagePath, quizOptions, relatedLinks, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
 const factFrames = (deck: Deck) => deck.scenes.filter((frame) => frame.kind !== "cta" && frame.kind !== "quiz");
@@ -181,8 +181,13 @@ test("a ballot deck says which of two seats with one name it is about", () => {
 test("a long one-word seat name is set smaller so it stays in the frame", () => {
   assert.equal(coverSize("Jaipur", 150, 912), 150);
   assert.equal(coverSize("Uttar Pradesh votes in 2027", 104, 912), 104);
-  const size = coverSize("Thattanchavady", 150, 912);
-  assert.ok(size < 150 && size * 0.56 * "Thattanchavady".length <= 912);
+  // Archivo at 75% width: capitals such as M and W are the widest, at 0.8 of the size.
+  assert.equal(textWidth("MW"), 1.6);
+  const size = coverSize("THATTANCHAVADY", 150, 912);
+  assert.ok(size < 150 && size * textWidth("THATTANCHAVADY") <= 912);
+  // A title that has to fit two lines is set smaller than the same title on three.
+  const [two, three] = [2, 3].map((lines) => titleSize("DADAR & NAGAR HAVELI", 290, 800, lines));
+  assert.ok(two < three && three < 290);
 });
 
 test("a share page never links to a deck that does not exist", () => {
