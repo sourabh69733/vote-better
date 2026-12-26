@@ -1,0 +1,42 @@
+/* The header and footer of every page: the Ballot look's paper, ink and rules, in the text face, because the Ballot title
+   face is not loaded on older pages. No violet here: that is for a page's main action. The colours are in app/globals.css. */
+.site { background: var(--b-paper); color: var(--b-ink); }
+.site a:focus-visible, .site summary:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 2px; }
+.site-in { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+
+/* 65 px high on a phone and 73 px from 640 px. Sticky parts and jump links on other pages count on it. */
+.site-head { position: sticky; top: 0; z-index: 50; height: 65px; border-bottom: 2px solid var(--b-ink); }
+.site-head .site-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 100%; }
+/* The widths in vw only matter when the reader has made text larger: the name and the button then still fit side by side. */
+.site-name { display: flex; align-items: center; gap: 10px; flex: none; min-height: 44px; font-size: min(1.25rem, 6.25vw); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.site-mark { width: 36px; height: 36px; }
+
+.site-row { display: none; height: 100%; font-size: .95rem; font-weight: 700; }
+.site-row ul { display: flex; height: 100%; gap: clamp(0px, calc(2.3vw - 16px), 14px); margin-right: -8px; }
+/* The bar under the current section sits on the header's rule. */
+.site-row a { display: flex; align-items: center; height: 100%; padding: 0 8px; white-space: nowrap; }
+.site-row a:focus-visible { outline-offset: -3px; }
+.site-row a[aria-current] { padding-top: 6px; border-bottom: 6px solid var(--b-ink); }
+.site-row a:hover, .site-menu a:hover, .site-foot a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+.site-menu summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: min(.95rem, 8vw); font-weight: 700; list-style: none; cursor: pointer; }
+.site-menu summary::-webkit-details-marker { display: none; }
+.site-menu svg { width: 16px; height: 16px; }
+.site-menu details:not([open]) .close, .site-menu details[open] .bars { display: none; }
+/* As tall as its links, and it scrolls when they don't fit under the header, as on a phone held sideways. */
+.site-menu ul { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 65px); max-height: calc(100dvh - 65px); overflow-y: auto; margin-top: 2px; background: var(--b-sheet); border-bottom: 2px solid var(--b-ink); }
+.site-menu li + li { border-top: 1px solid var(--b-ink); }
+.site-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; font-size: 1.05rem; font-weight: 700; }
+.site-menu a[aria-current] { padding-left: 10px; border-left: 6px solid var(--b-ink); }
+.site-menu a:focus-visible { outline-offset: -5px; }
+
+.site-foot { padding: 22px 0; border-top: 2px solid var(--b-ink); font-size: .95rem; line-height: 1.5; }
+/* Small enough to stay on one line on most phones. */
+.site-foot p { font-size: .88rem; color: var(--b-soft); }
+.site-foot nav { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 4px; }
+.site-foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 640px) { .site-in { padding: 0 24px; } .site-head { height: 73px; } .site-menu ul { max-height: calc(100vh - 73px); max-height: calc(100dvh - 73px); } .site-menu a { padding-left: 24px; } .site-menu a[aria-current] { padding-left: 18px; } }
+/* In rem, so the row of links gives way to the menu when text is made larger. */
+@media (min-width: 48rem) { .site-row { display: block; } .site-menu { display: none; } }
+@media (min-width: 1024px) { .site-in { padding: 0 32px; } }
