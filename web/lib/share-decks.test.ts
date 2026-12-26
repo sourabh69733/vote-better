@@ -4,7 +4,7 @@ import test from "node:test";
 import { elections } from "../records/elections";
 import { findNominationSeat, loadNominations, sharingPause } from "./nominations";
 import { formatNumber, loadResults, RESULT_ELECTIONS } from "./results";
-import { coverSize } from "./scenes";
+import { coverSize, textWidth, titleSize } from "./scenes";
 import { ballotDeck, imagePath, quizOptions, relatedLinks, resolveDeck, upcomingDeck, type Deck } from "./share/decks";
 
 const factFrames = (deck: Deck) => deck.scenes.filter((frame) => frame.kind !== "cta" && frame.kind !== "quiz");
@@ -102,6 +102,25 @@ test("the my-representatives deck names the MP and MLA for an assembly seat", ()
   assert.equal(resolveDeck(["reps", "rajasthan", "999-nowhere"]), null);
 });
 
+test("a my area deck names the assembly of the seat's own state", () => {
+  const mlaLine = (state: string, seat: string) => {
+    const points = resolveDeck(["reps", state, seat])?.scenes[1];
+    return points?.kind === "points" ? points.points[1].text : undefined;
+  };
+  assert.equal(mlaLine("rajasthan", "54-malviya-nagar"), "Represents Malviya Nagar in the Rajasthan Assembly. Won Rajasthan Assembly 2023.");
+  assert.equal(mlaLine("uttar-pradesh", "250-raniganj"), "Represents Raniganj in the Uttar Pradesh Assembly. Won Uttar Pradesh Assembly 2022.");
+
+  // Every seat with a deck, in every state. A seat waiting on a bye-election result has a different line.
+  const states = new Set<string>();
+  for (const id of RESULT_ELECTIONS) for (const seat of loadResults(id)?.seats ?? []) {
+    const line = mlaLine(seat.stateSlug, seat.slug);
+    if (!line?.startsWith("Represents")) continue;
+    states.add(seat.state);
+    assert.ok(line.includes(` in the ${seat.state} Assembly. Won ${seat.state} Assembly `), `${seat.stateSlug}/${seat.slug}: ${line}`);
+  }
+  assert.deepEqual([...states].sort(), ["Goa", "Manipur", "Punjab", "Rajasthan", "Uttar Pradesh", "Uttarakhand"]);
+});
+
 test("each 2027 state has a deck, and it outlives the announcement of its dates", () => {
   for (const state of ["goa", "manipur", "punjab", "uttarakhand", "uttar-pradesh"]) {
     const deck = upcomingDeck(elections.find((election) => election.id === `${state}-assembly-2027`)!, "2026-12-16")!;
@@ -181,8 +200,13 @@ test("a ballot deck says which of two seats with one name it is about", () => {
 test("a long one-word seat name is set smaller so it stays in the frame", () => {
   assert.equal(coverSize("Jaipur", 150, 912), 150);
   assert.equal(coverSize("Uttar Pradesh votes in 2027", 104, 912), 104);
-  const size = coverSize("Thattanchavady", 150, 912);
-  assert.ok(size < 150 && size * 0.56 * "Thattanchavady".length <= 912);
+  // Archivo at 75% width: capitals such as M and W are the widest, at 0.8 of the size.
+  assert.equal(textWidth("MW"), 1.6);
+  const size = coverSize("THATTANCHAVADY", 150, 912);
+  assert.ok(size < 150 && size * textWidth("THATTANCHAVADY") <= 912);
+  // A title that has to fit two lines is set smaller than the same title on three.
+  const [two, three] = [2, 3].map((lines) => titleSize("DADAR & NAGAR HAVELI", 290, 800, lines));
+  assert.ok(two < three && three < 290);
 });
 
 test("a share page never links to a deck that does not exist", () => {

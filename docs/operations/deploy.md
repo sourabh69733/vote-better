@@ -89,7 +89,7 @@ Worked if: `gh secret list` shows `DATABASE_URL`, `BLOB_BUCKET`, `BLOB_ENDPOINT`
 
 ### 5. First hosted sync
 
-1. Decide about `mospi-mplads-works` before this step. Its reuse terms are not confirmed (decision 10), but it is not held back: the first run collects the tracked MPs' works from MoSPI and puts them in the pull request.
+1. Know that `mospi-mplads-works` runs here, as decided on 25 December 2026, though its reuse terms are still unconfirmed (decision 10). The first run collects the tracked MPs' works from MoSPI and puts them in the pull request, then again each week. To stop it, mark the source `under-review` in `data/src/registry.ts`.
 2. Open **Actions → Data sync → Run workflow** on `main`.
 3. Open the run's **Sync due sources** step. Expect `Skipped, reuse not decided yet:` with four Sansad sources, then `eci-ge2024-results` and `mospi-mplads-works` ending in `succeeded`.
 4. Open the pull request "Data update from the scheduled sync". Expect changes to `sync-status.json` and `mplads-works.json` and to no result file. The checks on it wait for you: click the button to approve and run them. Merge once they pass.

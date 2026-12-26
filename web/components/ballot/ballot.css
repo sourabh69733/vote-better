@@ -1,9 +1,7 @@
 /* The Ballot look: paper, black ink, white keys and slips, violet as the only accent. Party colour is only ever a
-   small dot from lib/party-colors.ts, with the party's name beside it. Scoped under .ballot so pages move over one at a time. */
+   small dot from lib/party-colors.ts, with the party's name beside it. Scoped under .ballot so pages move over one at a time.
+   The colours are in app/globals.css. */
 .ballot {
-  --b-paper: #f3efe2; --b-sheet: #fffefa; --b-ink: #161616; --b-soft: #3d3b35; --b-rule: #cfc8b4; --b-violet: #4a2bb3; --b-violet-soft: #e7e0fa;
-  /* People who didn't vote, in a picture. */
-  --b-home: #9a937e;
   /* Older parts of the page read the site's colour names. */
   --color-you: var(--b-violet); --color-subtle: #8b877a; --color-line-strong: #b9b29c; --color-surface: var(--b-paper);
   color: var(--b-ink); font-variant-numeric: tabular-nums;

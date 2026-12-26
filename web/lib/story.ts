@@ -108,7 +108,6 @@ export const storyBuilders: Builder[] = [intro, race, margin, money, work, caree
 export function buildStory(profile: ProfileModel, builders: Builder[] = storyBuilders): Story {
   return {
     name: profile.name,
-    color: profile.party?.color ?? partyColor(null),
     scenes: builders.map((build) => build(profile)).filter((scene): scene is Scene => scene !== null),
   };
 }
