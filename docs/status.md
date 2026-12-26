@@ -11,6 +11,7 @@ its own doc, linked from the item.
 - Phase 1, better ways to show the data: five prototypes done 2026-12-25, now on `main` under `/mockups`, which returns 404 in a production build. Comparison: [phase1-data-views.md](architecture/phase1-data-views.md). It recommends the scrolling story for seat pages, tiles for state pages, 100 people for home, and 3D nowhere. The user picked the story, then the tiles, on 2026-12-25. Both are merged; the rest is not started.
 - Seat story and state tiles for Goa, Manipur, Punjab and Uttarakhand: merged into `main` 2026-12-25 (547cab2, [PR #13](https://github.com/sourabh69733/vote-better/pull/13)), CI passed on the PR. The numbers in all 287 seat stories match the raw result files, and all 2,570 sitemap pages load. Not tried on a real phone, Safari, Firefox or a screen reader. JavaScript per page is 150 to 153 KB (worker's figure), still over the 100 KB limit.
 - Share cards in the Ballot look (share images, link previews, story player): merged into `main` 2026-12-26 (fe86a11, [PR #14](https://github.com/sourabh69733/vote-better/pull/14)), CI passed on the PR. The worker drew all 52,003 images and fixed the two that overflowed; the manager redrew 2,145 across all elections with no problem. Seat pages load 146.6 KB of JavaScript and state pages 150.2 KB, about 3 KB less than before. Not tried on a real phone, Safari, Firefox, a screen reader or a real Instagram upload. It also fixes an older bug: the "my area" card named the Rajasthan Assembly for 690 seats in the other five states.
+- Home page in the Ballot look: started 2026-12-26 on `claude/ballot-home`, by local_f3e6cfa2. Pick a state and seat, then see that seat as 100 people. The user chose it over hosting setup on 2026-12-26.
 - Data check 2026-12-25: all nine published result files pass (seat counts, vote totals, turnout, rank order, no duplicate addresses). One name in New Delhi 2024 has a hidden character. Data tests: 202 pass, 1 skipped.
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
@@ -63,7 +64,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged, idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign, working.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
