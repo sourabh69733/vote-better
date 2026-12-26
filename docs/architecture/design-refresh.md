@@ -264,6 +264,20 @@ Home now starts with something to do: pick a state, pick a seat, and see how it 
 
 Cut: the green hero with its two tilted story cards, the coloured bars of seats won on each state, the "Try" searches, the Lok Sabha block with four big numbers (now one sentence), the coloured learning cards and the icons beside the promises.
 
+## The header and footer
+
+![Before and after on a phone, with the menu open](design-refresh/header-phone-before-after.jpg)
+
+![Before and after on a wide screen: a Ballot page, then an older one](design-refresh/header-desktop-before-after.jpg)
+
+They are on every page, so they have the Ballot look on older pages too. The styles are in `web/components/site.css`.
+
+- **Look.** Paper, black ink and a 2 px rule, in the site's text face, because Archivo is not loaded on older pages. No violet. The current section has a thick bar: under it in the row, beside it in the menu.
+- **Mark.** A plain ink square with a light check, the same as on the share images. The header and the images draw it from `MARK_CHECK` in `web/lib/site.ts`, and a test keeps `app/icon.svg` the same.
+- **Menu.** A `<details>` element, so it opens without JavaScript. It scrolls when it is taller than the screen. The row of links starts at 768 px, or later when the reader has made text larger.
+- **Height.** 65 px on a phone and 73 px from 640 px, as before, because sticky parts and jump links on other pages count on it.
+- **JavaScript** is 0.4 KB smaller on every page measured.
+
 ## What was built for B
 
 Stopped on 2026-12-21 after step 5. Steps 6 to 12 are replaced by the build order for A.

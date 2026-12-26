@@ -31,3 +31,7 @@ export const mainAddress = (path: string) => ({ canonical: `${SITE_URL}${path}` 
 
 // What every seat on the site really has. Parliament records exist for a few MPs only, so they are not promised here.
 export const DESCRIPTION = "Who won your seat, by how many votes, and everyone who stood. Every fact links to its source.";
+
+// The check in the site's mark, on a 24 by 24 box. The header and the share images draw it from here, and app/icon.svg
+// has the same line: light on a plain ink square.
+export const MARK_CHECK = "M4 12.5l5.5 5.5L20 6.5";

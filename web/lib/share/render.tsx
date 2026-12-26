@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { ReactNode } from "react";
 
 import { textWidth, titleSize, type Scene } from "../scenes";
+import { MARK_CHECK } from "../site";
 import { FORMATS, type Deck, type Format } from "./decks";
 
 // Draws one frame for next/og (Satori), in the look of the Ballot pages: paper, black ink, white slips and keys with
@@ -28,7 +29,7 @@ function Mark({ size }: { size: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: size * 0.32 }}>
       <div style={{ width: size, height: size, background: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <svg width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5" stroke={C.sheet} strokeWidth={3.6} fill="none" /></svg>
+        <svg width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24"><path d={MARK_CHECK} stroke={C.sheet} strokeWidth={3.6} fill="none" /></svg>
       </div>
       <div style={{ fontSize: size * 0.72, fontWeight: 800, fontFamily: HEAD }}>Vote Better</div>
     </div>
