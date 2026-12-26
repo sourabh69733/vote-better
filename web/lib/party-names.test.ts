@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import test, { mock } from "node:test";
-import { renderToStaticMarkup } from "react-dom/server";
+import test from "node:test";
 
-import Home from "../app/page";
+import { homeSeats } from "./home";
 import { shortParty } from "./party-names";
 import { requireResults, seatWinner } from "./results";
 
@@ -25,20 +24,10 @@ test("a party without a checked short name keeps its full name", () => {
   assert.equal(shortParty("UKKD", "Uttarakhand Kranti Dal"), "Uttarakhand Kranti Dal");
 });
 
-test("the home page names parties the way a voter does", () => {
-  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-22T06:00:00Z") });
-  try {
-    const html = renderToStaticMarkup(Home());
-    const tiles = [...html.matchAll(/aria-label="2022: ([^"]+) of \d+ seats"/g)].map((match) => match[1]);
-    assert.deepEqual(tiles, [
-      "BJP 20, Congress 11, Independents 3, others 6",
-      "BJP 32, NPP 7, JD(U) 6, others 15",
-      "AAP 92, Congress 18, SAD 3, others 4",
-      "BJP 47, Congress 19, Independents 2, others 2",
-      "BJP 255, Samajwadi Party 111, Apna Dal (Soneylal) 12, others 25",
-    ]);
-    assert.doesNotMatch(html, /AAAP|NPEP|>(INC|SP) \d/);
-  } finally {
-    mock.timers.reset();
-  }
+test("the home page's seats name parties the way a voter does", () => {
+  const named = (id: "goa-assembly-2022" | "manipur-assembly-2022" | "punjab-assembly-2022") => new Set(homeSeats(id).flatMap((seat) => seat.top.map((person) => person.party)));
+  for (const name of ["BJP", "Congress", "MGP", "RGP", "Independent"]) assert.ok(named("goa-assembly-2022").has(name), name);
+  for (const name of ["NPP", "JD(U)"]) assert.ok(named("manipur-assembly-2022").has(name), name);
+  for (const name of ["AAP", "SAD"]) assert.ok(named("punjab-assembly-2022").has(name), name);
+  for (const code of ["AAAP", "NPEP", "INC", "RVLTGONP", "MAG"]) assert.ok(!["goa-assembly-2022", "manipur-assembly-2022", "punjab-assembly-2022"].some((id) => named(id as "goa-assembly-2022").has(code)), code);
 });

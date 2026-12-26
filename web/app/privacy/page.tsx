@@ -8,7 +8,7 @@ import { CONTACT_EMAIL, mainAddress } from "@/lib/site";
 // Every line here describes what the code and the host do today. If error monitoring, visit counts, accounts,
 // PIN search or anything loaded from another company is added, change this text in the same commit, and the
 // date below with it. lib/privacy.test.ts fails when the code starts to store or send something new.
-const UPDATED = "23 December 2026";
+const UPDATED = "26 December 2026";
 
 export const metadata: Metadata = {
   title: "Privacy | Vote Better",
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
 
         <Part id="searches" title="Searches">
           <p className={text}>
-            When you search for a seat or a name, your words become part of the page&apos;s address, like <span className="whitespace-nowrap font-semibold text-ink">/seats?q=jaipur</span>. The candidates you pick to compare work the same way. That address goes to our host so it can send you the page, and it stays in your browser&apos;s history.
+            When you search for a seat or a name, your words become part of the page&apos;s address, like <span className="whitespace-nowrap font-semibold text-ink">/seats?q=jaipur</span>. The candidates you pick to compare work the same way. The state and seat you pick on the home page work the same way, and picking a state asks our host for that state&apos;s results. That address goes to our host so it can send you the page, and it stays in your browser&apos;s history.
           </p>
         </Part>
 

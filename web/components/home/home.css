@@ -1,0 +1,81 @@
+/* The home page in the Ballot look. The shared pieces are in components/ballot/ballot.css. */
+.ballot .h-h1 { max-width: none; font-size: clamp(2rem, 10.6vw, 4.2rem); }
+.h-lead { margin-top: 8px; font-size: 1.05rem; line-height: 1.45; color: var(--b-soft); }
+
+/* One slip in two parts: what you pick, and the answer below a torn line. Side by side on a wide screen. */
+.h-form { margin-top: 14px; padding: 10px 14px 12px; background: var(--b-sheet); border: 2px solid var(--b-ink); }
+.h-card { container-type: inline-size; position: relative; padding: 14px 14px 20px; background: var(--b-sheet); border: 2px solid var(--b-ink); border-top: 2px dashed var(--b-ink); margin-top: -2px; }
+.h-step { display: block; margin-top: 10px; font-size: .95rem; font-weight: 700; }
+.h-form > .h-step:first-child { margin-top: 0; }
+.h-form .b-chips { margin-top: 6px; }
+.h-form a.b-chip { display: inline-flex; align-items: center; }
+.h-pick { position: relative; display: flex; margin-top: 6px; }
+.h-pick .b-input { flex: 1; min-width: 0; max-width: none; margin: 0; text-overflow: ellipsis; }
+.h-go { flex: none; min-height: 48px; margin-left: -2px; padding: 0 14px; border: 2px solid var(--b-ink); background: var(--b-ink); color: #fff; font-weight: 700; cursor: pointer; }
+.ballot .h-pick input { background: #fff; }
+/* Over the page, so opening it moves nothing. */
+.h-list { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-height: min(290px, 50vh); overflow-y: auto; overscroll-behavior: contain; margin-top: -2px; background: #fff; border: 2px solid var(--b-ink); box-shadow: 4px 4px 0 var(--b-ink); }
+.h-list[hidden] { display: none; }
+.h-list li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 10px; border-bottom: 1px solid var(--b-rule); cursor: pointer; line-height: 1.25; }
+.h-list li span { flex: none; width: 2.2em; text-align: right; color: var(--b-soft); }
+.h-list li small { margin-left: auto; text-align: right; font-size: .88rem; color: var(--b-soft); }
+.h-list li:hover { background: var(--b-violet-soft); }
+.h-list li[aria-selected="true"] { background: var(--b-violet); }
+.h-list li[aria-selected="true"] :is(span, b, small) { color: #fff; }
+.h-list > p { padding: 12px; font-size: .95rem; line-height: 1.45; }
+.h-help { min-height: 1.45em; margin-top: 6px; font-size: .92rem; line-height: 1.45; color: var(--b-soft); }
+.h-help a { color: var(--b-ink); text-decoration: underline; text-underline-offset: 3px; }
+.h-help .b-link { min-height: 0; }
+
+/* Held back while the seat named in a link is on its way. */
+.h-card[data-wait] > * { visibility: hidden; }
+.h-card[data-wait]::before { content: "Opening the seat in this link"; position: absolute; font-weight: 700; }
+
+.h-place, .h-standing { font-size: .95rem; line-height: 1.45; color: var(--b-soft); }
+.h-place { font-size: .9rem; }
+.h-place b, .h-standing :is(b, a) { color: var(--b-ink); }
+/* One line whatever the name, so the words below it stay where they are. */
+.h-name { margin-top: 2px; font-size: min(calc(210cqw / var(--letters)), 2rem); height: 2rem; display: flex; align-items: end; white-space: nowrap; }
+.h-won { min-height: 2.6em; margin-top: 6px; font-size: 1.1rem; line-height: 1.3; }
+.h-won em { font-style: normal; white-space: nowrap; font-weight: 700; color: var(--b-violet); }
+.h-standing { min-height: 2.9em; margin-top: 8px; }
+.h-standing a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The crowd: twenty across, so a whole row is a fifth of the seat. The room below is what the fullest seat needs,
+   so picking another seat does not move the page. */
+.h-room { container-type: inline-size; }
+.h-crowd { position: relative; display: grid; align-content: start; gap: 7px; min-height: calc(9 * 6.1cqw + 5 * 1.4em + 40px); margin-top: 6px; }
+.h-crowd p { font-size: .95rem; line-height: 1.4; }
+.h-crowd p > b { font: 800 1.3rem/1 var(--ballot-head), sans-serif; font-stretch: 75%; }
+.h-people { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); margin-top: 1px; }
+.h-one {
+  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5.5' r='4.8'/%3E%3Cpath d='M2 28v-9a8 7.5 0 0 1 16 0v9z'/%3E%3C/svg%3E");
+  /* The figure is drawn 86% as tall as its place, so its feet are at 7%. */
+  --to: calc(7% + var(--lit, 0%) * .86); height: 6.1cqw; background: linear-gradient(to top, var(--b-violet) var(--to), var(--b-ink) var(--to));
+  mask: var(--person) center / auto 86% no-repeat; animation: h-in .28s calc(var(--at) * 7ms) backwards; transition: none;
+}
+.h-one[data-home] { --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='5.5' r='4'/%3E%3Cpath d='M3 27v-8a7 6.5 0 0 1 14 0v8z'/%3E%3C/svg%3E"); }
+@keyframes h-in { from { opacity: 0; transform: translateY(-6px); } }
+.h-gap { min-height: 4.2em; margin-top: 10px; font-size: .95rem; line-height: 1.4; }
+.h-none { min-height: 12em; margin-top: 14px; padding: 14px; border: 2px dashed var(--b-ink); font-size: 1rem; line-height: 1.5; }
+.ballot .h-card .b-actions { gap: 8px; margin-top: 14px; }
+.ballot .h-card .b-actions > a { display: inline-flex; align-items: center; padding-inline: 11px; font-size: .97rem; }
+
+.h-section { margin-top: 40px; }
+/* The shared rows open; these are links. */
+.h-rows > li > a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 9px 12px; }
+.h-rows > li > a:hover { background: var(--b-violet-soft); }
+.ballot .h-rows > li > a:focus-visible { outline-offset: -3px; }
+.h-rows .side { flex: none; }
+.h-promises { display: grid; gap: 10px; margin-top: 40px; padding-top: 18px; border-top: 2px solid var(--b-ink); font-size: .95rem; line-height: 1.5; color: var(--b-soft); }
+.h-promises b { color: var(--b-ink); }
+
+@media (min-width: 860px) {
+  .h-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); grid-template-rows: auto auto 1fr; gap: 0 56px; }
+  .h-top > .h-form { margin-top: 24px; }
+  .h-card { grid-area: 1 / 2 / 4; align-self: start; margin-top: 0; border-top: 2px solid var(--b-ink); padding: 18px 20px 22px; }
+  .h-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+  .h-promises { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .h-one { animation: none; } }
+@media print { .h-one { print-color-adjust: exact; } }
