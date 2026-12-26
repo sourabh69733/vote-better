@@ -212,7 +212,7 @@ Each step can ship alone, and old and new pages can sit together.
 | 5 | 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
 | 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
 | 7 | Home: state, then seat, then the slip |
-| 8 | The result slip as a story and share image, and ink marks in place of quests. The 48 hour pause is unchanged |
+| 8 | **Share images built, see below.** Still open: ink marks in place of quests. The 48 hour pause is unchanged |
 | 9 | Lok Sabha pages, profiles and the rest. Archivo (90 KB) then replaces Bricolage Grotesque (77 KB); until then a page in the new look may load both |
 | 10 | Uttar Pradesh, with its 80 Lok Sabha areas closed and search on top. Hindi, after a fluent reader has checked the words |
 
@@ -232,6 +232,19 @@ Choices made while building:
 - **An old link with `?seat=` still works:** that seat's key is outlined.
 - **Parts not yet restyled** sit inside the Ballot look with their own layout: the bye-election notices, "Last time", the source note, the schedule and "This seat over the years". Their grey text is darkened to read on paper. A few of their links are under 44 px tall.
 - **The story and share buttons under the slip** are drawn as Ballot buttons there: the story is the page's one violet action.
+
+## The share images and the story player
+
+![Before and after: eight story frames and two link previews](design-refresh/share-before-after.jpg)
+
+The share images, the link previews and the story player now use the Ballot look, so what people watch on the site is what they share. Words, figures, sources and the order of frames are the same.
+
+- **Images** (`web/lib/share/render.tsx`): the cover is one big key, the result is the torn slip and says it is not official, candidates are ballot rows, and the gap is the picture from the seat page. Party colour is only a dot beside the name. A bar is always ink. `titleSize` in `web/lib/scenes.ts` sets a title as big as its words and lines allow.
+- **Fonts** (`web/assets/fonts`): Archivo and Plus Jakarta Sans as static files, made from what the build already downloads. The README there says how.
+- **Player** (`web/components/story/`): the same shapes in plain CSS, sized from the same 928 wide frame. The player is now fetched when someone reaches for the button. Seat pages load 146.6 KB of JavaScript (was 149.7) and state pages 150.2 KB (was 153.3).
+- **Two traps with `next/font`.** A second `Archivo()` call that shares any file with the Ballot pages makes Turbopack preload the 90 KB face on every profile, or fetch it twice on a seat page. So the player takes the face from the page if it is there, and loads `web/components/story/face.ts` if not. For the same reason the Ballot colours are in `app/globals.css`.
+
+`npm run share-images -- all` draws every frame and link preview from the real records and reports any that fail, or that touch the progress bars, the footer, the margins or the areas Instagram covers. Give it a deck address to draw only some.
 
 ## What was built for B
 
