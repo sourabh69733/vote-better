@@ -203,6 +203,10 @@ function Body({ frame, s, width }: { frame: Scene; s: number; width: number }) {
     case "list": {
       const tight = frame.rows.length > 4;
       const room = (row: { value: string; dot?: string }) => width - (112 + (row.dot ? 44 : 0)) * s - textWidth(row.value) * 66 * s;
+      // Long names that wrap in several of five rows would push the list out of the frame, so all five are set smaller.
+      // A letter of the text face is about 0.55 of its size wide.
+      const wraps = frame.rows.filter((row) => row.detail.length * 0.55 * 32 * s > room(row) - 38 * s).length;
+      const detail = tight && wraps > 1 ? 26 : 32;
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: (tight ? 18 : 24) * s }}>
           {kicker}
@@ -214,7 +218,7 @@ function Body({ frame, s, width }: { frame: Scene; s: number; width: number }) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 24 * s }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 * s, flex: 1 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>{row.dot === "label" ? <Dot color={row.color} size={30 * s} /> : null}<div style={{ display: "flex", flex: 1 }}><Head size={titleSize(row.label, 60 * s, room(row), 1)}>{row.label}</Head></div></div>
-                    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 * s, fontSize: 32 * s, lineHeight: 1.25, color: C.soft }}>{row.dot === "label" ? null : <div style={{ display: "flex", paddingTop: 7 * s }}><Dot color={row.color} size={26 * s} /></div>}<div style={{ flex: 1 }}>{row.detail}</div></div>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 * s, fontSize: detail * s, lineHeight: 1.25, color: C.soft }}>{row.dot === "label" ? null : <div style={{ display: "flex", paddingTop: (detail - 26) * s }}><Dot color={row.color} size={(detail - 5) * s} /></div>}<div style={{ flex: 1 }}>{row.detail}</div></div>
                   </div>
                   <Head size={66 * s}>{row.value}</Head>
                 </div>
