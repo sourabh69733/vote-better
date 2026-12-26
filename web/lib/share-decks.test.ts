@@ -102,6 +102,25 @@ test("the my-representatives deck names the MP and MLA for an assembly seat", ()
   assert.equal(resolveDeck(["reps", "rajasthan", "999-nowhere"]), null);
 });
 
+test("a my area deck names the assembly of the seat's own state", () => {
+  const mlaLine = (state: string, seat: string) => {
+    const points = resolveDeck(["reps", state, seat])?.scenes[1];
+    return points?.kind === "points" ? points.points[1].text : undefined;
+  };
+  assert.equal(mlaLine("rajasthan", "54-malviya-nagar"), "Represents Malviya Nagar in the Rajasthan Assembly. Won Rajasthan Assembly 2023.");
+  assert.equal(mlaLine("uttar-pradesh", "250-raniganj"), "Represents Raniganj in the Uttar Pradesh Assembly. Won Uttar Pradesh Assembly 2022.");
+
+  // Every seat with a deck, in every state. A seat waiting on a bye-election result has a different line.
+  const states = new Set<string>();
+  for (const id of RESULT_ELECTIONS) for (const seat of loadResults(id)?.seats ?? []) {
+    const line = mlaLine(seat.stateSlug, seat.slug);
+    if (!line?.startsWith("Represents")) continue;
+    states.add(seat.state);
+    assert.ok(line.includes(` in the ${seat.state} Assembly. Won ${seat.state} Assembly `), `${seat.stateSlug}/${seat.slug}: ${line}`);
+  }
+  assert.deepEqual([...states].sort(), ["Goa", "Manipur", "Punjab", "Rajasthan", "Uttar Pradesh", "Uttarakhand"]);
+});
+
 test("each 2027 state has a deck, and it outlives the announcement of its dates", () => {
   for (const state of ["goa", "manipur", "punjab", "uttarakhand", "uttar-pradesh"]) {
     const deck = upcomingDeck(elections.find((election) => election.id === `${state}-assembly-2027`)!, "2026-12-16")!;

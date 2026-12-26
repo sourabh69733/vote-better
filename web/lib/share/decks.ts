@@ -348,7 +348,7 @@ function repsDeck(stateSlug: string, seatSlug: string): Deck | null {
   const pending = pendingByElections(mla.seat, mla.id);
   const mlaNote = pending.length
     ? `Elected in ${ELECTION_INFO[mla.id].label}. A bye-election was held on ${formatDay(pending[0].polls[0].date)}; its result is awaiting review.`
-    : `Represents ${mla.seat.name} in the Rajasthan Assembly. Won ${ELECTION_INFO[mla.id].label}.`;
+    : `Represents ${mla.seat.name} in the ${mla.seat.state} Assembly. Won ${ELECTION_INFO[mla.id].label}.`;
   const source = `Election Commission of India: Lok Sabha 2024, ${ELECTION_INFO[mla.id].label}`;
   return {
     key: `reps/${stateSlug}/${seatSlug}`, template: "reps", title: `My representatives: ${mla.seat.name}`, link: seatHref(mla.seat, mla.id),
