@@ -1,0 +1,8 @@
+/* Quests: a box per quest, filled when it is done. */
+.q-board { max-width: 760px; margin-top: 26px; }
+.q-bar { display: flex; gap: 4px; max-width: 420px; margin: 8px 0 18px; }
+.q-bar span { flex: 1; height: 14px; border: 2px solid var(--b-ink); background: var(--b-sheet); }
+.q-bar .on { background: var(--b-ink); }
+.q-board li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px 14px; padding: 14px 0; }
+.q-board li .r-btn { grid-column: 2; justify-self: start; min-height: 44px; }
+@media (min-width: 48rem) { .q-board li { grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; } .q-board li .r-btn { grid-column: 3; } }
