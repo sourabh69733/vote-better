@@ -105,7 +105,7 @@ export default async function AreaPage({ params }: PageProps) {
         </aside>
       </div>
 
-      {fund && <FundSummary funds={fund.funds} name={fund.person.name} className="mt-10" />}
+      {fund && <FundSummary funds={fund.funds} name={fund.person.name} />}
 
       <div className={`mt-10 grid items-start gap-6 ${hasElectionResult ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
         <ElectionResult areaId={overview.area.id} />
