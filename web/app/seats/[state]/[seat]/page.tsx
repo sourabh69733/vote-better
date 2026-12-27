@@ -53,8 +53,8 @@ export default async function SeatPage({ params }: PageProps) {
         <Button href={`/share/seat/lok-sabha-2024/${seat.stateSlug}/${seat.slug}`}>Share on Instagram</Button>
       </>}
       aside={(curated || fund) && (<>
-        {curated && <Link href={`/areas/${curated.area.id}`} className="r-box mt-8 flex flex-wrap items-center justify-between gap-4 font-bold hover:underline">
-          <span>See checked records for {seat.name}: office holder, parliamentary work and filings.</span>
+        {curated && <Link href={`/areas/${curated.area.id}`} className="r-box mt-8 flex items-center justify-between gap-4 font-bold hover:underline">
+          <span className="min-w-0">See checked records for {seat.name}: office holder, parliamentary work and filings.</span>
           <span aria-hidden="true">→</span>
         </Link>}
         {fund && <FundSummary funds={fund.funds} name={fund.name} href={fund.href} />}
