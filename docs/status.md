@@ -13,7 +13,7 @@ its own doc, linked from the item.
 - Share cards in the Ballot look (share images, link previews, story player): merged into `main` 2026-12-26 (fe86a11, [PR #14](https://github.com/sourabh69733/vote-better/pull/14)), CI passed on the PR. The worker drew all 52,003 images and fixed the two that overflowed; the manager redrew 2,145 across all elections with no problem. Seat pages load 146.6 KB of JavaScript and state pages 150.2 KB, about 3 KB less than before. Not tried on a real phone, Safari, Firefox, a screen reader or a real Instagram upload. It also fixes an older bug: the "my area" card named the Rajasthan Assembly for 690 seats in the other five states.
 - Home page in the Ballot look: merged into `main` 2026-12-26 (fa7b31c, [PR #15](https://github.com/sourabh69733/vote-better/pull/15)), CI passed on the PR. Pick a state and seat, then see that seat as 100 people; until then it shows the closest seat of the five states (Wabgai, 50 votes) as an example. All 690 seats match the raw result files and their 1,380 links open. The privacy page has one new sentence, because the pick goes in the address and a state's results are fetched from our own site. JavaScript on arrival is 155.7 KB, from 158.3 (worker's figures), over the 100 KB limit. Not tried on a real phone, Safari, Firefox or a screen reader.
 - Header and footer in the Ballot look: merged into `main` 2026-12-27 (22956f6, [PR #16](https://github.com/sourabh69733/vote-better/pull/16)), CI passed on the PR. Reviewed: lint, 261 tests and the build pass, and the menu, keyboard, contact link and current section work in Chrome on a production build. 362 bytes less JavaScript per page (worker's figure). The phone menu now opens without JavaScript. Not tried on a real phone, Safari, Firefox or a screen reader.
-- Older pages in the Ballot look: started 2026-12-27, in session local_f3e6cfa2. The user asked for it. Two parts, joined and shown to the user as one before any merge. Part 1 is built on `claude/ballot-reading` (58c705a to 0ffe5da), not pushed or merged: about, contact, privacy, how it works, constitution, rights, quests and the error pages. Reviewed: lint, 262 tests and the build pass; words, links and page details are the same as before on all 17 pages; seen in Chrome only, not on a real phone, Safari, Firefox or a screen reader. These pages load 119 KB of fonts, from 197 (worker's figure). Part 2, on `claude/ballot-rest`, in progress: profiles, seats, Lok Sabha results, the elections list and the rest.
+- Older pages in the Ballot look: built 2026-12-27 on `claude/ballot-rest` (25 commits, both parts, up to f5296d0), reviewed, not pushed or merged. Every public page now has the Ballot look. Lint, 262 tests and the build pass. The manager compared about 2,700 pages with the build on `main`: the only words lost are the initials beside names, and no figure or link is lost. Bricolage is gone, so most pages load 119 KB of fonts, from 197 (worker's figure). Also fixed: text at 200 percent running off the side, the "Profile sections" bar, and the jump on slow links. Cut: the strip of party colours above each Uttar Pradesh area, and links on the small margin lines, which repeat the list below them. Seen in Chrome only, not on a real phone, Safari, Firefox or a screen reader.
 - Data check 2026-12-25: all nine published result files pass (seat counts, vote totals, turnout, rank order, no duplicate addresses). One name in New Delhi 2024 has a hidden character. Data tests: 202 pass, 1 skipped.
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
@@ -31,8 +31,7 @@ its own doc, linked from the item.
 ## Next
 - `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
 - MPLADS works stay on in the hosted sync: the user chose this on 2026-12-25, with MoSPI's reuse terms still unconfirmed. The new figures go public only when the data pull request is merged. The deploy guide says so.
-- With text at 200 percent, page content runs off the side on narrow phones on the Goa seat, election, profile, rights, quests and 404 pages (worker's finding, not from the header work).
-- The "Profile sections" bar on profiles is meant to stay on screen while scrolling, but never does (worker's finding).
+- Ten older components, such as `WealthChart` and `HeadToHead`, are not used by any page (worker's finding).
 - The rights guide is not in the site menu, and "Data sources" in the footer opens the same page as "About".
 - Punjab's state page is about 12 phone screens long, because the seat list is still below the tiles.
 - Left over from the site review fixes: ECI codes such as AAAP still show on older seat pages, search results and share images. About says there is no candidate ranking "yet", which clashes with the no-scores rule. Items 8, 10 and 14 to 21 are not started. Two Shahpura seats in Rajasthan 2023 share one page title.
@@ -50,6 +49,7 @@ its own doc, linked from the item.
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build, and the rights pages show too. The user chose on 2026-12-24 not to hide them for now, so they go public if the site goes live before they are cleared.
 
 ## Need you
+- Merge `claude/ballot-rest` (all older pages in the new look) into `main`?
 - Try the new share cards on your own phone, and post one as an Instagram story.
 - Vercel plan: the free one allows about 70,000 first visits a month and can't be topped up. Pro is $20 a month. Decide before counting day.
 - When setting up hosting: let GitHub Actions open pull requests, and protect `main` with the three checks. Both are off now.
@@ -69,7 +69,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages in progress.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages done, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
