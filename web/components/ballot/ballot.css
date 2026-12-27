@@ -3,15 +3,10 @@
    The colours are in app/globals.css. Widths are in rem and em, not ch, so lines don't rewrap when the font arrives. */
 @font-face { font-family: "Ballot Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); font-weight: 100 900; font-stretch: 50% 200%; size-adjust: 81%; ascent-override: 108%; descent-override: 26%; line-gap-override: 0%; }
 .ballot {
-  /* Older parts of the page read the site's colour names. */
-  --color-you: var(--b-violet); --color-subtle: #8b877a; --color-line-strong: #b9b29c; --color-surface: var(--b-paper);
   color: var(--b-ink); font-variant-numeric: tabular-nums; overflow-wrap: break-word;
   /* Paper from edge to edge, behind a column of any width. */
   background: var(--b-paper); box-shadow: 0 0 0 100vmax var(--b-paper); clip-path: inset(0 -100vmax);
 }
-/* Older parts of the page that sit inside the Ballot look keep their layout, with text dark enough to read on paper. */
-.ballot :is(.text-subtle, .text-muted) { color: var(--b-soft); }
-
 .ballot :is(h1, h2, h3), .b-title { font-family: var(--ballot-head), var(--font-body-face), sans-serif; font-stretch: 75%; font-weight: 800; letter-spacing: 0; line-height: 1.05; }
 .ballot :is(a, button, input, summary):focus-visible { outline: 3px solid var(--b-violet); outline-offset: 2px; }
 .ballot .b-h1 { font-size: min(clamp(2.7rem, 12vw, 5.2rem), 15vw); line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; max-width: 8.3em; }

@@ -32,7 +32,7 @@
 .rf-pick-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
 .rf-pick-links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-line-strong); font-weight: 700; font-size: .88rem; color: var(--color-ink); }
 .rf-pick-links a:first-child { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
-.rf-pick-links a:focus-visible { outline: 3px solid var(--color-you); outline-offset: 2px; }
+.rf-pick-links a:focus-visible { outline: 3px solid #4a2bb3; outline-offset: 2px; }
 .rf-index-note { margin-top: 28px; font-size: .85rem; color: var(--color-muted); line-height: 1.6; max-width: 70ch; }
 
 /* The mockup strip sits above each direction's own header. */

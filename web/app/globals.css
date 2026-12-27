@@ -2,37 +2,19 @@
 
 @theme inline {
   --font-sans: var(--font-body-face), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-display-face), var(--font-body-face), system-ui, sans-serif;
-  --color-background: var(--color-canvas);
-  --color-foreground: var(--color-ink);
 }
 
-/* Design tokens. Use these names (text-ink, bg-brand, border-line ...) instead of hex values.
-   Party colours come from lib/party-colors.ts and are only for telling parties apart, so the site's
-   own accents (emerald, violet, lime) avoid every major party's colour. */
+/* Names for pages that are not drawn in the Ballot look yet: the development-only ones. They hold the Ballot colours, so
+   those pages sit well inside the same header and footer. Public pages use the --b- colours below. Party colours come from
+   lib/party-colors.ts and are only for telling parties apart. */
 @theme {
-  --color-canvas: #f7f6f0;
-  --color-surface: #ffffff;
-  --color-surface-soft: #fbfaf6;
-  --color-tint: #e9f6ee;
-  --color-track: #efeee6;
-  --color-ink: #0f2a20;
-  --color-body: #3b5046;
-  --color-muted: #5c6e64;
-  --color-subtle: #75847b;
-  --color-eyebrow: #0c7a50;
-  --color-link: #0a6a45;
-  --color-brand: #0a6a45;
-  --color-brand-strong: #075236;
-  --color-line: #e3e1d6;
-  --color-line-soft: #ebe9e0;
-  --color-line-strong: #cdcabb;
-  --color-you: #6a3fd1;
-  --color-you-soft: #f2edfd;
-  --color-story: #0f2a20;
-  --color-pop: #c6f16a;
-  --color-pop-soft: #eefbd2;
-  --color-warn: #8a6a1c;
+  --color-canvas: #f3efe2;
+  --color-ink: #161616;
+  --color-body: #3d3b35;
+  --color-muted: #3d3b35;
+  --color-brand: #161616;
+  --color-line: #cfc8b4;
+  --color-line-strong: #161616;
 }
 
 body {
@@ -52,12 +34,6 @@ body {
   }
 }
 
-/* Headings use the display face everywhere, so older pages pick it up too. */
-h1, h2, h3, .font-display {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-}
-
 /* Force light mode — no dark mode overrides */
 html {
   color-scheme: light;
@@ -75,12 +51,12 @@ html {
 /* Soft input styling */
 input[type="text"],
 input[inputmode="numeric"] {
-  background-color: var(--color-surface);
+  background-color: #fff;
   color: var(--color-ink);
 }
 
 input::placeholder {
-  color: var(--color-subtle);
+  color: #5d5a51;
 }
 
 /* Smooth transitions */
@@ -123,42 +99,5 @@ input::placeholder {
   from {
     opacity: 0;
     transform: scale(0.85);
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(28px);
-  }
-}
-
-@keyframes lightUp {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-/* The dots that stand for the winning margin light up as the picture scrolls into view. Without
-   scroll-driven animations, or with reduced motion, they are simply lit. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .light-up {
-      animation: lightUp linear both;
-      animation-timeline: view();
-      animation-range: cover 20% cover 45%;
-    }
-  }
-}
-
-/* Desktop scroll story: sections rise as they enter the view. Movement only,
-   never transparency, so content is always fully visible. Browsers without
-   scroll-driven animations simply show the content. */
-@supports (animation-timeline: view()) {
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    .scroll-reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
   }
 }

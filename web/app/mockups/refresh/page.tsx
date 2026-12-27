@@ -23,7 +23,7 @@ export default function RefreshIndex() {
   devOnly();
   return (
     <div className="rf-index">
-      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-eyebrow">Design refresh · mockups</p>
+      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-muted">Design refresh · mockups</p>
       <h1 className="mt-2">Three ways Vote Better could look</h1>
       <p>The current choice is A, Ballot, now in its second version. Each direction shows the same three screens so they can be compared fairly: home, the Goa election, and one seat with its candidates. Open them on a phone-sized window first. All figures are the published Goa 2022 results from ECI.</p>
       <div className="rf-index-grid">
