@@ -179,9 +179,9 @@ a.d-row:hover .name, a:hover > .name { text-decoration: underline; text-decorati
 .d-body > .d-item:first-child { padding-top: 0; }
 .d-item .r-h3 a { display: inline-block; padding: 11px 0; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; }
 .d-dates { display: grid; gap: 4px 16px; font-size: .98rem; line-height: 1.45; }
-.d-dates > div { display: grid; grid-template-columns: minmax(0, 9.2rem) minmax(0, 1fr); gap: 0 12px; }
+.d-dates > div { display: grid; grid-template-columns: min(9.2rem, 38vw) minmax(0, 1fr); gap: 0 12px; }
 .d-dates dt { color: var(--b-soft); }
-.d-dates dd { font-weight: 700; }
+.d-dates dd { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .d-dates dd span { font-weight: 400; }
 @media (min-width: 700px) { .d-item > .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 0 32px; } }
 .d-row.ballot { grid-template-columns: min(6rem, 30vw) minmax(0, 1fr); }

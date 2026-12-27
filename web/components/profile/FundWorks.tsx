@@ -19,7 +19,7 @@ function WorkItem({ work }: { work: FundWork }) {
   return (
     <li>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <p className="font-bold">{work.activity}</p>
+        <p className="min-w-0 font-bold">{work.activity}</p>
         <span className="inline-flex items-center gap-2 font-semibold" title={step.who}><i className={`d-key ${KEY[work.milestone]}`} aria-hidden="true" />{step.label}</span>
       </div>
       <p>{work.description ?? "Description is in Hindi, which the public dashboard does not send intact."}</p>

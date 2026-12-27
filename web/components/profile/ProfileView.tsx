@@ -126,7 +126,7 @@ export default function ProfileView({ model, data }: { model: ProfileModel; data
           <div className="d-cols">
             {work.attendance && (
               <div className="d-block">
-                <p className="d-cap flex items-center justify-between gap-2">Attendance register <SourceChip source={work.attendance.source} /></p>
+                <p className="d-cap flex flex-wrap items-center justify-between gap-x-2">Attendance register <SourceChip source={work.attendance.source} /></p>
                 {work.attendance.percent === null ? (
                   <p>Not required to sign in any session so far. Ministers, the Speaker and the Leader of the Opposition do not sign the register.</p>
                 ) : (
