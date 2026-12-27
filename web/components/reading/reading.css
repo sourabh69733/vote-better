@@ -45,8 +45,8 @@ main:has(> .reading) { background: #f3efe2; }
 @media (min-width: 640px) { .r-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
 
 /* A source under what it backs: quiet, and still tall enough to tap. */
-.reading .r-ref { display: inline-block; padding: 10px 0; font-size: .92rem; font-weight: 600; line-height: 24px; color: var(--b-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.reading .r-ref:hover { color: var(--b-ink); text-decoration-thickness: 2px; }
+.ballot .r-ref { display: inline-block; padding: 10px 0; font-size: .92rem; font-weight: 600; line-height: 24px; color: var(--b-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ballot .r-ref:hover { color: var(--b-ink); text-decoration-thickness: 2px; }
 .r-refs { display: flex; flex-wrap: wrap; gap: 0 18px; }
 
 /* A sheet stands out from the paper; the dashed one is a caution. */
@@ -55,20 +55,20 @@ main:has(> .reading) { background: #f3efe2; }
 .r-tag { display: inline-block; padding: 0 8px; border: 1px solid var(--b-ink); font-size: .88rem; font-weight: 700; line-height: 1.6; }
 .r-tag.on { background: var(--b-ink); color: #fff; }
 
-.reading .r-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: min(1rem, 7.5vw); font-weight: 700; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
-.reading .r-btn.main { background: var(--b-violet); color: #fff; box-shadow: 3px 3px 0 var(--b-ink); }
-.reading .r-btn:not(.main):hover { background: var(--b-ink); color: #fff; }
-.reading .r-btn:disabled { border-color: var(--b-rule); background: none; color: var(--b-soft); cursor: default; }
-.reading .r-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 10px; border: 1px solid var(--b-ink); background: var(--b-sheet); font-size: min(.95rem, 7.5vw); font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
-.reading .r-chip:hover { box-shadow: inset 0 0 0 1px var(--b-ink); }
-.reading .r-chip[aria-pressed="true"] { background: var(--b-ink); color: #fff; }
+.ballot .r-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: min(1rem, 7.5vw); font-weight: 700; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
+.ballot .r-btn.main { background: var(--b-violet); color: #fff; box-shadow: 3px 3px 0 var(--b-ink); }
+.ballot .r-btn:not(.main):hover { background: var(--b-ink); color: #fff; }
+.ballot .r-btn:disabled { border-color: var(--b-rule); background: none; color: var(--b-soft); cursor: default; }
+.ballot .r-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 10px; border: 1px solid var(--b-ink); background: var(--b-sheet); font-size: min(.95rem, 7.5vw); font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
+.ballot .r-chip:hover { box-shadow: inset 0 0 0 1px var(--b-ink); }
+.ballot .r-chip[aria-pressed="true"] { background: var(--b-ink); color: #fff; }
 .r-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* A search or question box, joined to its button when it has one. */
 .r-search { display: flex; max-width: 560px; border: 2px solid var(--b-ink); background: #fff; }
 .r-search:focus-within { outline: 3px solid var(--b-ink); outline-offset: 2px; }
 .r-search input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 0; background: none; font-size: max(1rem, 16px); }
-.ballot.reading .r-search input:focus-visible { outline: 0; }
+.ballot .r-search input:focus-visible { outline: 0; }
 .r-search input::placeholder { color: #5d5a51; opacity: 1; }
 .r-search button { flex: none; min-width: 48px; min-height: 48px; padding: 0 16px; font-size: min(1rem, 7vw); font-weight: 700; cursor: pointer; }
 .r-search button.main { background: var(--b-violet); color: #fff; }
