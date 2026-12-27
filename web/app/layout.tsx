@@ -8,8 +8,9 @@ import { DESCRIPTION, MARK_CHECK, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "@/components/site.css";
 
-// Bricolage Grotesque for headings and big numbers, Plus Jakarta Sans for reading.
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", axes: ["opsz"] });
+// Plus Jakarta Sans for reading. Bricolage Grotesque is for headings on pages not yet in the Ballot look: without a
+// preload, only a page that still uses it downloads it.
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", axes: ["opsz"], preload: false });
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body-face" });
 
 export const metadata: Metadata = {

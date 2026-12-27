@@ -1,6 +1,7 @@
 /* The Ballot look: paper, black ink, white keys and slips, violet as the only accent. Party colour is only ever a
    small dot from lib/party-colors.ts, with the party's name beside it. Scoped under .ballot so pages move over one at a time.
    The colours are in app/globals.css. */
+@font-face { font-family: "Ballot Stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); font-weight: 100 900; font-stretch: 50% 200%; size-adjust: 81%; ascent-override: 108%; descent-override: 26%; line-gap-override: 0%; }
 .ballot {
   /* Older parts of the page read the site's colour names. */
   --color-you: var(--b-violet); --color-subtle: #8b877a; --color-line-strong: #b9b29c; --color-surface: var(--b-paper);
