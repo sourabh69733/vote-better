@@ -12,7 +12,7 @@ export default function RelationshipGraph({ graph }: { graph: CivicGraph }) {
   const selected = graph.edges.find((edge) => edge.id === selectedId);
   const nodes: Node[] = graph.nodes.map((node, index) => ({
     id: node.id,
-    position: { x: index * 290, y: 70 },
+    position: { x: index * 345, y: 0 },
     data: { label: <div className={styles.nodeContent}><small>{node.kind}</small><strong>{node.label}</strong><span>{node.detail}</span></div> },
     className: styles.node,
     sourcePosition: Position.Right,
@@ -37,13 +37,13 @@ export default function RelationshipGraph({ graph }: { graph: CivicGraph }) {
   });
 
   return <section className={styles.frame} aria-label="Civic relationship graph">
-    <div className={styles.header}><div><strong>Area → office → person</strong><p>Select a connection to see its evidence.</p></div><button type="button" className={styles.mobileToggle} onClick={() => setMapOpen(!mapOpen)} aria-controls="civic-map" aria-expanded={mapOpen}>{mapOpen ? "Hide map" : "Open map"}</button></div>
+    <div className={styles.header}><div><strong>Area → office → person</strong><p>Select a connection to see its evidence.</p></div><button type="button" className={`r-btn ${styles.mobileToggle}`} onClick={() => setMapOpen(!mapOpen)} aria-controls="civic-map" aria-expanded={mapOpen}>{mapOpen ? "Hide map" : "Open map"}</button></div>
     <div className={styles.body}>
       <div id="civic-map" className={`${styles.map} ${mapOpen ? styles.mapOpen : ""}`}>
         <div className={styles.desktopFlow}>
-          <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.18 }} minZoom={0.4} maxZoom={1.4} nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} onEdgeClick={(_, edge) => setSelectedId(edge.id)} zoomOnScroll={false} panOnScroll={false}>
-            <Background color="#dce8de" gap={24} size={1} />
-            <Controls showInteractive={false} />
+          <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: { x: "24px", top: "20px", bottom: "80px" } }} minZoom={0.4} maxZoom={1.4} nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} onEdgeClick={(_, edge) => setSelectedId(edge.id)} zoomOnScroll={false} panOnScroll={false}>
+            <Background color="#cfc8b2" gap={24} size={1} />
+            <Controls showInteractive={false} orientation="horizontal" />
           </ReactFlow>
         </div>
         <div className={styles.mobilePath} aria-hidden="true">
