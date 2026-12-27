@@ -213,7 +213,7 @@ Each step can ship alone, and old and new pages can sit together.
 | 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
 | 7 | **Built, [see below](#the-home-page).** Home: state, then seat, then the seat as 100 people |
 | 8 | **Share images built, see below.** Still open: ink marks in place of quests. The 48 hour pause is unchanged |
-| 9 | Lok Sabha pages, profiles and the rest. Archivo (90 KB) then replaces Bricolage Grotesque (77 KB); until then a page in the new look may load both |
+| 9 | **Reading pages built, [see below](#the-reading-pages).** Still open: Lok Sabha pages, profiles, `/my-area`, areas and facts. Once they are done, Bricolage Grotesque (77 KB) can go |
 | 10 | Uttar Pradesh, with its 80 Lok Sabha areas closed and search on top. Hindi, after a fluent reader has checked the words |
 
 What happened to the round one code, all under `web/`:
@@ -277,6 +277,22 @@ They are on every page, so they have the Ballot look on older pages too. The sty
 - **Menu.** A `<details>` element, so it opens without JavaScript. It scrolls when it is taller than the screen. The row of links starts at 768 px, or later when the reader has made text larger.
 - **Height.** 65 px on a phone and 73 px from 640 px, as before, because sticky parts and jump links on other pages count on it.
 - **JavaScript** is 0.4 KB smaller on every page measured.
+
+## The reading pages
+
+![Before and after on a phone: rights, the Constitution and quests](design-refresh/reading-phone-before-after.jpg)
+
+![Before and after on a wide screen: how it works, then rights](design-refresh/reading-desktop-before-after.jpg)
+
+About, contact, privacy, how it works, the Constitution, rights, quests, and the 404 and error pages. The words, links, jump links and their order are the same.
+
+- **Styles.** `web/components/reading/` has the shared page, headings, lists, steps, sources and buttons. Client components use its class names and don't import `Ballot.tsx`.
+- **Lists, not cards.** Rules separate the items. A box is only for something to use, or a warning.
+- **Violet** is on the page's one main action: write a report, search, try again, NALSA legal aid. The other pages have none.
+- **404 and error.** Next.js loads their styles and fonts with every page, so they use `site.css` and the text face, not Archivo. A test guards it.
+- **Fonts.** Bricolage Grotesque is not preloaded any more, so only pages that still use it download it. Reading pages load 119 KB of fonts, was 197 KB.
+- **Stand-in face.** `ballot.css` has an Arial scaled to 81 percent for titles while Archivo loads. Widths are in `rem`, because `ch` changes when the font arrives.
+- **Size.** The rights guide is 24 percent shorter on a 375 px phone. JavaScript is slightly smaller on every page.
 
 ## What was built for B
 
