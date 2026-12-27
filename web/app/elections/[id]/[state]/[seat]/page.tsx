@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { Button } from "@/components/data/Data";
 import AssemblySeat from "@/components/election/AssemblySeat";
 import NominationSeat from "@/components/election/NominationSeat";
 import SeatResult from "@/components/election/SeatResult";
 import StoryLauncher from "@/components/story/StoryLauncher";
-import { ButtonLink } from "@/components/ui";
 import { findDeclaredSeat, loadDeclared } from "@/lib/declared";
 import { findNominationSeat, loadNominations, nominationElectionIds, seatName, soleCandidate } from "@/lib/nominations";
 import { ELECTION_INFO, findSeat, isResultElection, loadResults, requireResults, RESULT_ELECTIONS, seatHref, seatWinner } from "@/lib/results";
@@ -88,7 +88,7 @@ export default async function ContestPage({ params }: PageProps) {
       seat={seat}
       actions={<>
         {story && <StoryLauncher story={story} />}
-        <ButtonLink href={`/share/seat/${id}/${seat.stateSlug}/${seat.slug}`}>Share on Instagram</ButtonLink>
+        <Button href={`/share/seat/${id}/${seat.stateSlug}/${seat.slug}`}>Share on Instagram</Button>
       </>}
     />
   );
