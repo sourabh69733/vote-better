@@ -1,0 +1,215 @@
+/* Pages of figures, in the Ballot look: big figures, lists with rules between them, and ink for every bar. Used with
+   ballot.css and reading.css. Party colour is only ever the small dot beside a party's name, and no colour or shade says
+   a figure is good or bad. */
+.d-crumbs { display: flex; flex-wrap: wrap; column-gap: 10px; font-size: .95rem; font-weight: 600; }
+.d-crumbs > span { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.d-crumbs a { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.d-meta { max-width: 44rem; margin-top: 10px; line-height: 1.5; }
+.d-meta + .d-meta { margin-top: 4px; }
+/* A page of one seat, stacked: its headings don't stand in the margin as they do on a page to read. */
+.ballot:not(.reading) .r-sec, .r-sec .r-sec { display: block; }
+.ballot:not(.reading) .r-sec > .r-body, .r-sec .r-sec > .r-body { margin-top: 10px; }
+.ballot .r-sec .r-sec .r-h2 { font-size: min(1.3rem, 8vw); }
+.r-sec .r-sec { margin-top: 24px; padding-top: 14px; border-top-width: 1px; }
+.r-sec > .r-body { position: relative; }
+.d-lead { margin-top: 6px; max-width: 40rem; font-size: .95rem; line-height: 1.5; color: var(--b-soft); }
+
+/* The page's main figure, and smaller ones in a grid with a rule above each. */
+.d-big, .d-name, .d-figs dd.fig { font-family: var(--ballot-head), var(--font-body-face), sans-serif; font-stretch: 75%; font-weight: 800; line-height: 1; overflow-wrap: anywhere; }
+.d-big { display: block; margin: 4px 0; font-size: min(clamp(2.6rem, 9vw, 4rem), 14vw); }
+.ballot .d-name { font-size: min(clamp(2rem, 6vw, 2.9rem), 11vw); }
+.d-figs { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2rem), 1fr)); gap: 18px 16px; }
+.d-figs > div { min-width: 0; padding-top: 8px; border-top: 1px solid var(--b-ink); }
+.d-figs dt { font-size: .92rem; line-height: 1.4; color: var(--b-soft); }
+.d-figs dd.fig { margin-top: 3px; font-size: min(1.9rem, 10vw); }
+.d-figs dd.fig.word.long { font-family: inherit; font-stretch: 100%; font-weight: 700; font-size: min(1.05rem, 8vw); line-height: 1.4; }
+.d-figs dd.fig.word { font-size: min(1.45rem, 8vw); line-height: 1.05; }
+.rs::first-letter { font-family: var(--font-body-face), sans-serif; font-size: .88em; }
+.d-figs dd { font-size: .92rem; line-height: 1.4; }
+.d-figs .b-bar { margin: 8px 0 0; }
+@media (min-width: 900px) { .d-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 28px; } .d-figs.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Who won: a white sheet, the name on one side and the margin on the other. */
+.d-win { margin-top: 26px; border: 2px solid var(--b-ink); background: var(--b-sheet); }
+.d-win > * { padding: 18px 16px; }
+.d-win > * + * { border-top: 1px solid var(--b-ink); }
+.d-win > .d-figs { padding-top: 18px; padding-bottom: 20px; }
+.d-win > .d-figs > div { padding-top: 0; border-top: 0; }
+@media (min-width: 768px) { .d-win > * { padding-inline: 26px; } .d-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-items: end; } }
+.d-two > * + * { margin-top: 18px; }
+@media (min-width: 768px) { .d-two > * + * { margin-top: 0; } }
+.d-go { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Rows with a rule between them: what it is on the left, its figure on the right. A row that opens a page is one link. */
+.d-rows { border-top: 1px solid var(--b-ink); }
+.d-row { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(50%); gap: 0 14px; align-items: center; min-height: 58px; padding: 9px 0; border-bottom: 1px solid var(--b-ink); }
+.d-row.n { grid-template-columns: 1.7rem minmax(0, 1fr) fit-content(45%); gap: 0 8px; }
+.d-row .no { align-self: start; padding-top: 1px; font-size: .95rem; line-height: 1.4; color: var(--b-soft); }
+.d-row .name { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+.d-row .sub { display: block; font-size: .95rem; line-height: 1.4; color: var(--b-soft); }
+.d-row .side { text-align: right; font-size: .92rem; line-height: 1.35; color: var(--b-soft); }
+.d-row .side b { font-size: 1.05rem; color: var(--b-ink); overflow-wrap: anywhere; }
+.d-row .side b.over { display: block; }
+.d-row .again { display: block; font-size: .92rem; font-weight: 700; line-height: 1.4; color: var(--b-ink); }
+.d-row .b-bar { grid-column: 1 / -1; margin: 8px 0 3px; }
+.d-row.n .b-bar { grid-column: 2 / -1; }
+.d-row.here { padding-left: 10px; border-left: 6px solid var(--b-ink); }
+.ballot a.d-row { font-weight: 400; text-decoration: none; }
+.d-row.n.year { grid-template-columns: 2.9rem minmax(0, 1fr) fit-content(45%); }
+.d-row.year .no { font-size: 1.05rem; font-weight: 700; color: var(--b-ink); }
+.d-row.match { min-height: 48px; padding-bottom: 6px; border-bottom: 0; }
+.d-rows.many .d-row.n { grid-template-columns: 2.4rem minmax(0, 1fr) fit-content(45%); }
+a.d-row:hover .name, a:hover > .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (min-width: 700px) { .d-rows.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } .d-rows.two > li { display: grid; } }
+/* A display of its own would otherwise win over a row the search box hides. */
+.d-rows > [hidden], .d-group[hidden] { display: none; }
+
+/* A part of a long list that opens, such as one state's seats. */
+.d-groups { margin-top: 14px; border-bottom: 1px solid var(--b-ink); }
+.d-group { border-top: 1px solid var(--b-ink); }
+.d-group > summary, .d-fold > summary { position: relative; display: block; min-height: 52px; padding: 13px 34px 13px 0; line-height: 1.4; cursor: pointer; list-style: none; }
+.d-group > summary::-webkit-details-marker, .d-fold > summary::-webkit-details-marker { display: none; }
+.d-group > summary::after, .d-fold > summary::after { content: ""; position: absolute; top: 19px; right: 8px; width: 10px; height: 10px; border: solid var(--b-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.d-group[open] > summary::after, .d-fold[open] > summary::after { top: 24px; transform: rotate(225deg); }
+.d-group > summary:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+.d-group .title { font-weight: 700; font-size: 1.05rem; }
+.d-group .count { margin-left: 8px; font-size: .95rem; color: var(--b-soft); }
+.d-group .line { display: block; font-size: .92rem; color: var(--b-soft); }
+.d-group > .d-rows { margin-bottom: 26px; }
+.d-fold > summary { padding: 14px 40px 14px 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); }
+.d-fold > summary::after { right: 18px; }
+
+/* Something is missing, or may be out of date: a dashed box that says so. */
+.d-gap { max-width: 44rem; padding: 12px 14px; border: 2px dashed var(--b-ink); font-size: .98rem; line-height: 1.55; }
+.d-gap a, .d-small a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.d-small { max-width: 44rem; font-size: .92rem; line-height: 1.55; color: var(--b-soft); }
+
+/* Every seat of a state as one dot on a line of winning margins. Each link is as tall as a finger and reaches halfway to
+   the dots beside it, so the nearest dot is the one that opens. */
+.d-strip { position: relative; display: block; height: 44px; margin: 0 9px; }
+.d-strip::before { content: ""; position: absolute; inset: 21px -9px auto; height: 2px; background: var(--b-ink); }
+.d-strip a { position: absolute; top: 0; bottom: 0; }
+.d-strip i { position: absolute; top: 50%; width: 11px; height: 11px; border: 2px solid var(--b-ink); border-radius: 50%; background: var(--b-sheet); transform: translate(-50%, -50%); }
+.d-strip a:is(:hover, :focus-visible) { z-index: 2; }
+.d-strip a:is(:hover, :focus-visible) i { background: var(--b-ink); }
+.d-strip .me { z-index: 1; width: 19px; height: 19px; background: var(--b-ink); }
+.d-strip.small { height: 20px; max-width: 36rem; }
+.d-strip.small::before { top: 9px; }
+.d-strip.small i { width: 9px; height: 9px; border-width: 1.5px; }
+.d-strip-me { position: relative; width: fit-content; max-width: 100%; font-size: .95rem; font-weight: 700; line-height: 1.3; }
+.d-ends { display: flex; justify-content: space-between; gap: 16px; font-size: .92rem; line-height: 1.4; color: var(--b-soft); }
+.d-ends > :last-child { text-align: right; }
+
+/* A profile. Its section menu stays under the site's header, and each section stops below both. */
+.d-profile > .r-sec { scroll-margin-top: 132px; }
+.d-nav { position: sticky; top: 65px; z-index: 20; margin: 30px -16px -34px; border-top: 2px solid var(--b-ink); border-bottom: 2px solid var(--b-ink); background: var(--b-paper); overflow-x: auto; scrollbar-width: none; }
+.d-nav ul { display: flex; padding: 0 10px; }
+.d-profile .d-nav a { text-decoration: none; display: flex; align-items: center; min-height: 48px; padding: 0 11px; font-size: min(.95rem, 24px); font-weight: 600; line-height: 1; white-space: nowrap; }
+.d-profile .d-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.d-nav a[aria-current] { background: var(--b-ink); color: #fff; }
+.ballot .d-nav a:focus-visible { outline-offset: -5px; }
+.ballot .d-nav a[aria-current]:focus-visible { outline-color: #fff; }
+.d-nav + .r-sec { border-top: 0; }
+@media (min-width: 640px) { .d-nav { top: 73px; } }
+@media (min-width: 900px) { .d-nav { margin-inline: 0; } .d-nav ul { padding: 0; } }
+
+/* Where a figure comes from, opened by a quiet button. On a phone the note is as wide as the block it is in. */
+.ballot .d-chip { display: inline-flex; align-items: center; gap: 5px; min-width: 44px; min-height: 44px; font-size: .9rem; font-weight: 600; color: var(--b-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.ballot .d-chip:hover, .ballot .d-chip[aria-expanded="true"] { color: var(--b-ink); text-decoration-thickness: 2px; }
+.d-note { position: absolute; z-index: 15; left: 0; right: 0; display: block; max-width: 22rem; padding: 10px 14px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: .95rem; font-weight: 400; line-height: 1.5; color: var(--b-ink); overflow-wrap: anywhere; }
+.d-note a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 900px) { .d-note { left: auto; right: auto; width: 20rem; } }
+
+/* Blocks side by side where there is room, each under a rule with its own label. */
+.d-cols { display: grid; gap: 28px 40px; }
+@media (min-width: 700px) { .d-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-cols > .all { grid-column: 1 / -1; } }
+.d-cols .b-bar { margin-bottom: 2px; }
+.d-block { position: relative; min-width: 0; padding-top: 10px; border-top: 1px solid var(--b-ink); }
+.d-cap { font-weight: 700; line-height: 1.4; }
+.d-num { font-family: var(--ballot-head), var(--font-body-face), sans-serif; font-stretch: 75%; font-weight: 800; font-size: min(2.6rem, 15vw); line-height: 1.1; }
+.d-figs .d-num { font-size: min(2rem, 10vw); }
+.d-split { display: flex; height: 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); }
+.d-split > * { min-width: 1px; }
+.d-split > .a, .d-key.a { background: var(--b-ink); }
+.d-split > .b, .d-key.b { background: var(--b-home); }
+.d-split > .c, .d-key.c { background: var(--b-sheet); }
+.d-key { flex: none; display: inline-block; width: 13px; height: 13px; border: 2px solid var(--b-ink); }
+
+.d-tug { margin-top: 26px; }
+.d-tug { overflow-wrap: anywhere; }
+.d-tug a.tap { display: inline-block; padding: 14px 0 7px; font-weight: inherit; line-height: 1.35; text-decoration: underline; text-underline-offset: 3px; }
+
+/* One bar for each session. The one being read is darker. */
+.d-bars { display: flex; align-items: flex-end; gap: 6px; height: 116px; margin-top: 10px; border-bottom: 2px solid var(--b-ink); }
+.d-bars button { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; height: 100%; cursor: pointer; }
+.d-bars.of button { background: #e4decb; }
+.d-bars i { display: block; background: var(--b-home); }
+.d-bars [data-on] i { background: #5b5647; }
+.d-bars button:hover i { background: #7b7563; }
+.d-bars [data-on]:hover i { background: #5b5647; }
+.d-bars b { position: absolute; left: 0; right: 0; height: 3px; background: var(--b-ink); box-shadow: 0 0 0 1.5px var(--b-paper); }
+.d-under { display: flex; gap: 6px; margin-top: 4px; font-size: min(.88rem, 5vw); line-height: 1.4; color: var(--b-soft); }
+.d-under > span { flex: 1; min-width: 0; text-align: center; }
+
+/* What happened, in order. The filled marks are the main events. */
+.d-time { margin-left: 6px; border-left: 2px solid var(--b-ink); }
+.d-time > li { position: relative; padding: 0 0 18px 22px; line-height: 1.5; }
+.d-time > li:last-child { padding-bottom: 0; }
+.d-time > li::before { content: ""; position: absolute; left: -8px; top: 6px; width: 14px; height: 14px; border: 2px solid var(--b-ink); background: var(--b-paper); }
+.d-time > li[data-main]::before { background: var(--b-ink); }
+.d-time .when { font-size: .95rem; font-weight: 700; }
+
+/* An election's dates on one line. Their words stand above it, so they keep a readable size on a phone. */
+.d-when { max-width: 38rem; }
+.d-when .words { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; font-size: .95rem; line-height: 1.4; }
+.d-when .words b { display: block; }
+.d-when .words > :last-child:not(:first-child) { text-align: right; }
+.d-when .line { position: relative; height: 26px; margin: 8px 9px 0; }
+.d-when .line::before { content: ""; position: absolute; inset: 12px -9px auto; height: 2px; background: var(--b-ink); }
+.d-when .line > * { position: absolute; }
+.d-when .span { top: 10px; height: 6px; background: var(--b-ink); }
+.d-when i { top: 5px; width: 16px; height: 16px; border: 2px solid var(--b-ink); border-radius: 50%; background: var(--b-sheet); transform: translateX(-50%); }
+.d-when i.poll { background: var(--b-ink); }
+.d-when i.count { border-radius: 0; background: var(--b-ink); }
+.d-when .now { top: -4px; width: 0; height: 34px; border-left: 2px dashed var(--b-ink); }
+.d-when .now-word { position: relative; width: fit-content; margin-top: 4px; font-size: .95rem; font-weight: 700; line-height: 1.3; }
+
+/* One election in the calendar. */
+.d-item { padding: 16px 0 10px; border-bottom: 1px solid var(--b-ink); }
+.d-body > .d-item:first-child { padding-top: 0; }
+.d-item .r-h3 a { display: inline-block; padding: 11px 0; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.d-dates { display: grid; gap: 4px 16px; font-size: .98rem; line-height: 1.45; }
+.d-dates > div { display: grid; grid-template-columns: min(9.2rem, 38vw) minmax(0, 1fr); gap: 0 12px; }
+.d-dates dt { color: var(--b-soft); }
+.d-dates dd { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.d-dates dd span { font-weight: 400; }
+@media (min-width: 700px) { .d-item > .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 0 32px; } }
+.d-row.ballot { grid-template-columns: min(6rem, 30vw) minmax(0, 1fr); }
+
+/* A plain list of dated or sourced lines. */
+.d-lines > li { padding: 9px 0; border-bottom: 1px solid var(--b-rule); font-size: .98rem; line-height: 1.5; }
+.d-lines > li:last-child { border-bottom: 0; }
+.d-lines a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.d-lines a.tap { display: block; padding: 11px 0; margin: -9px 0; }
+.d-lines a.tap { font-weight: 400; }
+.d-lines a.tap .when { display: inline-block; white-space: pre; }
+.d-lines .when { font-size: .92rem; font-weight: 400; color: var(--b-soft); }
+.d-more > summary { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.d-more > summary::before { content: "+"; width: 1.1em; font-weight: 700; }
+.d-more[open] > summary::before { content: "\2212"; }
+
+/* A form's choice, as tall as its button. */
+.d-pick { display: grid; gap: 4px; min-width: 0; font-size: .95rem; font-weight: 700; }
+.d-pick select { width: 100%; min-width: 0; min-height: 48px; padding: 0 10px; border: 2px solid var(--b-ink); border-radius: 0; background: #fff; color: var(--b-ink); font-size: max(1rem, 16px); font-weight: 400; }
+.ballot .d-pick select:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 2px; }
+
+/* Two people side by side. On a phone each line's label stands above its two values. */
+.d-versus > div, .d-versus > dl > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--b-ink); }
+.d-versus .what { grid-column: 1 / -1; font-size: .92rem; line-height: 1.4; color: var(--b-soft); }
+.d-versus dd { font-weight: 700; line-height: 1.4; hyphens: auto; overflow-wrap: anywhere; }
+.d-versus dd.none { font-weight: 400; color: var(--b-soft); }
+.d-versus .who { border-bottom-width: 2px; }
+.d-versus .who a { display: flex; align-items: center; min-height: 44px; font-size: min(1.15rem, 8vw); font-weight: 700; line-height: 1.25; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.d-versus .b-bar { margin: 4px 0; }
+@media (min-width: 640px) { .d-versus > div, .d-versus > dl > div { grid-template-columns: minmax(0, .7fr) repeat(2, minmax(0, 1fr)); gap: 0 24px; align-items: center; } .d-versus .what { grid-column: 1; } .d-versus .who a:first-child { grid-column: 2; } }
+@media (prefers-reduced-motion: no-preference) { .d-grow { animation: growX .7s ease-out; transform-origin: 0 0; } .d-bars i { animation: growY .7s ease-out; transform-origin: 0 100%; } }

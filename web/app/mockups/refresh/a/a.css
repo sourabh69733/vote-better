@@ -146,3 +146,9 @@ a.rfa-ticket:hover, .rfa-key:hover { box-shadow: 3px 3px 0 var(--ink); }
 .rfa-hi { display: contents; }
 .rfa-hi .rfa-h2, .rfa-hi .rfa-receipt .big { line-height: 1.3; }
 .rfa-hi .rfa-note, .rfa-hi .rfa-status, .rfa-hi .rfa-gap dt { line-height: 1.65; }
+
+/* The dots that stand for the winning margin light up as the picture scrolls into view. */
+@keyframes lightUp { from { clip-path: inset(0 100% 0 0); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) { .rfa .light-up { animation: lightUp linear both; animation-timeline: view(); animation-range: cover 20% cover 45%; } }
+}

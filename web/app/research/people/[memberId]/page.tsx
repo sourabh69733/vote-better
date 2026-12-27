@@ -50,12 +50,12 @@ export default async function ResearchMemberPage({ params }: PageProps) {
       <header className="overflow-hidden rounded-[28px] border border-[#d6e2d7] bg-white shadow-[0_12px_36px_rgba(24,55,43,.05)]">
         <div className="grid gap-7 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_280px] md:gap-8 lg:grid-cols-[minmax(0,1fr)_310px] lg:p-10">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#91692d]">Local research preview</p>
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Local research preview</p>
             <h1 className="mt-4 max-w-[16ch] text-[clamp(2.5rem,5vw,4.4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">{member.name}</h1>
             <p className="mt-4 text-base leading-7 text-[#4d6354]">Lok Sabha record for {member.constituency}, {member.state}</p>
           </div>
           <div className="self-start rounded-2xl bg-[#fbf6e8] p-5 sm:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#866620]">{draft?.sourceCheck ? "Source checked" : "Unreviewed"}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{draft?.sourceCheck ? "Source checked" : "Unreviewed"}</p>
             <p className="mt-3 text-lg font-semibold leading-7 text-[#3f3b2d]">Not yet reviewed by Vote Better</p>
             <p className="mt-2 text-sm leading-6 text-[#625b47]">Digital Sansad listed this person as sitting when captured on {source.capturedAt.slice(0, 10)}.</p>
           </div>
@@ -73,7 +73,7 @@ export default async function ResearchMemberPage({ params }: PageProps) {
         { href: "#source-trail", label: "Source trail" },
       ]} /></div>
       {facts.length > 0 && <section id="draft-facts" className="mt-8 scroll-mt-28 rounded-2xl border border-line bg-[#f5faf5] p-5 sm:p-6" aria-labelledby="profile-details-heading">
-        <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#91692d]">Local profile draft</p>
+        <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Local profile draft</p>
         <h2 id="profile-details-heading" className="mt-2 text-xl font-semibold text-ink">About this person</h2>
         <p className="mt-2 text-sm leading-6 text-muted">All currently collected biography fields appear here. {draft?.sourceCheck
           ? `Saved source bytes and extracted fields were checked on ${draft.sourceCheck.checkedAt.slice(0, 10)}. This is an automated source check, not a human review or independent confirmation of the claims.`

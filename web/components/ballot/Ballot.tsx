@@ -4,7 +4,8 @@ import "./ballot.css";
 
 // The Ballot look's shared pieces. They draw with plain CSS from ballot.css, scoped under .ballot.
 // Archivo, a condensed grotesque, is for titles and big numbers only. Everything you read is in the site's text face.
-const head = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--ballot-head" });
+// Its stand-in while it loads is in ballot.css: the one Next.js makes is as wide as plain Archivo, so titles would rewrap.
+const head = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--ballot-head", adjustFontFallback: false, fallback: ["Ballot Stand-in"] });
 
 // A page, or part of one, in the Ballot look.
 export function Ballot({ children, className = "" }: { children: ReactNode; className?: string }) {

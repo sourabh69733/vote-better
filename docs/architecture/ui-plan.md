@@ -141,19 +141,21 @@ Measure it without cookies: tag each template's links, and count visits from Ins
 
 ## Design system
 
-In code: colour tokens live in `web/app/globals.css` (use `text-ink`, `bg-brand`, `border-line` and so on, not hex values), shared pieces such as the breadcrumb, card, stat grid and not-collected block in `web/components/ui.tsx`, and the one scene format for on-site stories and share images in `web/lib/scenes.ts`. Every Lok Sabha seat page, in any year, is `web/components/election/SeatResult.tsx`. Accent colours avoid every major party colour (saffron, red, blue, green flags), so the site never looks partisan.
+Every public page has the Ballot look since 2026-12-27: paper, black ink and rules, with violet for a page's one main action. [design-refresh.md](design-refresh.md) says how it was chosen and built.
+
+In code: the colours are the `--b-` names in `web/app/globals.css`. Shared pieces are in `web/components/ballot/` (the slip, the key, the row that opens), `web/components/reading/` (pages to read) and `web/components/data/` (pages of figures). The one scene format for on-site stories and share images is `web/lib/scenes.ts`. Every Lok Sabha seat page, in any year, is `web/components/election/SeatResult.tsx`. Party colours come from `web/lib/party-colors.ts` and are only ever a small dot beside the party's name.
 
 | Token | Value | Note |
 | --- | --- | --- |
-| Canvas | `#f7f6f0` | Warm paper, 2026-11-08 |
-| Ink | `#0f2a20` | Deep green-black for text and dark bands |
-| Brand | `#0a6a45` | Emerald for buttons and links |
-| Line | `#e3e1d6` | Warm card border |
-| Highlight | violet `#6a3fd1` | Used only for "you" and "now" |
-| Pop | lime `#c6f16a` | Markers and accents on dark bands; never a party colour |
-| Fonts | Bricolage Grotesque for headings and big numbers, Plus Jakarta Sans for text, plus Noto Sans Devanagari for Hindi | Hindi lines run about 20 percent longer; layouts must allow it |
-| Radius | 22 px cards, 999 px pills | Existing |
-| Motion | Bars grow once on first view; off with reduced motion | Existing `growX` keyframe |
+| `--b-paper` | `#f3efe2` | The page |
+| `--b-sheet` | `#fffefa` | Slips, buttons and the box around a result |
+| `--b-ink` | `#161616` | Text, rules and bars |
+| `--b-soft` | `#3d3b35` | Labels and notes |
+| `--b-rule` | `#cfc8b4` | Light rules inside a list |
+| `--b-violet` | `#4a2bb3` | The page's one main action, and the winning gap in a picture |
+| Fonts | Archivo, condensed, for titles and big figures. Plus Jakarta Sans for everything you read. Noto Sans Devanagari for Hindi when it comes | Hindi lines run about 20 percent longer; layouts must allow it |
+| Corners | Square | No soft shadows or tinted cards |
+| Motion | Bars grow once on first view; off with reduced motion | `growX` keyframe |
 | Dark mode | Later; the site is light only today | Tokens first, so dark is a token swap |
 
 ## Quality bars

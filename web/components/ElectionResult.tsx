@@ -1,3 +1,4 @@
+import { Part } from "@/components/data/Data";
 import { CandidateResultList } from "./CandidateResultList";
 import { getAreaElectionResult } from "@/lib/publication";
 
@@ -7,11 +8,8 @@ export function ElectionResult({ areaId }: { areaId: string }) {
   const year = candidates[0].resultDate?.slice(0, 4);
 
   return (
-    <section className="rounded-[22px] border border-line bg-white p-6 shadow-[0_12px_36px_rgba(28,64,40,.05)] sm:p-8" aria-labelledby="election-result-heading">
-      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-eyebrow">Election</p>
-      <h2 id="election-result-heading" className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-ink">{year ? `${year} election result` : "Election result"}</h2>
-      <p className="mt-2 text-sm leading-6 text-[#617466]">Candidate votes from the reviewed official return. Select Source to see the document, row and review dates.</p>
+    <Part headingId="election-result-heading" kicker="Election" title={year ? `${year} election result` : "Election result"} lead="Candidate votes from the reviewed official return. Select Source to see the document, row and review dates.">
       <CandidateResultList candidates={candidates} />
-    </section>
+    </Part>
   );
 }

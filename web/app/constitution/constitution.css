@@ -1,0 +1,39 @@
+/* Only on /constitution: the topics, the "who handles it" answer and the bill on its way. */
+.ballot .c-top .r-title { font-size: min(clamp(2.6rem, 5vw, 3.7rem), 13vw); }
+.c-topic { padding: 16px 0 0; border-top: 1px solid var(--b-ink); scroll-margin-top: 90px; }
+.c-topic + .c-topic { margin-top: 18px; }
+.c-example { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--b-ink); }
+.c-topic .r-open { margin-top: 12px; border-top-style: dashed; }
+.c-turn { font-size: 1.3rem; line-height: 1; text-align: center; }
+.c-topic .r-open[open] .c-turn { transform: rotate(180deg); }
+.c-points { display: grid; gap: 14px 40px; padding: 4px 0 16px; }
+
+.c-answer { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--b-ink); scroll-margin-top: 80px; animation: fadeUp .3s ease-out; }
+.c-levels { display: grid; gap: 8px; margin-top: 14px; }
+.c-levels > div { padding: 8px 12px; border: 1px solid var(--b-rule); }
+.c-levels > .on { border: 2px solid var(--b-ink); }
+.reading .c-number { display: inline-flex; align-items: center; min-height: 48px; font-size: min(1.7rem, 10vw); font-weight: 800; }
+
+/* One key per step; the bill moves along above them. */
+.c-bill { position: relative; margin-top: 20px; padding-top: 38px; }
+.c-bill .paper { position: absolute; top: 0; left: 0; width: calc(100% / var(--n)); text-align: center; transform: translateX(calc(var(--i) * 100%)); transition: transform .6s ease-out; }
+.c-bill .paper b { display: inline-block; padding: 0 6px; border: 2px solid var(--b-ink); background: #fff; font-size: min(.88rem, 18px); line-height: 24px; }
+.c-bill ol { display: grid; gap: 4px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.c-bill li { display: flex; flex-direction: column; align-items: center; }
+.c-bill button { width: 100%; height: 44px; border: 2px solid var(--b-ink); background: #fff; cursor: pointer; }
+.c-bill button[data-past] { background: var(--b-ink); }
+.c-bill li span { height: 1.6em; margin-top: 4px; font-size: min(.9rem, 5.5vw); line-height: 1.6; white-space: nowrap; }
+.c-bill button[aria-current] + span { font-weight: 700; }
+@media (max-width: 639px) { .c-bill button:not([aria-current]) + span { display: none; } }
+.c-step { min-height: 10.5em; margin-top: 10px; animation: fadeUp .3s ease-out; }
+
+@media (min-width: 640px) {
+  .c-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-step { min-height: 7em; }
+}
+@media (min-width: 900px) {
+  .c-topic { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 48px; }
+  .c-example { align-self: start; margin-top: 4px; }
+  .c-topic .r-open { grid-column: 1 / -1; }
+}

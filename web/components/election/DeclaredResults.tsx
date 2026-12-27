@@ -1,8 +1,9 @@
 import Link from "next/link";
 
+import { Party } from "@/components/ballot/Ballot";
+import { Part } from "@/components/data/Data";
 import DeclaredNote from "@/components/election/DeclaredNote";
 import SeatFilter from "@/components/election/SeatFilter";
-import { SectionHeading } from "@/components/ui";
 import { countState, isSettled, SEAT_STATE, seatsWon, type DeclaredElection, type DeclaredSeat } from "@/lib/declared";
 import type { Election } from "@/lib/elections";
 import { groupByArea, nominationSeatHref, seatName } from "@/lib/nominations";
@@ -16,18 +17,13 @@ function SeatLink({ electionId, seat, name }: { electionId: string; seat: Declar
   const { result } = seat;
   const winner = result?.candidates[0];
   return (
-    <Link href={nominationSeatHref(electionId, seat)} className="group/seat flex items-center gap-3 rounded-2xl border border-line-soft bg-surface p-4 hover:border-line-strong">
-      <span className={`h-9 w-1.5 shrink-0 rounded-full ${winner ? "" : "bg-track"}`} style={winner ? { background: partyColor(winner.party) } : undefined} aria-hidden="true" />
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-ink group-hover/seat:underline">{name}</span>
-        <span className="block text-sm text-body">{winner ? winner.name : seat.status !== "declared" && SEAT_STATE[seat.status].label}</span>
-        {winner && <span className="block text-xs text-muted">{winner.party}</span>}
+    <Link href={nominationSeatHref(electionId, seat)} className="d-row">
+      <span>
+        <span className="name">{name}</span>
+        <span className="sub">{winner ? winner.name : seat.status !== "declared" && SEAT_STATE[seat.status].label}</span>
+        {winner && <span className="sub"><Party color={partyColor(winner.party)}>{winner.party}</Party></span>}
       </span>
-      {result && (
-        <span className="shrink-0 text-right text-xs text-muted">
-          {result.margin === null ? "Uncontested" : <>by <span className="font-semibold tabular-nums text-ink">{formatShort(result.margin)}</span></>}
-        </span>
-      )}
+      {result && <span className="side">{result.margin === null ? "Uncontested" : <>by <b>{formatShort(result.margin)}</b></>}</span>}
     </Link>
   );
 }
@@ -47,41 +43,33 @@ export default function DeclaredResults({ election, declared, last, today }: { e
     </li>
   ));
   return (
-    <section className="mt-8" aria-labelledby="declared-heading">
-      <SectionHeading id="declared-heading" title={settled ? "Results" : "Results so far"} lead={settled && !waiting.length ? `ECI has declared ${seats.length === 1 ? "the seat" : `all ${seats.length} seats`}.` : `ECI has declared ${done} of ${seatsOf(seats.length)}.`} />
+    <Part headingId="declared-heading" title={settled ? "Results" : "Results so far"} lead={settled && !waiting.length ? `ECI has declared ${seats.length === 1 ? "the seat" : `all ${seats.length} seats`}.` : `ECI has declared ${done} of ${seatsOf(seats.length)}.`}>
       {waiting.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-2 text-sm">
-          {waiting.map(({ status, count }) => <li key={status} className="rounded-full bg-track px-3 py-1 text-body"><span className="font-semibold tabular-nums text-ink">{count}</span> {SEAT_STATE[status].label.toLowerCase()}</li>)}
+        <ul className="mb-3 flex flex-wrap gap-2">
+          {waiting.map(({ status, count }) => <li key={status} className="r-tag"><span>{count}</span> {SEAT_STATE[status].label.toLowerCase()}</li>)}
         </ul>
       )}
-      {!settled && <p className="mt-3 max-w-2xl text-sm leading-6 text-body">A seat&apos;s winner appears here after ECI declares it. This page does not show who is leading, and adds up seats by party only when counting is over.</p>}
+      {!settled && <p className="mb-5 max-w-[44rem]">A seat&apos;s winner appears here after ECI declares it. This page does not show who is leading, and adds up seats by party only when counting is over.</p>}
       {parties.length > 0 && (
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Seats won by each party">
+        <ul className="d-rows two mb-7" aria-label="Seats won by each party">
           {parties.map(({ party, seats: won }) => (
-            <li key={party} className="flex items-center gap-3 rounded-2xl border border-line-soft bg-surface p-3">
-              <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: partyColor(party) }} aria-hidden="true" />
-              <span className="min-w-0 flex-1 text-sm text-body">{party === "Independent" ? "Independents" : party}</span>
-              <span className="shrink-0 font-semibold tabular-nums text-ink">{seatsOf(won)}</span>
-            </li>
+            <li key={party} className="d-row"><Party color={partyColor(party)}>{party === "Independent" ? "Independents" : party}</Party><b className="text-right">{seatsOf(won)}</b></li>
           ))}
         </ul>
       )}
-      {seats.length <= PLAIN_LIST ? <ul className="mt-4 grid gap-2 sm:grid-cols-2">{list(seats)}</ul> : (
+      {seats.length <= PLAIN_LIST ? <ul className="d-rows two">{list(seats)}</ul> : (
         <>
-          <div className="mt-5"><SeatFilter target="declared-list" placeholder={`Seat or winner, e.g. ${groups[0].seats[0].name}`} /></div>
-          <div id="declared-list" className="mt-4 grid gap-3">
+          <SeatFilter target="declared-list" placeholder={`Seat or winner, e.g. ${groups[0].seats[0].name}`} />
+          <div id="declared-list" className="d-groups">
             {groups.map((group) => {
               const groupDone = countState(group.seats, "declared");
               return (
-                <details key={group.key} data-state-group className="group rounded-[20px] border border-line bg-surface">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink">
-                    <span>
-                      {group.name} <span className="ml-2 text-sm font-normal text-subtle">{seatsOf(group.seats.length)}</span>
-                      {groupDone < group.seats.length && <span className="block text-xs font-normal text-muted">{groupDone ? `${groupDone} declared` : "None declared yet"}</span>}
-                    </span>
-                    <span className="text-subtle transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+                <details key={group.key} data-state-group className="d-group">
+                  <summary>
+                    <span className="title">{group.name}</span> <span className="count">{seatsOf(group.seats.length)}</span>
+                    {groupDone < group.seats.length && <span className="line">{groupDone ? `${groupDone} declared` : "None declared yet"}</span>}
                   </summary>
-                  <ul className="grid gap-2 p-3 sm:grid-cols-2">{list(group.seats)}</ul>
+                  <ul className="d-rows two">{list(group.seats)}</ul>
                 </details>
               );
             })}
@@ -89,6 +77,6 @@ export default function DeclaredResults({ election, declared, last, today }: { e
         </>
       )}
       <DeclaredNote source={declared.source} url={election.resultsUrl ?? declared.source.url} time={declared.changedAt} label="Last changed here" />
-    </section>
+    </Part>
   );
 }

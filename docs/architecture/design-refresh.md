@@ -213,7 +213,7 @@ Each step can ship alone, and old and new pages can sit together.
 | 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
 | 7 | **Built, [see below](#the-home-page).** Home: state, then seat, then the seat as 100 people |
 | 8 | **Share images built, see below.** Still open: ink marks in place of quests. The 48 hour pause is unchanged |
-| 9 | Lok Sabha pages, profiles and the rest. Archivo (90 KB) then replaces Bricolage Grotesque (77 KB); until then a page in the new look may load both |
+| 9 | **Built.** [The reading pages](#the-reading-pages), then [the pages of figures](#the-pages-of-figures). Every public page now has the Ballot look, and Bricolage Grotesque is gone |
 | 10 | Uttar Pradesh, with its 80 Lok Sabha areas closed and search on top. Hindi, after a fluent reader has checked the words |
 
 What happened to the round one code, all under `web/`:
@@ -222,7 +222,7 @@ What happened to the round one code, all under `web/`:
 | --- | --- |
 | **Reused as it is** | `lib/turnout-gap.ts` apart from `gapStep`, `GapDots` in `components/election/NonVoters.tsx`, the data side of `lib/seat-board.ts` (`boardSeats`, `boardParties`, `votedAgain`, `hasBoard`, `plainTitle`), `SeatNotices.tsx`, `SeatSource.tsx`, and their tests |
 | **Restyled** | `NonVoters.tsx` around the dots, `AssemblySeat.tsx`, `StateBoard.tsx`, and `SeatBoard.tsx`, which became `SeatKeys.tsx`: its search, views and shareable links stay, its tiles became keys. `CandidateDeck.tsx` became `CandidateRows.tsx` |
-| **Gone** | `lib/board-look.ts` and `gapStep` (colour fills and steps), `MarginBars.tsx`, `CandidateDeck.tsx`, `SeatBoard.tsx` with its picked-seat sheet, the "how many stood" view, and `Sticker`, `FactTile` and `ChipRow` in `components/ui.tsx` |
+| **Gone** | `lib/board-look.ts` and `gapStep` (colour fills and steps), `MarginBars.tsx`, `CandidateDeck.tsx`, `SeatBoard.tsx` with its picked-seat sheet, the "how many stood" view, and `Sticker`, `FactTile` and `ChipRow` in `components/ui.tsx`. The rest of `ui.tsx` went with the pages of figures |
 
 The dots were later replaced by the seat's story, and tiles came back above the keys: see [what was built in phase 1](phase1-data-views.md#what-was-built). `GapDots` moved to the round one mockup.
 
@@ -230,7 +230,6 @@ Choices made while building:
 
 - **The keys are the list of seats.** Every key is a link in the page's HTML, so without JavaScript the keys still show who won in seat order, and only the search, views and orders are hidden. The separate folded list that round one kept beside the board would have repeated every link, so it is gone.
 - **An old link with `?seat=` still works:** that seat's key is outlined.
-- **Parts not yet restyled** sit inside the Ballot look with their own layout: the bye-election notices, "Last time", the source note, the schedule and "This seat over the years". Their grey text is darkened to read on paper. A few of their links are under 44 px tall.
 - **The story and share buttons under the slip** are drawn as Ballot buttons there: the story is the page's one violet action.
 
 ## The share images and the story player
@@ -277,6 +276,44 @@ They are on every page, so they have the Ballot look on older pages too. The sty
 - **Menu.** A `<details>` element, so it opens without JavaScript. It scrolls when it is taller than the screen. The row of links starts at 768 px, or later when the reader has made text larger.
 - **Height.** 65 px on a phone and 73 px from 640 px, as before, because sticky parts and jump links on other pages count on it.
 - **JavaScript** is 0.4 KB smaller on every page measured.
+
+## The reading pages
+
+![Before and after on a phone: rights, the Constitution and quests](design-refresh/reading-phone-before-after.jpg)
+
+![Before and after on a wide screen: how it works, then rights](design-refresh/reading-desktop-before-after.jpg)
+
+About, contact, privacy, how it works, the Constitution, rights, quests, and the 404 and error pages. The words, links, jump links and their order are the same.
+
+- **Styles.** `web/components/reading/` has the shared page, headings, lists, steps, sources and buttons. Client components use its class names and don't import `Ballot.tsx`.
+- **Lists, not cards.** Rules separate the items. A box is only for something to use, or a warning.
+- **Violet** is on the page's one main action: write a report, search, try again, NALSA legal aid. The other pages have none.
+- **404 and error.** Next.js loads their styles and fonts with every page, so they use `site.css` and the text face, not Archivo. A test guards it.
+- **Fonts.** Bricolage Grotesque is not preloaded any more, so only pages that still use it download it. Reading pages load 119 KB of fonts, was 197 KB.
+- **Stand-in face.** `ballot.css` has an Arial scaled to 81 percent for titles while Archivo loads. Widths are in `rem`, because `ch` changes when the font arrives.
+- **Size.** The rights guide is 24 percent shorter on a 375 px phone. JavaScript is slightly smaller on every page.
+
+## The pages of figures
+
+![Before and after on a phone: a Lok Sabha seat, an election, an area](design-refresh/data-phone-before-after.jpg)
+
+![Before and after on a wide screen: a Lok Sabha seat, then the election calendar](design-refresh/data-desktop-before-after.jpg)
+
+Seats, compare, profiles, elections, 2027 candidates and declared results, my area, areas, facts and share. The words, figures, links and their order are the same, apart from what is listed under "Cut".
+
+- **Styles.** `web/components/data/` has the parts these pages share: figures, rows, groups that open, gaps, sources and the line of winning margins. It builds on the reading pages' styles.
+- **One main figure.** Each page's own figure is the largest thing on it, such as the winning margin. The rest are smaller, under a rule each.
+- **Lists, not cards.** A seat, a candidate or an election is a row. The election calendar is 17 percent shorter on a 375 px phone, and Uttar Pradesh is 29 percent shorter. A profile is about 10 percent longer, because its text is larger.
+- **Colour.** Party colour is only the small dot beside the name. Bars are ink. No colour or shade says a figure is good or bad.
+- **Profile menu.** It stays under the header while scrolling, and jump links stop below both.
+- **The margin line and the schedule** are HTML, not SVG, so their words stay readable on a phone. Each dot is 44 px tall. Where seats crowd it is narrower than that, and the nearest dot opens. The seat search and the election page list every seat as a row.
+- **The rupee sign** is set in the text face through the `rs` class. In Archivo it is in a second file of 87 KB.
+- **The relationship map** needs 900 px to be readable. Narrower screens get the same connections stacked.
+- **Steadier.** Widths in `ch` are gone. Ponda moved by 0.31 on a slow link at 768 px, now 0.007.
+- **Fonts.** Two faces are left. A page loads 119 KB of fonts, was 197 KB. The mockups that used Bricolage load it themselves.
+- **Development pages** (`/mps`, `/research`) keep their layout. The few old colour names left in `globals.css` are for them, and hold Ballot colours.
+
+Cut: the initials in a tinted square beside a name, the strip of party colours above each area of a large state, and the second set of seat links on the small margin lines, which screen readers met before the list of the same seats.
 
 ## What was built for B
 
