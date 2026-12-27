@@ -10,16 +10,16 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
   }, [error]);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 py-20 sm:px-6">
-      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-eyebrow">Something went wrong</p>
-      <h1 className="mt-3 text-[clamp(2rem,5vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink">This page didn&apos;t load.</h1>
-      <p className="mt-5 max-w-xl text-[17px] leading-8 text-body">
+    <div className="site site-note">
+      <p className="soft">Something went wrong</p>
+      <h1>This page didn&apos;t load.</h1>
+      <p>
         It is our fault, not yours. Try again; if it keeps happening, the page may be broken for now.
-        {error.digest ? <span className="mt-2 block text-sm text-subtle">Reference: {error.digest}</span> : null}
+        {error.digest ? <span className="soft mt-2 block">Reference: {error.digest}</span> : null}
       </p>
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={() => retry()} className="min-h-12 rounded-full bg-brand px-6 text-sm font-bold text-white hover:bg-brand-strong">Try again</button>
-        <Link href="/" className="text-sm font-semibold text-link underline underline-offset-4">Go home</Link>
+      <div className="go">
+        <button type="button" onClick={() => retry()}>Try again</button>
+        <Link href="/">Go home</Link>
       </div>
     </div>
   );
