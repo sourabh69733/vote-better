@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Party } from "@/components/ballot/Ballot";
 import "@/components/reading/reading.css";
+import { formatDay, type Election } from "@/lib/elections";
 import "./data.css";
 
 // Shared pieces for the pages of figures, in the Ballot look. The styles are plain CSS in data.css, so client components
@@ -77,5 +78,22 @@ export function SeatRow({ href, name, person, party, color, line, note, side }: 
       </span>
       {side && <span className="side">{side}</span>}
     </Link>
+  );
+}
+
+// The sources of an election's dates, folded.
+export function Sources({ sources, label, className = "" }: { sources: Election["sources"]; label: string; className?: string }) {
+  return (
+    <details className={`d-more ${className}`}>
+      <summary>{label} ({sources.length})</summary>
+      <ul className="d-lines mb-3">
+        {sources.map((source) => (
+          <li key={source.url + source.title}>
+            <a href={source.url} target="_blank" rel="noopener noreferrer" className="tap">{source.title}</a>
+            <span className="when block">{source.publisher} · checked {formatDay(source.checkedOn)}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
