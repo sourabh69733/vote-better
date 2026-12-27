@@ -93,8 +93,8 @@ function saveAll(files: File[]) {
 // Instagram and YouTube let no website post for you. On a phone the share menu hands the files to the
 // app; elsewhere the files are saved, the caption copied, and the app's own upload page linked.
 const APPS = {
-  instagram: { label: "Instagram", upload: "https://www.instagram.com/", tone: "bg-[linear-gradient(45deg,#f09433,#dc2743_50%,#bc1888)] text-white" },
-  youtube: { label: "YouTube Shorts", upload: "https://www.youtube.com/upload", tone: "bg-[#ff0033] text-white" },
+  instagram: { label: "Instagram", upload: "https://www.instagram.com/" },
+  youtube: { label: "YouTube Shorts", upload: "https://www.youtube.com/upload" },
 } as const;
 
 export default function ShareKit({ deckKey, title, frames, link, caption, hashtags }: Props) {
@@ -228,86 +228,87 @@ export default function ShareKit({ deckKey, title, frames, link, caption, hashta
   // The message, the "tap to share" button and the upload link, shown beside the button that was used.
   const feedback = (
     <div className="mt-3 grid justify-items-start gap-2" aria-live="polite">
-      {status && <p className="text-sm text-link">{status}</p>}
+      {status && <p className="max-w-[40rem] font-semibold">{status}</p>}
       {tap && (
-        <button type="button" onClick={() => shareFiles(tap.files, tap.app, where, true)} className="inline-flex min-h-12 items-center rounded-full bg-ink px-5 text-sm font-bold text-white">
-          <span className="mr-2 text-pop" aria-hidden="true">↗</span>{tap.label}
+        <button type="button" onClick={() => shareFiles(tap.files, tap.app, where, true)} className="r-btn main">
+          <span aria-hidden="true">↗</span>{tap.label}
         </button>
       )}
-      {next && <a href={next.href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-link underline underline-offset-4">{next.label} ↗</a>}
+      {next && <a href={next.href} target="_blank" rel="noopener noreferrer" className="b-link">{next.label} ↗</a>}
     </div>
   );
 
   const size = SIZE[format];
   return (
-    <div className="grid gap-8">
-      <section aria-labelledby="post-heading" className="rounded-[22px] border border-line bg-white p-5 sm:p-6">
-        <h2 id="post-heading" className="text-lg font-semibold text-ink">Post it</h2>
-        <p className="mt-1 text-sm text-muted">On a phone, this opens your share menu with everything attached. On a computer, it saves the files and copies the caption.</p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" onClick={() => shareImages("instagram")} className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full sm:w-auto px-5 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 ${APPS.instagram.tone}`}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
-            Share to Instagram
-          </button>
-          <button type="button" onClick={toYouTube} disabled={recording !== null} className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full sm:w-auto px-5 text-sm font-bold shadow-sm transition hover:-translate-y-0.5 disabled:opacity-60 ${APPS.youtube.tone}`}>
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z" /></svg>
-            {recording === null ? "Share to YouTube Shorts" : `Making video… ${Math.round(recording * 100)}%`}
-          </button>
-        </div>
-        {where === "post" && feedback}
-      </section>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex w-full rounded-full border border-line-strong bg-white p-1 sm:inline-flex sm:w-auto" role="group" aria-label="Image size">
-          {(Object.keys(SIZE) as Format[]).map((option) => (
-            <button key={option} type="button" onClick={() => setFormat(option)} aria-pressed={format === option}
-              className={`min-h-10 flex-1 rounded-full px-3 text-sm font-bold sm:flex-none sm:px-4 ${format === option ? "bg-brand text-white" : "text-link"}`}>{SIZE[option].label}</button>
-          ))}
-        </div>
-        <button type="button" onClick={() => shareImages(null)} className="min-h-11 flex-1 rounded-full bg-brand px-5 sm:flex-none text-sm font-bold text-white hover:bg-brand-strong">Share {frames} images</button>
-        {format === "story" && (
-          <button type="button" onClick={() => makeReel()} disabled={recording !== null} className="min-h-11 flex-1 rounded-full border border-line-strong sm:flex-none bg-white px-5 text-sm font-bold text-link hover:bg-tint disabled:opacity-60">
-            {recording === null ? "Make a reel" : `Recording… ${Math.round(recording * 100)}%`}
-          </button>
-        )}
-      </div>
-      {where === "kit" ? <div className="-mt-5">{feedback}</div> : null}
-
-      {reel && (
-        <div className="flex flex-wrap items-start gap-5 rounded-[22px] border border-line bg-white p-5">
-          <video src={reel.url} controls playsInline className="w-40 rounded-xl" />
-          <div className="grid max-w-sm gap-2">
-            <p className="font-semibold text-ink">Your reel</p>
-            <button type="button" onClick={shareReel} className="min-h-10 justify-self-start rounded-full bg-brand px-4 text-sm font-bold text-white">Share reel</button>
-            <a href={reel.url} download={reel.file.name} className="text-sm font-semibold text-link underline">Save video</a>
-            {where === "reel" && feedback}
+    <>
+      <section aria-labelledby="post-heading" className="r-sec">
+        <h2 id="post-heading" className="r-h2">Post it</h2>
+        <div className="r-body">
+          <p className="max-w-[40rem]">On a phone, this opens your share menu with everything attached. On a computer, it saves the files and copies the caption.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={() => shareImages("instagram")} className="r-btn main">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
+              Share to Instagram
+            </button>
+            <button type="button" onClick={toYouTube} disabled={recording !== null} className="r-btn">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z" /></svg>
+              {recording === null ? "Share to YouTube Shorts" : `Making video… ${Math.round(recording * 100)}%`}
+            </button>
           </div>
+          {where === "post" && feedback}
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="r-chips" role="group" aria-label="Image size">
+              {(Object.keys(SIZE) as Format[]).map((option) => (
+                <button key={option} type="button" onClick={() => setFormat(option)} aria-pressed={format === option} className="r-chip">{SIZE[option].label}</button>
+              ))}
+            </div>
+            <button type="button" onClick={() => shareImages(null)} className="r-btn">Share {frames} images</button>
+            {format === "story" && (
+              <button type="button" onClick={() => makeReel()} disabled={recording !== null} className="r-btn">
+                {recording === null ? "Make a reel" : `Recording… ${Math.round(recording * 100)}%`}
+              </button>
+            )}
+          </div>
+          {where === "kit" ? feedback : null}
+
+          {reel && (
+            <div className="r-box mt-5 flex flex-wrap items-start gap-5">
+              <video src={reel.url} controls playsInline className="w-40" />
+              <div className="grid max-w-sm justify-items-start gap-2">
+                <p className="font-bold">Your reel</p>
+                <button type="button" onClick={shareReel} className="r-btn">Share reel</button>
+                <a href={reel.url} download={reel.file.name} className="b-link">Save video</a>
+                {where === "reel" && feedback}
+              </div>
+            </div>
+          )}
+
+          <ol className="mt-6 flex snap-x gap-4 overflow-x-auto pb-3" aria-label="Frames">
+            {Array.from({ length: frames }, (_, index) => (
+              <li key={`${format}-${index}`} className="w-[180px] shrink-0 snap-start sm:w-[220px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- generated PNGs, already sized */}
+                <img src={imageUrl(format, index, deckKey)} alt={`Frame ${index + 1} of ${frames}`} width={size.width} height={size.height} loading={index < 3 ? "eager" : "lazy"}
+                  className="h-auto w-full border-2 border-[var(--b-ink)] bg-[var(--b-sheet)]" />
+                <a href={imageUrl(format, index, deckKey)} download={fileName(deckKey, format, index)} onClick={() => markQuest("share-a-story", deckKey)} className="b-link">Save frame {index + 1}</a>
+              </li>
+            ))}
+          </ol>
         </div>
-      )}
+      </section>
 
-      <ol className="flex snap-x gap-4 overflow-x-auto pb-3" aria-label="Frames">
-        {Array.from({ length: frames }, (_, index) => (
-          <li key={`${format}-${index}`} className="w-[180px] shrink-0 snap-start sm:w-[220px]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- generated PNGs, already sized */}
-            <img src={imageUrl(format, index, deckKey)} alt={`Frame ${index + 1} of ${frames}`} width={size.width} height={size.height} loading={index < 3 ? "eager" : "lazy"}
-              className="h-auto w-full rounded-2xl border border-line bg-story" />
-            <a href={imageUrl(format, index, deckKey)} download={fileName(deckKey, format, index)} onClick={() => markQuest("share-a-story", deckKey)} className="mt-2 inline-block text-sm font-semibold text-link underline">Save frame {index + 1}</a>
-          </li>
-        ))}
-      </ol>
-
-      <section className="rounded-[22px] border border-line bg-white p-5 sm:p-6" aria-labelledby="caption-heading">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="caption-heading" className="text-lg font-semibold text-ink">Caption</h2>
-          <div className="inline-flex rounded-full border border-line-strong p-1" role="group" aria-label="Caption language">
+      <section className="r-sec" aria-labelledby="caption-heading">
+        <h2 id="caption-heading" className="r-h2">Caption</h2>
+        <div className="r-body">
+          <div className="r-chips" role="group" aria-label="Caption language">
             {([["en", "English"], ["hi", "Hinglish"]] as const).map(([value, label]) => (
-              <button key={value} type="button" onClick={() => setLanguage(value)} aria-pressed={language === value}
-                className={`min-h-9 rounded-full px-3 text-sm font-bold ${language === value ? "bg-brand text-white" : "text-link"}`}>{label}</button>
+              <button key={value} type="button" onClick={() => setLanguage(value)} aria-pressed={language === value} className="r-chip">{label}</button>
             ))}
           </div>
+          <textarea readOnly value={text} rows={7} aria-label="Caption text" className="mt-3 block w-full border-2 border-[var(--b-ink)] bg-white p-4 text-base leading-7" />
+          <button type="button" onClick={copyCaption} className="r-btn mt-3">Copy caption</button>
         </div>
-        <textarea readOnly value={text} rows={7} aria-label="Caption text" className="mt-4 w-full rounded-xl border border-line bg-surface-soft p-4 text-sm leading-6 text-ink" />
-        <button type="button" onClick={copyCaption} className="mt-3 min-h-10 rounded-full border border-line-strong px-4 text-sm font-bold text-link hover:bg-tint">Copy caption</button>
       </section>
-    </div>
+    </>
   );
 }
