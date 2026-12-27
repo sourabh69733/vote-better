@@ -38,16 +38,15 @@ export default function WhoDoesWhat() {
   }
 
   return (
-    <div className="rounded-[24px] border border-line bg-white p-5 sm:p-8">
-      <p className="text-sm font-bold text-ink">Pick an everyday problem</p>
-      <div className="mt-3 grid gap-4">
+    <div className="r-box">
+      <p className="font-bold">Pick an everyday problem</p>
+      <div className="mt-2 grid gap-3">
         {groups.map((group) => (
           <div key={group}>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-subtle">{group}</p>
-            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={group}>
+            <p className="r-small">{group}</p>
+            <div className="r-chips mt-1" role="group" aria-label={group}>
               {everydayIssues.map((item, index) => item.group !== group ? null : (
-                <button key={item.id} type="button" onClick={() => choose(index)} aria-pressed={index === selected}
-                  className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm ${index === selected ? "border-brand bg-brand text-white" : "border-line bg-surface-soft text-body hover:border-line-strong"}`}>
+                <button key={item.id} type="button" onClick={() => choose(index)} aria-pressed={index === selected} className="r-chip">
                   {item.label}
                 </button>
               ))}
@@ -56,58 +55,50 @@ export default function WhoDoesWhat() {
         ))}
       </div>
 
-      <div key={issue.id} ref={answer} className="mt-8 scroll-mt-24 animate-[fadeUp_.35s_ease-out] motion-reduce:animate-none" aria-live="polite">
-        <h3 className="text-2xl font-semibold tracking-[-0.025em] text-ink">{issue.label}</h3>
-        <p className="mt-1 max-w-2xl text-[15px] leading-7 text-body">{issue.note}</p>
+      <div key={issue.id} ref={answer} className="c-answer" aria-live="polite">
+        <h3 className="r-h2">{issue.label}</h3>
+        <p className="mt-1 max-w-[40rem]">{issue.note}</p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="c-levels">
           {levels.map((level) => {
             const active = issue.levels.includes(level.id);
             return (
-              <div key={level.id} className={`rounded-2xl border-2 p-4 transition-[transform,opacity,border-color,background-color] duration-300 motion-reduce:transition-none ${active ? "-translate-y-0.5 border-brand bg-tint" : "border-line-soft bg-surface-soft opacity-60"}`}>
-                <p className="flex items-center justify-between text-xs font-extrabold uppercase tracking-[0.14em] text-eyebrow">
-                  {level.name}{active ? <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] tracking-normal text-white">Handles it</span> : null}
+              <div key={level.id} className={active ? "on" : undefined}>
+                <p className="flex flex-wrap items-center justify-between gap-x-3">
+                  <b>{level.name}</b>{active ? <span className="r-tag on">Handles it</span> : null}
                 </p>
-                <p className="mt-2 text-sm font-semibold text-ink">{level.body}</p>
+                <p className="r-small">{level.body}</p>
               </div>
             );
           })}
         </div>
 
-        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-surface-soft p-4">
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">Who does the work</dt>
-            <dd className="mt-1 text-[15px] leading-6 text-ink">{issue.office}</dd>
+        <dl className="r-facts mt-4">
+          <div>
+            <dt>Who does the work</dt>
+            <dd>{issue.office}</dd>
           </div>
-          <div className="rounded-2xl bg-surface-soft p-4">
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">Who to ask if it is not fixed</dt>
-            <dd className="mt-1 text-[15px] leading-6 text-ink">{issue.ask}</dd>
+          <div>
+            <dt>Who to ask if it is not fixed</dt>
+            <dd>{issue.ask}</dd>
           </div>
           {issue.channel && (
-            <div className="rounded-2xl bg-ink p-4 text-white sm:col-span-2">
-              <dt className="text-xs font-bold uppercase tracking-[0.12em] text-pop">Get help</dt>
-              <dd className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                {issue.channel.number && (
-                  <a href={`tel:${issue.channel.number.replace(/\s/g, "")}`} className="font-display text-3xl font-bold tracking-[-0.02em] text-white hover:text-pop">{issue.channel.number}</a>
-                )}
-                <a href={issue.channel.url} target="_blank" rel="noopener noreferrer" className="text-[15px] font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">{issue.channel.label} ↗</a>
-                {issue.channel.source && (
-                  <a href={issue.channel.source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-white/60 underline underline-offset-2">Number confirmed by {issue.channel.source.title}</a>
-                )}
+            <div>
+              <dt>Get help</dt>
+              <dd className="flex flex-wrap items-baseline gap-x-5">
+                {issue.channel.number && <a href={`tel:${issue.channel.number.replace(/\s/g, "")}`} className="c-number">{issue.channel.number}</a>}
+                <a href={issue.channel.url} target="_blank" rel="noopener noreferrer" className="r-back">{issue.channel.label} ↗</a>
+                {issue.channel.source && <a href={issue.channel.source.url} target="_blank" rel="noopener noreferrer" className="r-ref">Number confirmed by {issue.channel.source.title}</a>}
               </dd>
             </div>
           )}
         </dl>
 
-        {STEPS[issue.id] && (
-          <Link href={`/how-it-works#${STEPS[issue.id].id}`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-sm font-bold text-link hover:bg-tint">
-            {STEPS[issue.id].label} →
-          </Link>
-        )}
+        {STEPS[issue.id] && <Link href={`/how-it-works#${STEPS[issue.id].id}`} className="r-btn mt-3">{STEPS[issue.id].label} →</Link>}
 
         {issue.basis.length > 0 && (
-          <div className="mt-4 text-sm leading-6 text-muted">
-            <span className="font-semibold text-body">In the Constitution: </span>
+          <div className="r-small mt-4">
+            <span className="font-semibold">In the Constitution: </span>
             {issue.basis.map((basis, index) => (
               <span key={`${basis.where}-${basis.entry}`}>
                 {index ? "; " : ""}{basis.where === "Article" ? `Article ${basis.entry}` : `${basis.where}, entry ${basis.entry}`} (&ldquo;{basis.text}&rdquo;)
@@ -117,9 +108,9 @@ export default function WhoDoesWhat() {
         )}
       </div>
 
-      <p className="mt-6 border-t border-line-soft pt-4 text-xs leading-5 text-subtle">
+      <p className="r-small mt-5 border-t border-current pt-3">
         Article 246 and the Seventh Schedule split subjects between the Union and the states; Articles 243G and 243W let states hand local subjects to panchayats and municipalities, so the exact office varies by state.
-        Checked {checkedOn} against <a href={CONSTITUTION_TEXT.url} target="_blank" rel="noopener noreferrer" className="underline">{CONSTITUTION_TEXT.title}</a> and each helpline&apos;s official site.
+        Checked {checkedOn} against <a href={CONSTITUTION_TEXT.url} target="_blank" rel="noopener noreferrer">{CONSTITUTION_TEXT.title}</a> and each helpline&apos;s official site.
       </p>
     </div>
   );
