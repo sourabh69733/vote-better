@@ -25,7 +25,7 @@ export default function BallotShare({ deck, pause, today }: { deck: Deck | null;
   if (!deck) return null;
   return (
     <div className="mt-5 flex flex-wrap gap-3">
-      <StoryLauncher story={deck} variant="brand" />
+      <StoryLauncher story={deck} />
       <ButtonLink href={`/share/${deck.key}`}>Share on Instagram</ButtonLink>
     </div>
   );

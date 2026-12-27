@@ -1,75 +1,44 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { candidateHref, formatShort, type ElectionResults, marginOf, seatHref } from "@/lib/results";
 import { partyColor } from "@/lib/party-colors";
 import type { ProfileModel, ProfileStat } from "@/lib/profile-model";
+import { Party } from "@/components/ballot/Ballot";
+import { Bar, Button, Crumbs, Figures, Part, rupee } from "@/components/data/Data";
 import SourceNote from "@/components/election/SourceNote";
+import { Reading } from "@/components/reading/Reading";
 import { buildStory } from "@/lib/story";
 import StoryLauncher from "@/components/story/StoryLauncher";
 import FundWorks from "./FundWorks";
 import SourceChip from "./SourceChip";
 import { AttendanceBars, Bars, SectionNav, TugOfWar, VoteRace } from "./Visuals";
 
-function initials(name: string) {
-  const parts = name.replace(/[^A-Za-z ]/g, " ").split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts.at(-1)![0] : "")).toUpperCase();
-}
+const links = { target: "_blank", rel: "noopener noreferrer" };
 
-// Facts render as their real value, never mid-animation.
-function Figure({ children }: { children: ReactNode }) {
-  return <span className="tabular-nums">{children}</span>;
-}
-
-function Ring({ percent, color }: { percent: number; color: string }) {
-  const radius = 15.5;
-  const circumference = 2 * Math.PI * radius;
+function Stat({ stat }: { stat: ProfileStat }) {
+  const { visual } = stat;
+  const total = visual?.kind === "split" ? visual.parts.reduce((sum, part) => sum + part.value, 0) : 0;
   return (
-    <svg viewBox="0 0 36 36" className="h-12 w-12 shrink-0 -rotate-90" aria-hidden="true">
-      <circle cx="18" cy="18" r={radius} fill="none" stroke="#e5ece5" strokeWidth="4" />
-      <circle cx="18" cy="18" r={radius} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(percent / 100) * circumference} ${circumference}`} />
-    </svg>
-  );
-}
-
-function StatCard({ stat, color }: { stat: ProfileStat; color: string }) {
-  const visual = stat.visual;
-  return (
-    <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-line bg-white p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] font-medium text-muted">{stat.label}</p>
-          <p className="mt-1 text-[1.65rem] font-semibold leading-tight tracking-[-0.03em] text-ink">{stat.value}</p>
-          {stat.note && <p className="mt-0.5 text-xs text-muted">{stat.note}</p>}
-        </div>
-        {visual?.kind === "ring" && <Ring percent={visual.percent} color={color} />}
-      </div>
-      {visual?.kind === "split" && (
-        <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
-          {visual.parts.map((part) => (
-            <span key={part.label} style={{ flexGrow: Math.max(part.value, 1), background: part.tone === "good" ? "#2f8a5b" : "#d9822b" }} />
-          ))}
-        </div>
-      )}
-      {stat.source && <div className="mt-3"><SourceChip source={stat.source} /></div>}
+    <div>
+      <p className="d-small">{stat.label}</p>
+      <p className={`d-num ${rupee(stat.value)}`}>{stat.value}</p>
+      {stat.note && <p className="d-small">{stat.note}</p>}
+      {visual?.kind === "ring" && <Bar percent={visual.percent} />}
+      {visual?.kind === "split" && total > 0 && <Bar percent={(visual.parts[0].value / total) * 100} />}
+      {stat.source && <SourceChip source={stat.source} />}
     </div>
   );
 }
 
-function Section({ id, title, kicker, children }: { id: string; title: string; kicker?: string; children: ReactNode }) {
+function Lines({ items }: { items: { date: string; text: string; url: string }[] }) {
   return (
-    <section id={id} className="scroll-reveal scroll-mt-36 pt-10" aria-labelledby={`${id}-title`}>
-      {kicker && <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#5b8a6c]">{kicker}</p>}
-      <h2 id={`${id}-title`} className="mt-1 text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl">{title}</h2>
-      <div className="mt-4">{children}</div>
-    </section>
+    <ul className="d-lines mt-1">
+      {items.map((item) => <li key={item.url + item.date + item.text}><a href={item.url} {...links} className="tap"><span className="when">{item.date} · </span>{item.text}</a></li>)}
+    </ul>
   );
 }
 
-const panel = "rounded-3xl border border-line bg-white p-5 sm:p-6";
-
 export default function ProfileView({ model, data }: { model: ProfileModel; data: ElectionResults }) {
-  const color = model.party?.color ?? "#7d8a80";
-  const contest = model.contest;
+  const { contest, work, money } = model;
   const margin = contest?.candidate ? marginOf(contest.seat, contest.candidate) : null;
   const sections = [
     ...(contest ? [{ id: "contest", label: "2024 contest" }] : []),
@@ -89,297 +58,228 @@ export default function ProfileView({ model, data }: { model: ProfileModel; data
   })() : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] px-4 pb-16 pt-6 sm:px-6 sm:pt-10 lg:px-8">
-      <nav className="text-sm font-semibold text-[#3c6b4f]" aria-label="Breadcrumb">
-        {model.breadcrumb.map((item, index) => (
-          <span key={item.href}>
-            {index > 0 && <span className="mx-2 text-[#a3b7a7]" aria-hidden="true">/</span>}
-            <Link href={item.href} className="hover:underline">{item.label}</Link>
-          </span>
-        ))}
-      </nav>
-
-      <header className="relative mt-4 overflow-hidden rounded-[32px] bg-ink text-white">
-        <div className="h-1.5" style={{ background: color }} aria-hidden="true" />
-        <div className="relative grid gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 lg:p-10">
-          <div className="min-w-0">
-            <div className="flex items-center gap-4">
-              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white/10 text-xl font-bold sm:h-20 sm:w-20 sm:text-2xl" style={{ boxShadow: `0 0 0 3px ${color}` }} aria-hidden="true">{initials(model.name)}</div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">{model.kicker}</p>
-                <span className={`mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${model.role.tone === "lost" ? "bg-white/15 text-white" : "bg-white text-ink"}`}>{model.role.label}</span>
-              </div>
-            </div>
-            <h1 className="mt-5 text-[clamp(2.2rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{model.name}</h1>
-            {model.party && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-white/80">
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
-                  {model.party.name}
-                </span>
-                {model.party.symbol ? <span className="text-sm text-white/55">Symbol: {model.party.symbol}</span> : null}
-              </p>
-            )}
-            <p className="mt-1 text-sm text-white/60">{model.place}</p>
-          </div>
-          {margin && (
-            <div className="md:text-right">
-              <p className="text-sm text-white/65">{margin.kind === "won" ? "Won by" : "Lost by"}</p>
-              <p className="text-[clamp(2.6rem,7vw,4.5rem)] font-semibold leading-none tracking-[-0.03em]">
-                <Figure>{formatShort(margin.votes)}</Figure>
-              </p>
-              <p className="mt-1 text-sm text-white/65">votes {margin.kind === "won" ? "over" : "to"} {margin.other.name}</p>
-            </div>
-          )}
-        </div>
-        <div className="relative flex flex-col gap-4 border-t border-white/10 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-          <p className="text-[15px] leading-7 text-white/85">{model.headline}</p>
-          <StoryLauncher story={buildStory(model)} className="shrink-0 self-start sm:self-center" />
-        </div>
+    <Reading className="d-profile">
+      <Crumbs items={model.breadcrumb} />
+      <header className="mt-2">
+        <p className="r-kicker flex flex-wrap items-center gap-x-3 gap-y-1">{model.kicker} <span className="r-tag">{model.role.label}</span></p>
+        <h1 className="r-title">{model.name}</h1>
+        {model.party && (
+          <p className="d-meta flex flex-wrap gap-x-4">
+            <Party color={model.party.color}>{model.party.name}</Party>
+            {model.party.symbol ? <span className="text-[var(--b-soft)]">Symbol: {model.party.symbol}</span> : null}
+          </p>
+        )}
+        <p className="d-meta">{model.place}</p>
       </header>
 
-      {model.warning && <p className="mt-3 rounded-2xl bg-[#fbf3df] p-3 text-sm text-[#6b5520]">{model.warning}</p>}
-
-      {tug && (
-        <div className={`${panel} mt-3`}>
-          <TugOfWar {...tug} />
+      <div className="d-win">
+        <div className={margin ? "d-two" : undefined}>
+          {margin && <p>{margin.kind === "won" ? "Won by" : "Lost by"} <strong className="d-big">{formatShort(margin.votes)}</strong> votes {margin.kind === "won" ? "over" : "to"} {margin.other.name}</p>}
+          <div>
+            <p className="mb-4">{model.headline}</p>
+            <StoryLauncher story={buildStory(model)} />
+          </div>
         </div>
-      )}
+      </div>
 
-      {model.stats.length > 0 && (
-        <div className={`mt-3 grid gap-3 ${model.stats.length >= 4 ? "grid-cols-2 lg:grid-cols-4" : model.stats.length === 3 ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-2"}`}>
-          {model.stats.map((stat) => <StatCard key={stat.id} stat={stat} color={color} />)}
-        </div>
-      )}
+      {model.warning && <p className="d-gap mt-5">{model.warning}</p>}
+      {tug && <TugOfWar {...tug} />}
+      {model.stats.length > 0 && <div className={`d-figs mt-8 ${model.stats.length === 3 ? "three" : ""}`}>{model.stats.map((stat) => <Stat key={stat.id} stat={stat} />)}</div>}
 
       {model.related.length > 0 && (
-        <div className="mt-3 grid gap-2">
-          {model.related.map((item) => (
-            <Link key={item.href} href={item.href} className="flex items-center justify-between gap-3 rounded-2xl border border-[#cfe0d2] bg-[#eef6ee] px-4 py-3 text-sm font-semibold text-[#1d5b3f] hover:bg-[#e3f0e5]">
-              <span>{item.label}</span><span aria-hidden="true">→</span>
-            </Link>
-          ))}
+        <div className="mt-6 grid justify-items-start gap-3">
+          {model.related.map((item) => <Button key={item.href} href={item.href}><span>{item.label}</span><span aria-hidden="true">→</span></Button>)}
         </div>
       )}
 
-      <div className="mt-6"><SectionNav sections={sections} /></div>
+      <SectionNav sections={sections} />
 
       {contest && (
-        <Section id="contest" kicker={`${contest.seat.name}, ${contest.seat.state}`} title="How the 2024 vote went">
-          <div className={panel}>
-            {contest.note && <p className="mb-4 text-sm text-body">{contest.note}</p>}
-            {contest.seat.unopposed ? (
-              <p className="text-[15px] text-ink">Elected unopposed. {contest.seat.unopposed.nominated} filed nominations, {contest.seat.unopposed.rejected} were rejected and {contest.seat.unopposed.withdrawn} withdrew.</p>
-            ) : (
-              <VoteRace
-                nota={contest.seat.notaVotes}
-                rows={contest.seat.candidates.map((candidate) => ({
-                  key: candidate.slug, name: candidate.name, party: candidate.party, color: partyColor(candidate.party),
-                  votes: candidate.votes, share: candidate.shareOfValidVotes, rank: candidate.rank,
-                  href: candidateHref(contest.seat, candidate), self: candidate.slug === contest.candidate?.slug,
-                }))}
-              />
+        <Part id="contest" headingId="contest-title" kicker={`${contest.seat.name}, ${contest.seat.state}`} title="How the 2024 vote went">
+          {contest.note && <p className="mb-4">{contest.note}</p>}
+          {contest.seat.unopposed ? (
+            <p>Elected unopposed. {contest.seat.unopposed.nominated} filed nominations, {contest.seat.unopposed.rejected} were rejected and {contest.seat.unopposed.withdrawn} withdrew.</p>
+          ) : (
+            <VoteRace
+              nota={contest.seat.notaVotes}
+              rows={contest.seat.candidates.map((candidate) => ({
+                key: candidate.slug, name: candidate.name, party: candidate.party, color: partyColor(candidate.party),
+                votes: candidate.votes, share: candidate.shareOfValidVotes, rank: candidate.rank,
+                href: candidateHref(contest.seat, candidate), self: candidate.slug === contest.candidate?.slug,
+              }))}
+            />
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-6">
+            {contest.seat.electors && contest.seat.votesPolled && (
+              <span>Turnout {((contest.seat.votesPolled / contest.seat.electors) * 100).toFixed(1)}% of {formatShort(contest.seat.electors)} voters</span>
             )}
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-track pt-4 text-sm font-bold">
-              {contest.seat.electors && contest.seat.votesPolled && (
-                <span className="font-normal text-body">Turnout {((contest.seat.votesPolled / contest.seat.electors) * 100).toFixed(1)}% of {formatShort(contest.seat.electors)} voters</span>
-              )}
-              <Link href={seatHref(contest.seat)} className="text-link underline decoration-[#9ec9a8] underline-offset-4">Seat page</Link>
-              {contest.candidate && contest.seat.candidates.length > 1 && (
-                <Link href={`${seatHref(contest.seat)}/compare?a=${contest.candidate.slug}&b=${(contest.candidate.rank === 1 ? contest.seat.candidates[1] : contest.seat.candidates[0]).slug}`} className="text-link underline decoration-[#9ec9a8] underline-offset-4">Compare side by side</Link>
-              )}
-            </div>
+            <Link href={seatHref(contest.seat)} className="b-link">Seat page</Link>
+            {contest.candidate && contest.seat.candidates.length > 1 && (
+              <Link href={`${seatHref(contest.seat)}/compare?a=${contest.candidate.slug}&b=${(contest.candidate.rank === 1 ? contest.seat.candidates[1] : contest.seat.candidates[0]).slug}`} className="b-link">Compare side by side</Link>
+            )}
           </div>
-        </Section>
+        </Part>
       )}
 
-      {model.work && (
-        <Section id="work" kicker="In office" title="What they did in Parliament">
-          <div className="grid gap-3 md:grid-cols-2">
-            {model.work.attendance && (
-              <div className={panel}>
-                <p className="flex items-center justify-between gap-2 text-[13px] font-medium text-muted">Attendance register <SourceChip source={model.work.attendance.source} /></p>
-                {model.work.attendance.percent === null ? (
-                  <p className="mt-1 text-sm text-body">Not required to sign in any session so far. Ministers, the Speaker and the Leader of the Opposition do not sign the register.</p>
+      {work && (
+        <Part id="work" headingId="work-title" kicker="In office" title="What they did in Parliament">
+          <div className="d-cols">
+            {work.attendance && (
+              <div className="d-block">
+                <p className="d-cap flex items-center justify-between gap-2">Attendance register <SourceChip source={work.attendance.source} /></p>
+                {work.attendance.percent === null ? (
+                  <p>Not required to sign in any session so far. Ministers, the Speaker and the Leader of the Opposition do not sign the register.</p>
                 ) : (
                   <>
-                    <p className="text-4xl font-semibold tracking-[-0.025em] text-ink"><Figure>{`${Math.round(model.work.attendance.percent)}%`}</Figure></p>
-                    <p className="text-sm text-body">Signed on {model.work.attendance.signed} of {model.work.attendance.required} days they had to sign.</p>
+                    <p className="d-num">{`${Math.round(work.attendance.percent)}%`}</p>
+                    <p>Signed on {work.attendance.signed} of {work.attendance.required} days they had to sign.</p>
                   </>
                 )}
-                <div className="mt-4"><AttendanceBars data={model.work.attendance.bySession} color={color} /></div>
-                <p className="mt-3 text-xs text-subtle">
+                <div className="mt-4"><AttendanceBars data={work.attendance.bySession} /></div>
+                <p className="d-small mt-3">
                   Dark line: the median MP that session. Signing shows the MP came to Parliament, not that they spoke or voted.
-                  {model.work.attendance.exemptSessions > 0 && model.work.attendance.percent !== null && " Ministers, the Speaker and the Leader of the Opposition do not sign, so those days are left out."} Collected {model.work.attendance.collectedOn}. Tap a bar.
+                  {work.attendance.exemptSessions > 0 && work.attendance.percent !== null && " Ministers, the Speaker and the Leader of the Opposition do not sign, so those days are left out."} Collected {work.attendance.collectedOn}. Tap a bar.
                 </p>
               </div>
             )}
-            {model.work.questions && (
-              <div className={panel}>
-                <p className="text-[13px] font-medium text-muted">Questions asked</p>
-                <p className="text-4xl font-semibold tracking-[-0.025em] text-ink"><Figure>{model.work.questions.total}</Figure></p>
-                <div className="mt-4"><Bars data={model.work.questions.bySession} color={color} unit="questions" /></div>
-                <p className="mt-3 text-xs text-subtle">Lok Sabha records, collected {model.work.questions.collectedOn}. Tap a bar.</p>
+            {work.questions && (
+              <div className="d-block">
+                <p className="d-cap">Questions asked</p>
+                <p className="d-num">{work.questions.total}</p>
+                <div className="mt-4"><Bars data={work.questions.bySession} unit="questions" /></div>
+                <p className="d-small mt-3">Lok Sabha records, collected {work.questions.collectedOn}. Tap a bar.</p>
               </div>
             )}
-            {model.work.questions && model.work.questions.topMinistries.length > 0 && (
-              <div className={panel}>
-                <p className="text-[13px] font-medium text-muted">What they asked about most</p>
-                <ul className="mt-3 grid gap-2.5">
-                  {model.work.questions.topMinistries.map((item) => (
-                    <li key={item.name}>
-                      <div className="flex justify-between gap-3 text-sm"><span className="truncate text-ink">{item.name}</span><span className="tabular-nums text-muted">{item.count}</span></div>
-                      <div className="mt-1 h-2 rounded-full bg-track"><div className="h-full rounded-full" style={{ width: `${(item.count / model.work!.questions!.topMinistries[0].count) * 100}%`, background: color, opacity: 0.8 }} /></div>
+            {work.questions && work.questions.topMinistries.length > 0 && (
+              <div className="d-block">
+                <p className="d-cap">What they asked about most</p>
+                <ul className="mt-1">
+                  {work.questions.topMinistries.map((item) => (
+                    <li key={item.name} className="py-2">
+                      <div className="flex justify-between gap-4"><span className="min-w-0">{item.name}</span> <b>{item.count}</b></div>
+                      <Bar percent={(item.count / work.questions!.topMinistries[0].count) * 100} />
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-            {model.work.debates && (
-              <div className={panel}>
-                <p className="text-[13px] font-medium text-muted">Debates and matters raised</p>
-                <p className="text-4xl font-semibold tracking-[-0.025em] text-ink"><Figure>{model.work.debates.total}</Figure></p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {model.work.debates.byCategory.map((item) => (
-                    <span key={item.name} className="rounded-full bg-track px-2.5 py-1 text-xs font-semibold text-body">{item.name} · {item.count}</span>
-                  ))}
+            {work.debates && (
+              <div className="d-block">
+                <p className="d-cap">Debates and matters raised</p>
+                <p className="d-num">{work.debates.total}</p>
+                <div className="my-2 flex flex-wrap gap-2">
+                  {work.debates.byCategory.map((item) => <span key={item.name} className="r-tag">{item.name} · {item.count}</span>)}
                 </div>
-                <ul className="mt-4 grid gap-2 text-sm">
-                  {model.work.debates.latest.map((item) => (
-                    <li key={item.url + item.date}><a href={item.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:underline"><span className="text-subtle">{item.date} · </span>{item.title}</a></li>
-                  ))}
-                </ul>
+                <Lines items={work.debates.latest.map((item) => ({ ...item, text: item.title }))} />
               </div>
             )}
-            {model.work.questions && model.work.questions.latest.length > 0 && (
-              <div className={panel}>
-                <p className="text-[13px] font-medium text-muted">Latest questions</p>
-                <ul className="mt-3 grid gap-2.5 text-sm">
-                  {model.work.questions.latest.map((item) => (
-                    <li key={item.url + item.subject}><a href={item.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:underline"><span className="text-subtle">{item.date} · </span>{item.subject}</a></li>
-                  ))}
-                </ul>
-                <a href={model.work.questions.directoryUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-bold text-link underline decoration-[#9ec9a8] underline-offset-4">All questions on Digital Sansad ↗</a>
+            {work.questions && work.questions.latest.length > 0 && (
+              <div className="d-block">
+                <p className="d-cap">Latest questions</p>
+                <Lines items={work.questions.latest.map((item) => ({ ...item, text: item.subject }))} />
+                <a href={work.questions.directoryUrl} {...links} className="b-link">All questions on Digital Sansad ↗</a>
               </div>
             )}
-            {model.work.offices && model.work.offices.map((office) => (
-              <div key={office.title + office.detail} className={panel}>
-                <p className="text-[13px] font-medium text-muted">{office.current ? "Current office" : "Past office"}</p>
-                <p className="mt-1 font-semibold text-ink">{office.title}</p>
-                <p className="text-sm text-body">{office.detail}</p>
-                {office.source && <div className="mt-2"><SourceChip source={office.source} /></div>}
+            {work.offices && work.offices.map((office) => (
+              <div key={office.title + office.detail} className="d-block">
+                <p className="d-small">{office.current ? "Current office" : "Past office"}</p>
+                <p className="d-cap">{office.title}</p>
+                <p>{office.detail}</p>
+                {office.source && <SourceChip source={office.source} />}
               </div>
             ))}
-            {model.work.positions && model.work.positions.length > 0 && (
-              <details className={`${panel} md:col-span-2`}>
-                <summary className="cursor-pointer text-sm font-bold text-link">Committees and positions ({model.work.positions.length})</summary>
-                <ol className="mt-3 grid gap-2">
-                  {model.work.positions.map((position, index) => (
-                    <li key={`${position.title}-${index}`} className="flex flex-col justify-between gap-0.5 border-b border-track pb-2 text-sm last:border-0 sm:flex-row sm:gap-4">
-                      <span className="text-ink">{position.title}</span>
-                      <span className="shrink-0 text-subtle">{position.period ?? "Date not stated"}</span>
+            {work.positions && work.positions.length > 0 && (
+              <details className="d-block d-more all">
+                <summary>Committees and positions ({work.positions.length})</summary>
+                <ol className="d-lines">
+                  {work.positions.map((position, index) => (
+                    <li key={`${position.title}-${index}`} className="flex flex-col justify-between sm:flex-row sm:gap-6">
+                      <span>{position.title}</span>
+                      <span className="when shrink-0">{position.period ?? "Date not stated"}</span>
                     </li>
                   ))}
                 </ol>
               </details>
             )}
           </div>
-          {model.work.note && <p className="mt-3 text-sm text-muted">{model.work.note}</p>}
-        </Section>
+          {work.note && <p className="d-small mt-5">{work.note}</p>}
+        </Part>
       )}
 
-      {model.funds && (
-        <Section id="funds" kicker="MP fund (MPLADS)" title="What their MP fund is paying for">
-          <FundWorks funds={model.funds} />
-        </Section>
-      )}
+      {model.funds && <Part id="funds" headingId="funds-title" kicker="MP fund (MPLADS)" title="What their MP fund is paying for"><FundWorks funds={model.funds} /></Part>}
 
-      {model.money && (
-        <Section id="money" kicker={`${model.money.election} affidavit`} title="Money and cases they declared">
-          <div className={`${panel} grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]`}>
-            <div>
-              {model.money.assets !== undefined && (
-                <>
-                  <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-                    <div><p className="text-[13px] text-muted">Assets</p><p className="text-3xl font-semibold tracking-[-0.03em] text-ink">₹{formatShort(model.money.assets)}</p></div>
-                    {model.money.liabilities !== undefined && <div><p className="text-[13px] text-muted">Liabilities</p><p className="text-3xl font-semibold tracking-[-0.03em] text-[#9a5b17]">₹{formatShort(model.money.liabilities)}</p></div>}
-                  </div>
-                  {model.money.liabilities !== undefined && (
-                    <div className="mt-4 flex h-3 overflow-hidden rounded-full" aria-hidden="true">
-                      <span style={{ flexGrow: model.money.assets, background: "#2f8a5b" }} />
-                      <span style={{ flexGrow: Math.max(model.money.liabilities, 1), background: "#d9822b" }} />
-                    </div>
-                  )}
-                  <p className="mt-2 text-xs text-subtle">Values on the filing date, as declared. Not today&apos;s wealth.</p>
-                </>
+      {money && (
+        <Part id="money" headingId="money-title" kicker={`${money.election} affidavit`} title="Money and cases they declared">
+          {money.assets !== undefined && (
+            <div className="mb-8">
+              <Figures items={[["Assets", `₹${formatShort(money.assets)}`], ...(money.liabilities !== undefined ? [["Liabilities", `₹${formatShort(money.liabilities)}`] as const] : [])]} />
+              {money.liabilities !== undefined && (
+                <div className="d-split mt-4" aria-hidden="true">
+                  <span className="a" style={{ flexGrow: money.assets }} />
+                  <span className="c" style={{ flexGrow: Math.max(money.liabilities, 1) }} />
+                </div>
               )}
+              <p className="d-small mt-2">Values on the filing date, as declared. Not today&apos;s wealth.</p>
             </div>
-            <dl className="grid content-start gap-3">
-              {model.money.cases !== undefined && <div><dt className="text-[13px] text-muted">Criminal cases declared</dt><dd className="text-3xl font-semibold text-ink">{model.money.cases}</dd><dd className="text-xs text-subtle">A declared case is not a conviction.</dd></div>}
-              {model.money.education && <div><dt className="text-[13px] text-muted">Education declared</dt><dd className="font-semibold text-ink">{model.money.education}</dd></div>}
-              {model.money.age !== undefined && <div><dt className="text-[13px] text-muted">Age at filing</dt><dd className="font-semibold text-ink">{model.money.age}</dd></div>}
-            </dl>
-            {model.money.source && <div className="md:col-span-2"><SourceChip source={model.money.source} /></div>}
-          </div>
-        </Section>
+          )}
+          <Figures className="three" items={[
+            ...(money.cases !== undefined ? [["Criminal cases declared", money.cases, "A declared case is not a conviction."] as const] : []),
+            ...(money.education ? [["Education declared", money.education] as const] : []),
+            ...(money.age !== undefined ? [["Age at filing", money.age] as const] : []),
+          ]} />
+          {money.source && <p className="mt-2"><SourceChip source={money.source} /></p>}
+        </Part>
       )}
 
       {(model.timeline.length > 0 || model.facts.length > 0) && (
-        <Section id="story" kicker="Background" title="Their story">
-          <div className="grid gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <Part id="story" headingId="story-title" kicker="Background" title="Their story">
+          <div className="d-cols">
             {model.timeline.length > 0 && (
-              <div className={panel}>
-                <ol className="relative ml-2 border-l-2 border-line">
+              <div className={model.facts.length ? undefined : "all"}>
+                <ol className="d-time">
                   {model.timeline.map((item, index) => (
-                    <li key={`${item.when}-${index}`} className={`relative pl-6 ${index ? "mt-5" : ""}`}>
-                      <span className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white" style={{ background: item.strong ? color : "#b9cbbd" }} aria-hidden="true" />
-                      <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#5b8a6c]">{item.when}</p>
-                      <p className="mt-0.5 text-[15px] leading-6 text-[#203a2c]">{item.text}</p>
-                      {item.source && <div className="mt-1.5"><SourceChip source={item.source} /></div>}
+                    <li key={`${item.when}-${index}`} data-main={item.strong || undefined}>
+                      <p className="when">{item.when}</p>
+                      <p>{item.text}</p>
+                      {item.source && <SourceChip source={item.source} />}
                     </li>
                   ))}
                 </ol>
-                {model.timelineNote && <p className="mt-5 text-xs text-subtle">{model.timelineNote}</p>}
+                {model.timelineNote && <p className="d-small mt-5">{model.timelineNote}</p>}
               </div>
             )}
             {model.facts.length > 0 && (
-              <div className={panel}>
-                <dl className="grid gap-3">
-                  {model.facts.map(([label, value]) => (
-                    <div key={label}><dt className="text-[13px] text-muted">{label}</dt><dd className="font-semibold text-ink">{value}</dd></div>
-                  ))}
+              <div>
+                <dl className="r-facts">
+                  {model.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>
                 {model.links.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {model.links.map((link) => (
-                      <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-full border border-[#cfe0d2] px-3 text-sm font-semibold text-[#1d5b3f] hover:bg-[#eef6ee]">{link.label} ↗</a>
-                    ))}
+                  <div className="r-chips mt-3">
+                    {model.links.map((link) => <a key={link.url} href={link.url} {...links} className="r-chip">{link.label} ↗</a>)}
                   </div>
                 )}
               </div>
             )}
           </div>
-        </Section>
+        </Part>
       )}
 
-      <Section id="sources" kicker="Check it yourself" title="Sources">
-        <div className="grid gap-3">
-          {model.sources.length > 0 && (
-            <ul className={`${panel} grid gap-2`}>
-              {model.sources.map((source) => (
-                <li key={source.url + source.title} className="flex flex-col justify-between gap-0.5 border-b border-track pb-2 text-sm last:border-0 sm:flex-row sm:gap-4">
-                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline decoration-[#9ec9a8] underline-offset-4">{source.title} ↗</a>
-                  <span className="shrink-0 text-subtle">Checked {source.checkedOn}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {contest && <SourceNote data={data} rows={contest.candidate?.locator.toLowerCase()} reviewedAt={contest.candidate?.reviewedAt} file={contest.seat.unopposed ? data.references.find((file) => file.title.includes("report 2A")) : undefined} />}
-          {model.coming.length > 0 && (
-            <p className="text-sm text-muted"><span className="font-semibold text-body">Coming to this profile:</span> {model.coming.join(", ")}. We add each only after checking the original record.</p>
-          )}
-        </div>
-      </Section>
-    </div>
+      <Part id="sources" headingId="sources-title" kicker="Check it yourself" title="Sources">
+        {model.sources.length > 0 && (
+          <ul className="d-lines">
+            {model.sources.map((source) => (
+              <li key={source.url + source.title} className="flex flex-col justify-between sm:flex-row sm:items-center sm:gap-6">
+                <a href={source.url} {...links} className="b-link">{source.title} ↗</a>
+                <span className="when shrink-0">Checked {source.checkedOn}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {contest && <SourceNote data={data} rows={contest.candidate?.locator.toLowerCase()} reviewedAt={contest.candidate?.reviewedAt} file={contest.seat.unopposed ? data.references.find((file) => file.title.includes("report 2A")) : undefined} />}
+        {model.coming.length > 0 && (
+          <p className="d-small mt-4"><b>Coming to this profile:</b> {model.coming.join(", ")}. We add each only after checking the original record.</p>
+        )}
+      </Part>
+    </Reading>
   );
 }

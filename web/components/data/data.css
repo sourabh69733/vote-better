@@ -9,6 +9,7 @@
 /* A page of one seat, stacked: its headings don't stand in the margin as they do on a page to read. */
 .ballot:not(.reading) .r-sec, .r-sec .r-sec { display: block; }
 .ballot:not(.reading) .r-sec > .r-body, .r-sec .r-sec > .r-body { margin-top: 10px; }
+.ballot .r-sec .r-sec .r-h2 { font-size: min(1.3rem, 8vw); }
 .r-sec .r-sec { margin-top: 24px; padding-top: 14px; border-top-width: 1px; }
 .r-sec > .r-body { position: relative; }
 .d-lead { margin-top: 6px; max-width: 40rem; font-size: .95rem; line-height: 1.5; color: var(--b-soft); }
@@ -21,8 +22,9 @@
 .d-figs > div { min-width: 0; padding-top: 8px; border-top: 1px solid var(--b-ink); }
 .d-figs dt { font-size: .92rem; line-height: 1.4; color: var(--b-soft); }
 .d-figs dd.fig { margin-top: 3px; font-size: min(1.9rem, 10vw); }
+.d-figs dd.fig.word.long { font-family: inherit; font-stretch: 100%; font-weight: 700; font-size: min(1.05rem, 8vw); line-height: 1.4; }
 .d-figs dd.fig.word { font-size: min(1.45rem, 8vw); line-height: 1.05; }
-.d-figs .rs { font-family: var(--font-body-face), sans-serif; font-size: .88em; }
+.rs::first-letter { font-family: var(--font-body-face), sans-serif; font-size: .88em; }
 .d-figs dd { font-size: .92rem; line-height: 1.4; }
 .d-figs .b-bar { margin: 8px 0 0; }
 @media (min-width: 900px) { .d-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 28px; } .d-figs.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -98,11 +100,72 @@ a.d-row:hover .name, a:hover > .name { text-decoration: underline; text-decorati
 .d-ends { display: flex; justify-content: space-between; gap: 16px; font-size: .92rem; line-height: 1.4; color: var(--b-soft); }
 .d-ends > :last-child { text-align: right; }
 
+/* A profile. Its section menu stays under the site's header, and each section stops below both. */
+.d-profile > .r-sec { scroll-margin-top: 132px; }
+.d-nav { position: sticky; top: 65px; z-index: 20; margin: 30px -16px -34px; border-top: 2px solid var(--b-ink); border-bottom: 2px solid var(--b-ink); background: var(--b-paper); overflow-x: auto; scrollbar-width: none; }
+.d-nav ul { display: flex; padding: 0 10px; }
+.d-profile .d-nav a { text-decoration: none; display: flex; align-items: center; min-height: 48px; padding: 0 11px; font-size: min(.95rem, 24px); font-weight: 600; line-height: 1; white-space: nowrap; }
+.d-profile .d-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.d-nav a[aria-current] { background: var(--b-ink); color: #fff; }
+.ballot .d-nav a:focus-visible { outline-offset: -5px; }
+.ballot .d-nav a[aria-current]:focus-visible { outline-color: #fff; }
+.d-nav + .r-sec { border-top: 0; }
+@media (min-width: 640px) { .d-nav { top: 73px; } }
+@media (min-width: 900px) { .d-nav { margin-inline: 0; } .d-nav ul { padding: 0; } }
+
+/* Where a figure comes from, opened by a quiet button. On a phone the note is as wide as the block it is in. */
+.ballot .d-chip { display: inline-flex; align-items: center; gap: 5px; min-width: 44px; min-height: 44px; font-size: .9rem; font-weight: 600; color: var(--b-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.ballot .d-chip:hover, .ballot .d-chip[aria-expanded="true"] { color: var(--b-ink); text-decoration-thickness: 2px; }
+.d-note { position: absolute; z-index: 15; left: 0; right: 0; display: block; max-width: 22rem; padding: 10px 14px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: .95rem; font-weight: 400; line-height: 1.5; color: var(--b-ink); overflow-wrap: anywhere; }
+.d-note a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 900px) { .d-note { left: auto; right: auto; width: 20rem; } }
+
+/* Blocks side by side where there is room, each under a rule with its own label. */
+.d-cols { display: grid; gap: 28px 40px; }
+@media (min-width: 700px) { .d-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-cols > .all { grid-column: 1 / -1; } }
+.d-cols .b-bar { margin-bottom: 2px; }
+.d-block { position: relative; min-width: 0; padding-top: 10px; border-top: 1px solid var(--b-ink); }
+.d-cap { font-weight: 700; line-height: 1.4; }
+.d-num { font-family: var(--ballot-head), var(--font-body-face), sans-serif; font-stretch: 75%; font-weight: 800; font-size: min(2.6rem, 15vw); line-height: 1.1; }
+.d-figs .d-num { font-size: min(2rem, 10vw); }
+.d-split { display: flex; height: 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); }
+.d-split > * { min-width: 1px; }
+.d-split > .a, .d-key.a { background: var(--b-ink); }
+.d-split > .b, .d-key.b { background: var(--b-home); }
+.d-split > .c, .d-key.c { background: var(--b-sheet); }
+.d-key { flex: none; display: inline-block; width: 13px; height: 13px; border: 2px solid var(--b-ink); }
+
+.d-tug { margin-top: 26px; }
+.d-tug { overflow-wrap: anywhere; }
+.d-tug a.tap { display: inline-block; padding: 14px 0 7px; font-weight: inherit; line-height: 1.35; text-decoration: underline; text-underline-offset: 3px; }
+
+/* One bar for each session. The one being read is darker. */
+.d-bars { display: flex; align-items: flex-end; gap: 6px; height: 116px; margin-top: 10px; border-bottom: 2px solid var(--b-ink); }
+.d-bars button { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; height: 100%; cursor: pointer; }
+.d-bars.of button { background: #e4decb; }
+.d-bars i { display: block; background: var(--b-home); }
+.d-bars [data-on] i { background: #5b5647; }
+.d-bars button:hover i { background: #7b7563; }
+.d-bars [data-on]:hover i { background: #5b5647; }
+.d-bars b { position: absolute; left: 0; right: 0; height: 3px; background: var(--b-ink); box-shadow: 0 0 0 1.5px var(--b-paper); }
+.d-under { display: flex; gap: 6px; margin-top: 4px; font-size: min(.88rem, 5vw); line-height: 1.4; color: var(--b-soft); }
+.d-under > span { flex: 1; min-width: 0; text-align: center; }
+
+/* What happened, in order. The filled marks are the main events. */
+.d-time { margin-left: 6px; border-left: 2px solid var(--b-ink); }
+.d-time > li { position: relative; padding: 0 0 18px 22px; line-height: 1.5; }
+.d-time > li:last-child { padding-bottom: 0; }
+.d-time > li::before { content: ""; position: absolute; left: -8px; top: 6px; width: 14px; height: 14px; border: 2px solid var(--b-ink); background: var(--b-paper); }
+.d-time > li[data-main]::before { background: var(--b-ink); }
+.d-time .when { font-size: .95rem; font-weight: 700; }
+
 /* A plain list of dated or sourced lines. */
 .d-lines > li { padding: 9px 0; border-bottom: 1px solid var(--b-rule); font-size: .98rem; line-height: 1.5; }
 .d-lines > li:last-child { border-bottom: 0; }
 .d-lines a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .d-lines a.tap { display: block; padding: 11px 0; margin: -9px 0; }
+.d-lines a.tap { font-weight: 400; }
+.d-lines a.tap .when { display: inline-block; white-space: pre; }
 .d-lines .when { font-size: .92rem; font-weight: 400; color: var(--b-soft); }
 .d-more > summary { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .d-more > summary::before { content: "+"; width: 1.1em; font-weight: 700; }
@@ -122,4 +185,4 @@ a.d-row:hover .name, a:hover > .name { text-decoration: underline; text-decorati
 .d-versus .who a { display: flex; align-items: center; min-height: 44px; font-size: min(1.15rem, 8vw); font-weight: 700; line-height: 1.25; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .d-versus .b-bar { margin: 4px 0; }
 @media (min-width: 640px) { .d-versus > div, .d-versus > dl > div { grid-template-columns: minmax(0, .7fr) repeat(2, minmax(0, 1fr)); gap: 0 24px; align-items: center; } .d-versus .what { grid-column: 1; } .d-versus .who a:first-child { grid-column: 2; } }
-@media (prefers-reduced-motion: no-preference) { .d-grow { animation: growX .7s ease-out; transform-origin: 0 0; } }
+@media (prefers-reduced-motion: no-preference) { .d-grow { animation: growX .7s ease-out; transform-origin: 0 0; } .d-bars i { animation: growY .7s ease-out; transform-origin: 0 100%; } }

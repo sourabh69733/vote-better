@@ -15,8 +15,7 @@ async function load(button: Element | null) {
 }
 
 // A "Play story" button. A link ending in ?story=1 opens the story straight away.
-// "light" sits on the dark profile header; "brand" sits on a white page.
-export default function StoryLauncher({ story, className = "", variant = "light" }: { story: Story; className?: string; variant?: "light" | "brand" }) {
+export default function StoryLauncher({ story }: { story: Story }) {
   const button = useRef<HTMLButtonElement>(null);
   const [player, setPlayer] = useState<Awaited<ReturnType<typeof load>> | null>(null);
   const [failed, setFailed] = useState(false);
@@ -41,7 +40,7 @@ export default function StoryLauncher({ story, className = "", variant = "light"
   return (
     <>
       <button ref={button} type="button" onClick={open} onPointerEnter={warm} onFocus={warm}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold ${variant === "light" ? "bg-white text-ink hover:bg-white/90" : "bg-brand text-white hover:bg-brand-strong"} ${className}`}>
+        className="r-btn main">
         <span aria-hidden="true">▶</span> {failed ? "Could not load. Try again" : `Play story · ${story.scenes.length} scenes`}
       </button>
       {/* Drawn at the end of the page, not beside the button: a parent with a clip, filter or transform would

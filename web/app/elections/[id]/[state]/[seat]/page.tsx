@@ -87,7 +87,7 @@ export default async function ContestPage({ params }: PageProps) {
       id={id}
       seat={seat}
       actions={<>
-        {story && <StoryLauncher story={story} variant="brand" />}
+        {story && <StoryLauncher story={story} />}
         <ButtonLink href={`/share/seat/${id}/${seat.stateSlug}/${seat.slug}`}>Share on Instagram</ButtonLink>
       </>}
     />

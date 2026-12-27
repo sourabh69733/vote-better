@@ -32,17 +32,20 @@ export function Part({ id, headingId, kicker, title, lead, children }: { id?: st
   );
 }
 
-// The title face keeps the rupee sign in a second file of 87 KB, so the sign alone is set in the text face.
-const rupee = (value: ReactNode) => (typeof value === "string" && value.startsWith("₹") ? <><span className="rs">₹</span>{value.slice(1)}</> : value);
+// The title face keeps the rupee sign in a second file of 87 KB. "rs" sets a figure's first letter in the text face.
+export const rupee = (value: ReactNode) => (typeof value === "string" && value.startsWith("₹") ? "rs" : "");
 
-// Figures side by side. A value that is mostly letters, such as a seat's name, is set a little smaller.
+// A value that is letters, such as "Not stated", is set a little smaller, and a long one as text.
+const size = (value: ReactNode) => (typeof value !== "string" || !/[a-z]{4}/i.test(value.replace(/lakh|crore/, "")) ? "" : value.length > 22 ? "word long" : "word");
+
+// Figures side by side.
 export function Figures({ items, className = "" }: { items: (readonly [label: string, value: ReactNode, note?: ReactNode])[]; className?: string }) {
   return (
     <dl className={`d-figs ${className}`}>
       {items.map(([label, value, note]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd className={typeof value === "string" && /[a-z]{4}/i.test(value.replace(/lakh|crore/, "")) ? "fig word" : "fig"}>{rupee(value)}</dd>
+          <dd className={`fig ${size(value)} ${rupee(value)}`}>{value}</dd>
           {note && <dd>{note}</dd>}
         </div>
       ))}
