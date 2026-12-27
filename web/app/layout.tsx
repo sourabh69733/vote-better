@@ -2,14 +2,13 @@ import type { Metadata, Viewport } from "next";
 import QuestListener from "@/components/quests/QuestListener";
 import ReportLink from "@/components/ReportLink";
 import SiteNav from "@/components/SiteNav";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { DESCRIPTION, MARK_CHECK, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "@/components/site.css";
 
-// Bricolage Grotesque for headings and big numbers, Plus Jakarta Sans for reading.
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", axes: ["opsz"] });
+// For everything you read. Titles and big figures use Archivo, which comes with the Ballot look.
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body-face" });
 
 export const metadata: Metadata = {
@@ -33,7 +32,7 @@ export default function RootLayout({
 }) {
   // Browser extensions can add attributes to <html> before React hydrates it.
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="en" className={body.variable} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-canvas text-ink font-sans">
         {/* Header */}
         <header className="site site-head">

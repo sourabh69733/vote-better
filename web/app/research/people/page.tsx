@@ -27,7 +27,7 @@ export default async function ResearchMembersPage({ searchParams }: PageProps) {
   return <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
     <Link href="/research/pin" className="text-sm font-semibold text-[#276b4e] hover:underline">← PIN research</Link>
     <header className="mt-8">
-      <p className="text-xs font-extrabold uppercase tracking-[0.17em] text-[#91692d]">Local research preview</p>
+      <p className="text-xs font-extrabold uppercase tracking-[0.17em] text-muted">Local research preview</p>
       <h1 className="mt-3 text-4xl font-semibold tracking-[-0.035em] text-ink sm:text-5xl">Draft MP directory</h1>
       <p className="mt-4 text-sm leading-6 text-muted">{roster?.members.length ?? 0} imported Sansad records. {biographyIds.size} have collected biography drafts. These profiles and their links to PIN areas have not completed Vote Better review.</p>
     </header>

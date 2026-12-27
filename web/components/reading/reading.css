@@ -1,0 +1,96 @@
+/* Pages to read, in the Ballot look: paper, ink and rules, lines of about 75 characters at most, and no violet except on a
+   page's one main action (.r-btn.main). Widths are in rem, not ch, so lines don't rewrap when the font arrives. Sizes with
+   vw in them only bite when the reader has made text larger on a phone. */
+.reading { width: 100%; max-width: 1100px; margin: 0 auto; padding: 26px 16px 56px; font-size: 1.0625rem; line-height: 1.6; overflow-wrap: break-word; }
+/* The paper goes on down to the footer when a page is shorter than the screen. */
+main:has(> .reading) { background: #f3efe2; }
+.ballot.reading :is(a, button, input, summary, select, textarea):focus-visible { outline-color: var(--b-ink); }
+.reading :is(p, li, dd) > a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.reading :is(a, summary):hover { text-decoration-thickness: 2px; }
+
+.ballot .r-title { max-width: 8.8em; font-size: min(clamp(2.6rem, 7.4vw, 4.6rem), 13vw); line-height: .96; text-transform: uppercase; text-wrap: balance; }
+.ballot .r-h2 { font-size: min(1.75rem, 9.5vw); line-height: 1.1; text-wrap: balance; }
+.ballot .r-h3 { font-family: inherit; font-stretch: 100%; font-weight: 700; font-size: min(1.15rem, 8.5vw); line-height: 1.35; }
+.r-kicker { margin-bottom: 6px; font-size: .95rem; font-weight: 600; line-height: 1.4; color: var(--b-soft); }
+.r-lead { max-width: 42rem; margin-top: 14px; font-size: min(1.15rem, 8.5vw); line-height: 1.55; }
+.r-small { max-width: 44rem; font-size: .92rem; line-height: 1.55; color: var(--b-soft); }
+.r-text > * { max-width: 40rem; }
+.r-text > * + * { margin-top: 12px; }
+.r-back { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* A part of a page. On a wide screen its heading stands in the margin, beside what it is about. */
+.r-sec { margin-top: 34px; padding-top: 14px; border-top: 2px solid var(--b-ink); scroll-margin-top: 90px; }
+.r-sec > .r-text, .r-sec > .r-body { margin-top: 10px; min-width: 0; }
+@media (min-width: 900px) {
+  .reading { padding: 44px 32px 72px; }
+  .r-sec { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0 48px; margin-top: 46px; padding-top: 18px; }
+  .r-sec > .r-text, .r-sec > .r-body { margin-top: 0; }
+}
+
+.r-list { list-style: square; padding-left: 20px; }
+.r-list li + li { margin-top: 8px; }
+.r-list li::marker { color: var(--b-ink); }
+
+/* Lines with a rule between them, for lists of links and of facts. */
+.r-rows { border-top: 1px solid var(--b-ink); }
+.r-rows > li { border-bottom: 1px solid var(--b-ink); }
+.r-sec > .r-body > .r-rows:first-child { border-top: 0; }
+.r-rows a.r-go { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 8px 0; font-weight: 700; line-height: 1.35; text-decoration: none; }
+.r-rows a.r-go:hover { text-decoration: underline; }
+
+/* A numbered table of contents, two across where there is room. */
+.r-contents { display: grid; margin-top: 24px; border-top: 2px solid var(--b-ink); }
+.r-contents a { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 60px; padding: 9px 0; border-bottom: 1px solid var(--b-ink); }
+.r-contents a:hover .font-bold { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 640px) { .r-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+
+/* A source under what it backs: quiet, and still tall enough to tap. */
+.ballot .r-ref { display: inline-block; padding: 10px 0; font-size: .92rem; font-weight: 600; line-height: 24px; color: var(--b-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ballot .r-ref:hover { color: var(--b-ink); text-decoration-thickness: 2px; }
+.r-refs { display: flex; flex-wrap: wrap; gap: 0 18px; }
+
+/* A sheet stands out from the paper; the dashed one is a caution. */
+.r-box { padding: 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); }
+.r-warn { padding: 12px 14px; border: 2px dashed var(--b-ink); }
+.r-tag { display: inline-block; padding: 0 8px; border: 1px solid var(--b-ink); font-size: .88rem; font-weight: 700; line-height: 1.6; }
+.r-tag.on { background: var(--b-ink); color: #fff; }
+
+.ballot .r-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: min(1rem, 7.5vw); font-weight: 700; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
+.ballot .r-btn.main { background: var(--b-violet); color: #fff; box-shadow: 3px 3px 0 var(--b-ink); }
+.ballot .r-btn:not(.main):hover { background: var(--b-ink); color: #fff; }
+.ballot .r-btn:disabled { border-color: var(--b-rule); background: none; color: var(--b-soft); cursor: default; }
+.ballot .r-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 10px; border: 1px solid var(--b-ink); background: var(--b-sheet); font-size: min(.95rem, 7.5vw); font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
+.ballot .r-chip:hover { box-shadow: inset 0 0 0 1px var(--b-ink); }
+.ballot .r-chip:is([aria-pressed="true"], [aria-current]) { background: var(--b-ink); color: #fff; }
+.r-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* A search or question box, joined to its button when it has one. */
+.r-search { display: flex; max-width: 560px; border: 2px solid var(--b-ink); background: #fff; }
+.r-search:focus-within { outline: 3px solid var(--b-ink); outline-offset: 2px; }
+.r-search input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 0; background: none; font-size: max(1rem, 16px); }
+.ballot .r-search input:focus-visible { outline: 0; }
+.r-search input::placeholder { color: #5d5a51; opacity: 1; }
+.r-search button { flex: none; min-width: 48px; min-height: 48px; padding: 0 16px; font-size: min(1rem, 7vw); font-weight: 700; cursor: pointer; }
+.r-search button.main { background: var(--b-violet); color: #fff; }
+
+/* A topic that opens: the whole line is the control. */
+.r-open { border-top: 1px solid var(--b-ink); scroll-margin-top: 90px; }
+.r-open summary { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 12px; align-items: start; min-height: 48px; padding: 12px 0; cursor: pointer; list-style: none; }
+.r-open.num summary { grid-template-columns: 26px minmax(0, 1fr) 20px; }
+.r-open summary::-webkit-details-marker { display: none; }
+.r-open summary:hover .r-h3 { text-decoration: underline; text-underline-offset: 3px; }
+.r-open .n { font-size: .92rem; line-height: 1.7; font-variant-numeric: tabular-nums; color: var(--b-soft); }
+.r-open .sign { width: 20px; overflow: hidden; font-size: min(1.5rem, 26px); font-weight: 500; line-height: 1.1; text-align: center; }
+.r-open[open] .sign { transform: rotate(45deg); }
+
+/* Steps in order. The ones that are yours have a filled number. */
+.r-steps > li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 14px; padding-bottom: 24px; }
+.r-steps > li:last-child { padding-bottom: 0; }
+.r-num { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--b-ink); background: var(--b-sheet); font-size: min(1rem, 20px); font-weight: 700; line-height: 1; }
+.r-num.on { background: var(--b-ink); color: #fff; }
+.r-steps > li:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--b-ink); }
+
+.r-facts > div { padding: 10px 0; border-top: 1px solid var(--b-ink); }
+.r-facts dt { font-size: .92rem; color: var(--b-soft); }
+.r-facts dd { font-weight: 600; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .reading * { animation: none !important; transition: none !important; } }

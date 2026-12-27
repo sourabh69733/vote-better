@@ -1,0 +1,26 @@
+/* Only on the rights pages: the map of legal routes, and the guide with its contents beside it on a wide screen. */
+.g-top { display: grid; gap: 20px; }
+.ballot .g-top .r-title { max-width: none; font-size: min(clamp(2.4rem, 5vw, 3.8rem), 12vw); }
+.g-page { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--b-ink); }
+.g-part { margin-top: 36px; padding-top: 16px; border-top: 2px solid var(--b-ink); scroll-margin-top: 80px; }
+.ballot .g-group { font-family: var(--ballot-head), sans-serif; font-stretch: 75%; font-weight: 800; font-size: min(1.35rem, 9vw); line-height: 1.15; }
+.g-aside { display: grid; gap: 28px 40px; align-content: start; margin-top: 40px; }
+.g-aside .r-rows { margin-top: 8px; }
+
+.g-node { display: flex; flex-direction: column; width: 100%; padding: 10px 14px; border: 2px solid var(--b-ink); background: var(--b-sheet); line-height: 1.4; text-align: left; cursor: pointer; }
+.g-node .act { margin-top: 4px; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; }
+.g-node:hover { box-shadow: 3px 3px 0 var(--b-ink); }
+.g-node[aria-pressed="true"] { background: var(--b-ink); color: #fff; }
+.g-node[aria-pressed="true"] .act { font-weight: 700; text-decoration: none; }
+.g-link { padding: 6px 8px; font-size: .92rem; font-weight: 600; line-height: 1.4; text-align: center; }
+
+@media (min-width: 640px) { .g-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .g-top { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px 56px; align-items: end; }
+  .g-top > .r-small { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  .g-page { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; margin-top: 36px; padding-top: 28px; }
+  .g-aside { grid-template-columns: minmax(0, 1fr); align-self: start; margin-top: 0; }
+}
+@media (min-width: 1000px) and (min-height: 1000px) { .g-aside { position: sticky; top: 96px; } }

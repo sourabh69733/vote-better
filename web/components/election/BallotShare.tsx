@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
 import StoryLauncher from "@/components/story/StoryLauncher";
-import { ButtonLink } from "@/components/ui";
 import { formatDay, pauseState, todayIso, type SharingPause } from "@/lib/elections";
 import type { Deck } from "@/lib/share/decks";
 
@@ -20,13 +20,13 @@ export default function BallotShare({ deck, pause, today }: { deck: Deck | null;
   const state = pauseState(pause, useSyncExternalStore(everyMinute, () => todayIso(), () => today));
   if (state === "after") return null;
   if (state === "paused") {
-    return <p role="note" className="mt-4 text-sm text-muted">Sharing is paused until the end of {formatDay(pause!.until)}, because election law sets a quiet period for the 48 hours before voting ends.</p>;
+    return <p role="note" className="d-small mt-4">Sharing is paused until the end of {formatDay(pause!.until)}, because election law sets a quiet period for the 48 hours before voting ends.</p>;
   }
   if (!deck) return null;
   return (
-    <div className="mt-5 flex flex-wrap gap-3">
-      <StoryLauncher story={deck} variant="brand" />
-      <ButtonLink href={`/share/${deck.key}`}>Share on Instagram</ButtonLink>
+    <div className="d-go mt-5">
+      <StoryLauncher story={deck} />
+      <Link href={`/share/${deck.key}`} className="r-btn">Share on Instagram</Link>
     </div>
   );
 }

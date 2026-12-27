@@ -22,7 +22,7 @@ export default async function PinResearchPage({ searchParams }: PageProps) {
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
       <Link href="/" className="text-sm font-semibold text-[#276b4e] hover:underline">← Areas</Link>
       <div className="mt-8 rounded-[28px] border border-line bg-white p-6 shadow-[0_16px_44px_rgba(28,64,40,.06)] sm:p-10">
-        <p className="text-xs font-extrabold uppercase tracking-[0.17em] text-[#598466]">Local research preview</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.17em] text-muted">Local research preview</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-[-0.035em] text-ink sm:text-5xl">Find possible areas</h1>
         <p className="mt-4 max-w-xl text-sm leading-6 text-muted">
           Enter a PIN to see which parliamentary constituencies its postal boundary touches. This map is unreviewed and cannot identify your exact voting area.
@@ -37,7 +37,7 @@ export default async function PinResearchPage({ searchParams }: PageProps) {
 
         {result && <div className="mt-8 border-t border-[#e2eae2] pt-7" aria-live="polite">
           {result.status === "possible" ? <>
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#91692d]">Unreviewed boundary match</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-muted">Unreviewed boundary match</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-ink">
               {result.areas.length === 1 ? "1 possible constituency" : `${result.areas.length} possible constituencies`}
             </h2>
@@ -55,7 +55,7 @@ export default async function PinResearchPage({ searchParams }: PageProps) {
                     <Link href={`/people/${holder.slug}`} className="text-sm font-semibold text-brand underline underline-offset-4">View profile ↗</Link>
                   </div>)}
                 </div> : area.draftMember ? <div className="mt-4 border-t border-[#dce8dc] pt-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#91692d]">Provisional Sansad record</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Provisional Sansad record</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-semibold text-ink">{area.draftMember.name}</p>
@@ -63,11 +63,11 @@ export default async function PinResearchPage({ searchParams }: PageProps) {
                     </div>
                     <Link href={`/research/people/${area.draftMember.id}`} className="text-sm font-semibold text-brand underline underline-offset-4">View draft profile ↗</Link>
                   </div>
-                  <p className="mt-2 text-xs text-[#8b754d]">Area link is unreviewed{area.draftMember.matchKind === "suggested" ? " and uses a name suggestion" : ""}.</p>
+                  <p className="mt-2 text-xs text-muted">Area link is unreviewed{area.draftMember.matchKind === "suggested" ? " and uses a name suggestion" : ""}.</p>
                 </div> : <p className="mt-3 text-xs text-muted">No MP profile linked to this draft area yet.</p>}
               </div>)}
             </div>
-            <p className="mt-5 text-sm leading-6 text-[#617367]">A PIN is a postal area. Confirm your voting constituency before using it to identify a representative.</p>
+            <p className="mt-5 text-sm leading-6 text-muted">A PIN is a postal area. Confirm your voting constituency before using it to identify a representative.</p>
           </> : <p className="text-sm leading-6 text-body">
             {result.status === "invalid" ? "Enter exactly six digits." :
               result.status === "unavailable" ? "The local research map is unavailable." :
@@ -76,7 +76,7 @@ export default async function PinResearchPage({ searchParams }: PageProps) {
           </p>}
         </div>}
       </div>
-      <p className="mt-5 text-xs leading-5 text-[#788a7c]">This preview runs only in local development. <Link href="/research/people" className="font-semibold text-[#28684d] underline">Search all draft MP records</Link> or <Link href="/" className="font-semibold text-[#28684d] underline">browse verified areas</Link>.</p>
+      <p className="mt-5 text-xs leading-5 text-muted">This preview runs only in local development. <Link href="/research/people" className="font-semibold text-[#28684d] underline">Search all draft MP records</Link> or <Link href="/" className="font-semibold text-[#28684d] underline">browse verified areas</Link>.</p>
     </div>
   );
 }

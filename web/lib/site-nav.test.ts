@@ -28,3 +28,7 @@ test("the current section is marked on its own page and the pages under it, once
 test("the tab icon has the same mark as the header and the share images", () => {
   assert.ok(readFileSync("app/icon.svg", "utf8").includes(`d="${MARK_CHECK}"`));
 });
+
+test("the parts Next.js loads with every page keep the Ballot title face off the older pages", () => {
+  for (const file of ["layout", "not-found", "error"]) assert.doesNotMatch(readFileSync(`app/${file}.tsx`, "utf8"), /components\/(ballot|reading)\//, file);
+});

@@ -82,7 +82,7 @@ test("while seats are still being counted the page gives no totals by party", as
   assert.match(html, />1<\/span> declared, being checked/);
   assert.match(html, />1<\/span> no count reported/);
   assert.doesNotMatch(html, /Seats won by each party/);
-  assert.equal(html.match(/Asha Example<\/span><span[^>]*>Red Party/g)!.length, 12);
+  assert.equal(html.match(/Asha Example<\/span><span[^>]*><span[^>]*><i[^>]*><\/i>Red Party/g)!.length, 12);
   assert.match(html, /Last changed here 10 Mar 2027, 4:15 pm/);
   assert.match(html, /Last time<\/h2>/);
   assert.match(html, /All \d+ seats, as they voted in 2022/);
@@ -99,7 +99,7 @@ test("the day after, an unfinished count is not called counted, and the last ele
 test("seats by party appear once nothing more is being counted", async () => {
   const all = await election(COUNTING_DAY, seatsWith(() => "declared"));
   assert.match(all, /ECI has declared all 40 seats\./);
-  assert.match(all, /Seats won by each party[\s\S]*?Red Party<\/span><span[^>]*>40 seats/);
+  assert.match(all, /Seats won by each party[\s\S]*?Red Party<\/span><b[^>]*>40 seats/);
   const oneLeft = seatsWith((index) => (index ? "declared" : "no-count"));
   assert.doesNotMatch(await election(COUNTING_DAY, oneLeft), /Seats won by each party/, "on counting day the last seat may only be late");
   const after = await election(NEXT_DAY, oneLeft);

@@ -27,11 +27,10 @@ export default function SeatFilter({ target, placeholder }: { target: string; pl
   }
 
   return (
-    <div className="max-w-xl">
-      <label htmlFor={id} className="text-sm font-semibold text-ink">Find your seat</label>
-      <input id={id} type="search" placeholder={placeholder} autoComplete="off" onChange={(event) => filter(event.target.value)}
-        className="mt-2 min-h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-base text-ink focus:border-link focus:outline-none focus:ring-4 focus:ring-eyebrow/10" />
-      <p className="mt-2 min-h-5 text-sm text-muted" aria-live="polite">{count === null ? "" : count ? `${count} ${count === 1 ? "seat matches" : "seats match"}` : "Nothing matches. Check the spelling."}</p>
+    <div>
+      <label htmlFor={id} className="b-label">Find your seat</label>
+      <input id={id} type="search" placeholder={placeholder} autoComplete="off" onChange={(event) => filter(event.target.value)} className="b-input" />
+      <p className="d-small mt-2 min-h-6" aria-live="polite">{count === null ? "" : count ? `${count} ${count === 1 ? "seat matches" : "seats match"}` : "Nothing matches. Check the spelling."}</p>
     </div>
   );
 }

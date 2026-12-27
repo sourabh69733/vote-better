@@ -160,3 +160,4 @@ a.rfb-mini:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); 
 .rfb-storycard b { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin-top: 14px; }
 .rfb-storycard p { font-size: .78rem; line-height: 1.4; margin-top: 8px; font-weight: 600; }
 .rfb-storycard small { margin-top: auto; font-size: .6rem; font-weight: 700; }
+.rfb :is(h1, h2, h3) { font-family: var(--font-display); }

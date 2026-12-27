@@ -130,7 +130,7 @@ export default function AssemblySeat({ id, seat, actions }: { id: ResultElection
         </nav>
       )}
 
-      <div className="mt-8"><SeatSource results={results} seat={seat} /></div>
+      <SeatSource results={results} seat={seat} />
     </Ballot>
   );
 }

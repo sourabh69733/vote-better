@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getAreaGraph } from "@/lib/civic-graph";
 import { getAreaOverview, listAreaOverviews } from "@/lib/civic-area";
 import { mainAddress } from "@/lib/site";
+import { Head, Reading } from "@/components/reading/Reading";
 import RelationshipGraph from "./RelationshipGraph";
 
 interface PageProps {
@@ -31,19 +32,21 @@ export default async function RelationshipsPage({ params }: PageProps) {
   const graph = getAreaGraph(areaId);
   if (!overview || !graph) notFound();
 
-  return <div className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-    <Link href={`/areas/${areaId}`} className="text-sm font-semibold text-emerald-800 hover:underline">← {overview.area.name} overview</Link>
-    <header className="mt-7 max-w-3xl">
-      <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Verified connections</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">How {overview.area.name} is represented</h1>
-      <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
-        This view follows verified connections from an area to its offices and
-        their current holders. Select a connection to inspect the original records.
+  return (
+    <Reading>
+      <Link href={`/areas/${areaId}`} className="r-back">← {overview.area.name} overview</Link>
+      <div className="mt-2">
+        <Head kicker="Verified connections" title={<>How {overview.area.name} is represented</>}>
+          <p className="r-lead">
+            This view follows verified connections from an area to its offices and
+            their current holders. Select a connection to inspect the original records.
+          </p>
+        </Head>
+      </div>
+      <RelationshipGraph graph={graph} />
+      <p className="r-small mt-5">
+        Only verified relationships appear here. Missing offices or people are not inferred.
       </p>
-    </header>
-    <RelationshipGraph graph={graph} />
-    <p className="mt-5 text-xs leading-5 text-slate-500">
-      Only verified relationships appear here. Missing offices or people are not inferred.
-    </p>
-  </div>;
+    </Reading>
+  );
 }

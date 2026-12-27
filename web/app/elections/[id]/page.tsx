@@ -8,8 +8,9 @@ import NominationSeats from "@/components/election/NominationSeats";
 import ScheduleTimeline from "@/components/election/ScheduleTimeline";
 import SeatFilter from "@/components/election/SeatFilter";
 import StateBoard from "@/components/election/StateBoard";
-import { Ballot, Status } from "@/components/ballot/Ballot";
-import { Breadcrumb, Eyebrow, NotCollected } from "@/components/ui";
+import { Ballot, Party, Status } from "@/components/ballot/Ballot";
+import { Button, Crumbs, Figures, Gap, Part, SeatRow, Sources } from "@/components/data/Data";
+import { Head, Reading } from "@/components/reading/Reading";
 import { isSettled, loadDeclared } from "@/lib/declared";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
 import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
@@ -41,22 +42,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function Sources({ election }: { election: Election }) {
-  return (
-    <details className="mt-6 rounded-[20px] border border-line bg-white p-5 text-sm">
-      <summary className="cursor-pointer font-semibold text-link">Sources for these dates ({election.sources.length})</summary>
-      <ul className="mt-3 space-y-2">
-        {election.sources.map((source) => (
-          <li key={source.url + source.title} className="text-body">
-            <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4">{source.title}</a>
-            <span className="block text-xs text-subtle">{source.publisher} · checked {formatDay(source.checkedOn)}</span>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
 // Who won the last one: before a poll to show what is at stake, and beside the new results to compare with.
 function LastTime({ election }: { election: Election }) {
   const last = previousResult(election);
@@ -68,38 +53,27 @@ function LastTime({ election }: { election: Election }) {
   const share = (value: number | null) => (value === null ? "" : `${value.toFixed(1)}%`);
   const href = last.election.siteHref ?? `/elections/${last.election.id}`;
   return (
-    <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-7" aria-labelledby="last-time-heading">
-      <h2 id="last-time-heading" className="text-lg font-semibold tracking-[-0.02em] text-ink">Last time</h2>
-      <p className="mt-1 text-sm text-muted">Seats won and share of the vote in {last.election.name.replace(/^General Election to /, "the ")}, counted {formatDay(last.election.countingOn!)}.</p>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+    <Part headingId="last-time-heading" title="Last time" lead={<>Seats won and share of the vote in {last.election.name.replace(/^General Election to /, "the ")}, counted {formatDay(last.election.countingOn!)}.</>}>
+      <ul className="d-rows two">
         {top.map((party) => (
-          <li key={party.code} className="flex items-center gap-3 rounded-2xl border border-line-soft p-3">
-            <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: partyColor(party.code) }} aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate text-sm text-body">{party.name}</span>
-            <span className="text-right">
-              <span className="block font-semibold tabular-nums text-ink">{party.seats} {party.seats === 1 ? "seat" : "seats"}</span>
-              <span className="block text-xs tabular-nums text-muted">{share(party.share)} of votes</span>
-            </span>
+          <li key={party.code} className="d-row">
+            <Party color={partyColor(party.code)}>{party.name}</Party>{" "}
+            <span className="side"><b className="over">{party.seats} {party.seats === 1 ? "seat" : "seats"}</b> {share(party.share)} of votes</span>
           </li>
         ))}
         {others.length > 0 && (
-          <li className="flex items-center gap-3 rounded-2xl border border-line-soft p-3 text-sm text-body">
-            <span className="flex-1">Others</span>
-            <span className="text-right">
-              <span className="block font-semibold tabular-nums text-ink">{rest} {rest === 1 ? "seat" : "seats"}</span>
-              <span className="block text-xs tabular-nums text-muted">{share(restShare)} of votes</span>
-            </span>
+          <li className="d-row">
+            <span>Others</span>{" "}
+            <span className="side"><b className="over">{rest} {rest === 1 ? "seat" : "seats"}</b> {share(restShare)} of votes</span>
           </li>
         )}
       </ul>
-      <p className="mt-3 text-xs text-subtle">Vote share counts NOTA in the total, as ECI&apos;s party report does.</p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
-        {upcomingDeck(election) && <Link href={`/share/upcoming/${election.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 font-bold text-white transition hover:-translate-y-0.5">
-          <span className="text-pop" aria-hidden="true">↗</span> Share this on Instagram or YouTube
-        </Link>}
-        <Link href={href} className="font-semibold text-link underline underline-offset-4">Every seat&apos;s result, with its ECI source</Link>
+      <p className="d-small mt-3">Vote share counts NOTA in the total, as ECI&apos;s party report does.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+        {upcomingDeck(election) && <Button href={`/share/upcoming/${election.id}`}><span aria-hidden="true">↗</span> Share this on Instagram or YouTube</Button>}
+        <Link href={href} className="b-link">Every seat&apos;s result, with its ECI source</Link>
       </div>
-    </section>
+    </Part>
   );
 }
 
@@ -125,80 +99,68 @@ function LastWinners({ election, folded }: { election: Election; folded: boolean
     groups.get(key)!.seats.push(seat);
   }
   const ordered = [...groups.values()].sort((a, b) => (a.seats[0].number ?? 0) - (b.seats[0].number ?? 0));
-  const heading = <h2 id="winners-heading" className={board ? "b-h2" : "text-2xl font-semibold tracking-[-0.025em] text-ink"}>{board ? `All ${last.results.seats.length} seats, as they voted in ${year}` : `Who won each seat in ${year}`}</h2>;
+  const title = board ? `All ${last.results.seats.length} seats, as they voted in ${year}` : `Who won each seat in ${year}`;
+  const lead = board ? null : (
+    <>
+      {ordered.length > 1 ? "Grouped by Lok Sabha seat. " : ""}Tap a seat for every candidate and the votes.
+      {held.length > 0
+        ? <> <b>{held.length} {held.length === 1 ? "seat has" : "seats have"} voted again</b> in a bye-election since {year}, so the MLA there may have changed. {held.length === 1 ? "It is" : "They are"} marked below. ECI has taken down those results, so they are not on this site yet.</>
+        : null}
+    </>
+  );
   const content = board ? <StateBoard results={last.results} countedOn={last.election.countingOn!} /> : (
     <>
-      <p className="mt-1 mb-5 max-w-2xl text-sm text-muted">
-        {ordered.length > 1 ? "Grouped by Lok Sabha seat. " : ""}Tap a seat for every candidate and the votes.
-        {held.length > 0
-          ? <> <span className="font-semibold text-you">{held.length} {held.length === 1 ? "seat has" : "seats have"} voted again</span> in a bye-election since {year}, so the MLA there may have changed. {held.length === 1 ? "It is" : "They are"} marked below. ECI has taken down those results, so they are not on this site yet.</>
-          : null}
-      </p>
       <SeatFilter target="winner-list" placeholder={`Type a seat, area or name, e.g. ${ordered[0].name}`} />
-      <div id="winner-list" className="mt-4 grid gap-3">
-        {ordered.map((group) => (
-          <details key={group.name} data-state-group className="group rounded-[20px] border border-line bg-white">
-            <summary className="cursor-pointer list-none px-5 py-4">
-              <span className="flex items-center justify-between gap-4 font-semibold text-ink">
-                <span>
-                  {group.name} <span className="ml-2 text-sm font-normal text-subtle">{group.seats.length} {group.seats.length === 1 ? "seat" : "seats"}</span>
-                  {(() => {
-                    const count = group.seats.filter((seat) => heldAt.has(`${seat.state}/${seat.number}`)).length;
-                    return count ? <span className="ml-2 rounded-full bg-you-soft px-2 py-0.5 text-xs font-semibold text-you">{count} bye-election{count === 1 ? "" : "s"}</span> : null;
-                  })()}
-                </span>
-                <span className="text-subtle transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
-              </span>
-              <span className="mt-2 flex h-2 max-w-xs overflow-hidden rounded-full bg-track" aria-hidden="true">
-                {group.seats.map((seat) => <span key={seat.slug} className="h-full flex-1 border-r-2 border-white last:border-r-0" style={{ background: partyColor(seatWinner(seat)?.party) }} />)}
-              </span>
-            </summary>
-            <ul className="grid gap-2 p-3 sm:grid-cols-2">
-              {group.seats.map((seat) => {
-                const winner = seatWinner(seat);
-                const again = heldAt.get(`${seat.state}/${seat.number}`);
-                return (
-                  <li key={seat.slug} data-search={`${seat.name} ${group.name} ${winner?.name ?? ""} ${winner ? last.results.parties[winner.party]?.name ?? winner.party : ""} ${winner?.party ?? ""} ${again ? "bye-election" : ""}`.toLocaleLowerCase("en-IN")}>
-                    <Link href={seatHref(seat, last.results.election.id)} className={`group/seat flex items-center gap-3 rounded-2xl border p-4 hover:border-line-strong ${again ? "border-you/30 bg-you-soft/40" : "border-line-soft"}`}>
-                      <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: partyColor(winner?.party) }} aria-hidden="true" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-ink group-hover/seat:underline">{seat.name}</span>
-                        <span className="block truncate text-sm text-body">{winner ? `${again ? `${year}: ` : ""}${winner.name}, ${winner.party}` : "No result"}</span>
-                        {again && <span className="mt-1 block text-xs font-semibold text-you">Bye-election, counted {monthYear(again.countedOn)}. MLA may have changed.</span>}
-                      </span>
-                      <span className="shrink-0 text-right text-xs text-muted">
-                        {winner?.margin !== null && winner?.margin !== undefined ? <>by <span className="font-semibold tabular-nums text-ink">{formatShort(winner.margin)}</span></> : null}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-        ))}
+      <div id="winner-list" className="d-groups">
+        {ordered.map((group) => {
+          const count = group.seats.filter((seat) => heldAt.has(`${seat.state}/${seat.number}`)).length;
+          return (
+            <details key={group.name} data-state-group className="d-group">
+              <summary>
+                <span className="title">{group.name}</span> <span className="count">{group.seats.length} {group.seats.length === 1 ? "seat" : "seats"}</span>
+                {count ? <> <span className="r-tag ml-2">{count} bye-election{count === 1 ? "" : "s"}</span></> : null}
+              </summary>
+              <ul className="d-rows two">
+                {group.seats.map((seat) => {
+                  const winner = seatWinner(seat);
+                  const again = heldAt.get(`${seat.state}/${seat.number}`);
+                  return (
+                    <li key={seat.slug} data-search={`${seat.name} ${group.name} ${winner?.name ?? ""} ${winner ? last.results.parties[winner.party]?.name ?? winner.party : ""} ${winner?.party ?? ""} ${again ? "bye-election" : ""}`.toLocaleLowerCase("en-IN")}>
+                      <SeatRow href={seatHref(seat, last.results.election.id)} name={seat.name}
+                        line={winner ? <>{again ? `${year}: ` : ""}{winner.name}, <Party color={partyColor(winner.party)}>{winner.party}</Party></> : "No result"}
+                        note={again && `Bye-election, counted ${monthYear(again.countedOn)}. MLA may have changed.`}
+                        side={winner?.margin !== null && winner?.margin !== undefined ? <>by <b>{formatShort(winner.margin)}</b></> : null} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          );
+        })}
       </div>
       {notices.length > 0 && (
-        <details className="mt-4 text-sm text-muted">
-          <summary className="cursor-pointer font-semibold text-link">{notices.length === 1 ? "The ECI notice that called this bye-election" : `The ${notices.length} ECI notices that called these bye-elections`}</summary>
-          <ul className="mt-2 grid gap-1 pl-4">
-            {notices.map((notice) => <li key={notice.title} className="list-disc"><a href={notice.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{notice.title} ↗</a></li>)}
+        <details className="d-more mt-3">
+          <summary>{notices.length === 1 ? "The ECI notice that called this bye-election" : `The ${notices.length} ECI notices that called these bye-elections`}</summary>
+          <ul className="d-lines">
+            {notices.map((notice) => <li key={notice.title}><a href={notice.url} target="_blank" rel="noopener noreferrer" className="tap">{notice.title} ↗</a></li>)}
           </ul>
         </details>
       )}
     </>
   );
-  return (
-    <section className="mt-8" aria-labelledby="winners-heading">
-      {folded ? (
-        <details className="group/winners">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-5 py-4">
-            {heading}<span className="text-subtle transition-transform group-open/winners:rotate-180" aria-hidden="true">⌄</span>
-          </summary>
-          <div className="mt-3">{content}</div>
+  if (folded) {
+    return (
+      <section className="mt-9" aria-labelledby="winners-heading">
+        <details className="group/winners d-fold">
+          <summary><h2 id="winners-heading" className="r-h2">{title}</h2></summary>
+          {lead && <p className="d-lead mb-4">{lead}</p>}
+          {content}
         </details>
-      ) : <>{heading}{content}</>}
-    </section>
-  );
+      </section>
+    );
+  }
+  if (board) return <section className="mt-8" aria-labelledby="winners-heading"><h2 id="winners-heading" className="b-h2">{title}</h2>{content}</section>;
+  return <Part headingId="winners-heading" title={title} lead={lead}>{content}</Part>;
 }
 
 function Results({ election, results }: { election: Election; results: ElectionResults }) {
@@ -209,20 +171,15 @@ function Results({ election, results }: { election: Election; results: ElectionR
   const closest = onBoard ? closestHref(results.election.id, states[0].stateSlug) : null;
   return (
     <>
-      <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line-soft sm:grid-cols-4">
-        {[
+      <div className="mt-8">
+        <Figures items={[
           ["Seats", formatNumber(results.seats.length)],
           ["Candidates", formatNumber(totals.candidates)],
           ["Turnout", totals.turnout === null ? "Not stated" : `${totals.turnout.toFixed(1)}%`],
           ["Closest seat", totals.closest ? `${totals.closest.seat.name}, ${formatNumber(totals.closest.margin)}` : "Not stated"],
-        ].map(([label, value]) => (
-          <div key={label} className="bg-surface-soft p-4 sm:p-5">
-            <dt className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">{label}</dt>
-            <dd className="mt-1 text-lg font-semibold text-ink">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {results.source.note && <p className="mt-3 text-sm text-muted">{results.source.note}</p>}
+        ]} />
+      </div>
+      {results.source.note && <p className="d-small mt-4">{results.source.note}</p>}
 
       {onBoard && (
         <section className="mt-10" aria-labelledby="seats-heading">
@@ -231,54 +188,40 @@ function Results({ election, results }: { election: Election; results: ElectionR
           {closest && <p className="mt-4"><Link href={closest} className="b-link">Share the closest fights in {states[0].state}</Link></p>}
         </section>
       )}
-      {!onBoard && <section className="mt-10" aria-labelledby="seats-heading">
-        <h2 id="seats-heading" className="text-2xl font-semibold tracking-[-0.025em] text-ink">Every seat</h2>
-        <p className="mt-1 mb-5 text-sm text-muted">Grouped by state. The line under each state shows how close its seats were: each dot is a seat, further right is a wider win.</p>
-        <SeatFilter target="seat-list" placeholder="Type a seat, state or winner, e.g. Jaipur" />
-        <div id="seat-list" className="mt-4 grid gap-3">
-          {states.map((state) => {
-            const closestInState = closestHref(results.election.id, state.stateSlug);
-            const dots = marginsInState(results, state.stateSlug).map(({ seat, margin }) => ({ key: seat.slug, name: seat.name, margin, href: seatHref(seat, results.election.id) }));
-            return (
-              <details key={state.stateSlug} data-state-group className="group rounded-[20px] border border-line bg-white">
-                <summary className="cursor-pointer list-none px-5 py-4">
-                  <span className="flex items-center justify-between gap-4 font-semibold text-ink">
-                    <span>{state.state} <span className="ml-2 text-sm font-normal text-subtle">{state.seats.length} {state.seats.length === 1 ? "seat" : "seats"}</span></span>
-                    <span className="text-subtle transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
-                  </span>
-                  {dots.length > 1 && <span className="mt-2 block max-w-xl"><MarginStrip dots={dots} state={state.state} compact /></span>}
-                </summary>
-                {closestInState && (
-                  <p className="border-t border-track px-5 pt-3 text-sm">
-                    <Link href={closestInState} className="font-semibold text-link underline underline-offset-4">Share the closest fights in {state.state}</Link>
-                  </p>
-                )}
-                <ul className="grid gap-2 p-3 sm:grid-cols-2">
-                  {state.seats.map((seat) => {
-                    const winner = seatWinner(seat);
-                    return (
-                      <li key={seat.slug} data-search={`${seat.name} ${seat.state} ${winner?.name ?? ""} ${winner ? party(winner.party) : ""}`.toLocaleLowerCase("en-IN")}>
-                        <Link href={seatHref(seat, results.election.id)} className="group/seat flex items-center gap-3 rounded-2xl border border-line-soft p-4 hover:border-line-strong">
-                          <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: partyColor(winner?.party) }} aria-hidden="true" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block font-semibold text-ink group-hover/seat:underline">{seat.name}</span>
-                            <span className="block truncate text-sm text-body">{winner ? `${winner.name}, ${winner.party}` : "No result"}</span>
-                          </span>
-                          <span className="shrink-0 text-right text-xs text-muted">
-                            {winner?.how === "unopposed" ? "Unopposed" : winner?.margin !== null && winner?.margin !== undefined ? <>by <span className="font-semibold tabular-nums text-ink">{formatShort(winner.margin)}</span></> : null}
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </details>
-            );
-          })}
-        </div>
-      </section>}
-      <p className="mt-6 text-xs leading-5 text-subtle">
-        Results: <a href={results.source.url} target="_blank" rel="noopener noreferrer" className="underline">{results.source.authority}, {results.source.title} ↗</a>. {results.source.disclaimer}
+      {!onBoard && (
+        <Part headingId="seats-heading" title="Every seat" lead="Grouped by state. The line under each state shows how close its seats were: each dot is a seat, further right is a wider win.">
+          <SeatFilter target="seat-list" placeholder="Type a seat, state or winner, e.g. Jaipur" />
+          <div id="seat-list" className="d-groups">
+            {states.map((state) => {
+              const closestInState = closestHref(results.election.id, state.stateSlug);
+              const dots = marginsInState(results, state.stateSlug).map(({ seat, margin }) => ({ key: seat.slug, name: seat.name, margin }));
+              return (
+                <details key={state.stateSlug} data-state-group className="d-group">
+                  <summary>
+                    <span className="title">{state.state}</span> <span className="count">{state.seats.length} {state.seats.length === 1 ? "seat" : "seats"}</span>
+                    {dots.length > 1 && <span className="mt-1 block"><MarginStrip dots={dots} state={state.state} compact /></span>}
+                  </summary>
+                  {closestInState && <p><Link href={closestInState} className="b-link">Share the closest fights in {state.state}</Link></p>}
+                  <ul className="d-rows two">
+                    {state.seats.map((seat) => {
+                      const winner = seatWinner(seat);
+                      return (
+                        <li key={seat.slug} data-search={`${seat.name} ${seat.state} ${winner?.name ?? ""} ${winner ? party(winner.party) : ""}`.toLocaleLowerCase("en-IN")}>
+                          <SeatRow href={seatHref(seat, results.election.id)} name={seat.name}
+                            line={winner ? <>{winner.name}, <Party color={partyColor(winner.party)}>{winner.party}</Party></> : "No result"}
+                            side={winner?.how === "unopposed" ? "Unopposed" : winner?.margin !== null && winner?.margin !== undefined ? <>by <b>{formatShort(winner.margin)}</b></> : null} />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              );
+            })}
+          </div>
+        </Part>
+      )}
+      <p className="d-small mt-6">
+        Results: <a href={results.source.url} target="_blank" rel="noopener noreferrer">{results.source.authority}, {results.source.title} ↗</a>. {results.source.disclaimer}
         {election.id === "lok-sabha-2024" ? null : " Candidate profiles are available for 2024 only so far."}
       </p>
     </>
@@ -302,50 +245,55 @@ export default async function ElectionPage({ params }: PageProps) {
   // The calendar alone says "Counted" from the next day, even while some seats are not declared.
   const unfinished = declared && status === "counted" && !isSettled(declared, election, today);
 
-  // A state small enough for keys is drawn in the Ballot look. Other elections keep the site's look for now.
-  const Page = onBoard ? Ballot : "div";
-  return (
-    <Page className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-      {onBoard ? <nav className="b-crumbs" aria-label="Breadcrumb"><Link href="/elections"><span aria-hidden="true">←</span> All elections</Link></nav> : <Breadcrumb items={[{ href: "/elections", label: "Elections" }]} />}
+  const tag = unfinished ? "Counting" : STATUS_LABEL[status];
+  const page = (
+    <>
       {onBoard ? (
-        <header className="mt-2">
-          <p className="b-kicker">{BODY_LABEL[election.body]} · {election.seats ? `${formatNumber(election.seats)} seats` : election.states.join(", ")}</p>
-          <h1 className="b-h1 mt-1">{plainTitle(election, status)}</h1>
-          <p className="b-note">{election.name}{status === "due" ? null : <> · <b className="b-tag">{unfinished ? "Counting" : STATUS_LABEL[status]}</b></>}</p>
-        </header>
+        <>
+          <nav className="b-crumbs" aria-label="Breadcrumb"><Link href="/elections"><span aria-hidden="true">←</span> All elections</Link></nav>
+          <header className="mt-2">
+            <p className="b-kicker">{BODY_LABEL[election.body]} · {election.seats ? `${formatNumber(election.seats)} seats` : election.states.join(", ")}</p>
+            <h1 className="b-h1 mt-1">{plainTitle(election, status)}</h1>
+            <p className="b-note">{election.name}{status === "due" ? null : <> · <b className="b-tag">{tag}</b></>}</p>
+          </header>
+        </>
       ) : (
-        <header className="mt-6">
-          <Eyebrow>{BODY_LABEL[election.body]} · {election.states.join(", ")}</Eyebrow>
-          <h1 className="mt-3 text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">{election.name}</h1>
-          <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-            <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === "polling" || status === "counting" || unfinished ? "bg-brand text-white" : "bg-track text-body"}`}>{unfinished ? "Counting" : STATUS_LABEL[status]}</span>
-            {election.seats ? <span>{formatNumber(election.seats)} {election.seats === 1 ? "seat" : "seats"}</span> : null}
-          </p>
-        </header>
+        <>
+          <Crumbs items={[{ href: "/elections", label: "Elections" }]} />
+          <div className="mt-2">
+            <Head kicker={`${BODY_LABEL[election.body]} · ${election.states.join(", ")}`} title={election.name}>
+              <p className="d-meta flex flex-wrap items-center gap-x-4">
+                <span className={`r-tag ${status === "polling" || status === "counting" || unfinished ? "on" : ""}`}>{tag}</span>
+                {election.seats ? <span>{formatNumber(election.seats)} {election.seats === 1 ? "seat" : "seats"}</span> : null}
+              </p>
+            </Head>
+          </div>
+        </>
       )}
 
       {onBoard && !election.polls.length ? (
         <Status title="Dates not announced yet.">
           {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}ECI usually announces dates four to six weeks before polling.{election.note ? ` ${election.note}` : ""}
         </Status>
-      ) : <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-7" aria-labelledby="schedule-heading">
-        <h2 id="schedule-heading" className="text-lg font-semibold tracking-[-0.02em] text-ink">Schedule</h2>
-        {election.polls.length ? (
-          <>
-            <div className="mt-4"><ScheduleTimeline election={election} today={today} /></div>
-            {election.polls.length > 1 && (
-              <ol className="mt-4 grid gap-x-6 gap-y-1 text-sm text-body sm:grid-cols-3">
-                {election.polls.map((poll) => <li key={poll.date}><span className="font-semibold text-ink">{formatDay(poll.date)}</span>{poll.covers ? ` · ${poll.covers}` : ""}</li>)}
-              </ol>
-            )}
-          </>
-        ) : (
-          <NotCollected title="Schedule not announced yet." className="mt-3">
-            {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}The Election Commission usually announces dates four to six weeks before polling. This page will show them once they are announced.
-          </NotCollected>
-        )}
-        {election.note && <p className="mt-4 text-sm leading-6 text-body">{election.note}</p>}
-      </section>}
+      ) : (
+        <Part headingId="schedule-heading" title="Schedule">
+          {election.polls.length ? (
+            <>
+              <ScheduleTimeline election={election} today={today} />
+              {election.polls.length > 1 && (
+                <ol className="mt-5 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+                  {election.polls.map((poll) => <li key={poll.date}><b>{formatDay(poll.date)}</b>{poll.covers ? ` · ${poll.covers}` : ""}</li>)}
+                </ol>
+              )}
+            </>
+          ) : (
+            <Gap title="Schedule not announced yet.">
+              {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}The Election Commission usually announces dates four to six weeks before polling. This page will show them once they are announced.
+            </Gap>
+          )}
+          {election.note && <p className="mt-4 max-w-[44rem]">{election.note}</p>}
+        </Part>
+      )}
 
       {declared && <DeclaredResults election={election} declared={declared} last={last?.results.seats} today={today} />}
       {boardFirst && <LastWinners election={election} folded={false} />}
@@ -353,11 +301,13 @@ export default async function ElectionPage({ params }: PageProps) {
       {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={last?.results.seats} />}
       {compare && !boardFirst && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
       {results ? <Results election={election} results={results} /> : status === "counted" && !declared && (
-        <NotCollected title="Results not collected on this site yet." className="mt-8">
-          {election.resultsUrl ? <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline">See them on the ECI results site ↗</a> : "They are on the Election Commission's results site."}
-        </NotCollected>
+        <Gap title="Results not collected on this site yet." className="mt-9">
+          {election.resultsUrl ? <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer">See them on the ECI results site ↗</a> : "They are on the Election Commission's results site."}
+        </Gap>
       )}
-      <Sources election={election} />
-    </Page>
+      <Sources sources={election.sources} label="Sources for these dates" className="mt-8" />
+    </>
   );
+  // A state small enough for keys has its own page shape; other elections are laid out like the pages to read.
+  return onBoard ? <Ballot className="mx-auto w-full max-w-[1100px] px-4 pb-14 pt-6 sm:px-6 sm:pt-10 lg:px-8">{page}</Ballot> : <Reading>{page}</Reading>;
 }
