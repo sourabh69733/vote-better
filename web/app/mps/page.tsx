@@ -40,7 +40,7 @@ export default async function MpDirectory({ searchParams }: PageProps) {
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {results.items.map((profile) => <Link key={profile.memberId} href={mpProfileHref(profile)}
         className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_26px_rgba(28,64,40,.04)] hover:border-[#8bbf98]">
-        <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#5e8268]">{profile.constituency}, {profile.state}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">{profile.constituency}, {profile.state}</p>
         <h2 className="mt-3 text-xl font-semibold tracking-[-0.03em] text-ink">{profile.name}</h2>
         <p className="mt-1 text-sm text-muted">{profile.party}</p>
         <p className="mt-4 text-xs font-semibold text-[#28724f]">Open sourced profile →</p>

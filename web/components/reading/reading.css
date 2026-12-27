@@ -4,7 +4,7 @@
 .reading { width: 100%; max-width: 1100px; margin: 0 auto; padding: 26px 16px 56px; font-size: 1.0625rem; line-height: 1.6; overflow-wrap: break-word; }
 /* The paper goes on down to the footer when a page is shorter than the screen. */
 main:has(> .reading) { background: #f3efe2; }
-.ballot.reading :is(a, button, input, summary):focus-visible { outline-color: var(--b-ink); }
+.ballot.reading :is(a, button, input, summary, select, textarea):focus-visible { outline-color: var(--b-ink); }
 .reading :is(p, li, dd) > a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .reading :is(a, summary):hover { text-decoration-thickness: 2px; }
 
