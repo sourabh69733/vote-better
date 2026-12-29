@@ -109,6 +109,11 @@
 /* A row with no number of its own, such as someone who filed before ECI's final list. */
 .b-row.bare summary { grid-template-columns: minmax(0, 1fr) fit-content(40%) 14px; }
 .b-row.bare .b-row-body { padding-left: 12px; }
+/* With large text on a phone the status goes under the name, so the name is not broken mid-word. */
+@media (max-width: 18em) {
+  .b-row.bare summary { grid-template-columns: minmax(0, 1fr) 14px; }
+  .b-row.bare .side { grid-area: 2 / 1; text-align: left; }
+}
 .b-row summary { cursor: pointer; list-style: none; }
 .b-row summary::-webkit-details-marker { display: none; }
 .b-row summary:hover { background: var(--b-violet-soft); }
