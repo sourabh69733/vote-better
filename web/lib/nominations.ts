@@ -58,6 +58,9 @@ export const NOT_ON_FINAL_LIST = {
   meaning: "ECI accepted this nomination, but the final list leaves it out. This happens when one person files under two parties, or for a party and as an independent, and stands under only one.",
 };
 
+// Where ECI lists candidates, for a seat this site has no list for.
+export const ECI_LISTS = "https://affidavit.eci.gov.in/";
+
 const STATUSES = Object.keys(CANDIDATE_STATUS);
 const directory = () => join(process.cwd(), "records", "imported", "nominations");
 
@@ -162,6 +165,13 @@ export function seatProgress(seat: NominationSeat): { count: number | null; labe
 
 // How many of these seats have ECI's final list of candidates.
 export const finalListCount = (seats: readonly NominationSeat[]) => seats.filter((seat) => contestingCount(seat) > 0).length;
+
+// The seats that voted last time and are not in the candidate lists at all. A list that leaves a seat out says nothing
+// about who is standing there, so the page has to show the gap.
+export function seatsWithoutList(seats: readonly NominationSeat[], last: readonly ResultSeat[] = []): ResultSeat[] {
+  const listed = new Set(seats.filter((seat) => seat.kind === "assembly").map((seat) => `${seat.stateSlug}/${seat.number}`));
+  return last.filter((seat) => seat.number !== null && !listed.has(`${seat.stateSlug}/${seat.number}`));
+}
 
 export interface SeatArea<T> { key: string; name: string; seats: T[] }
 
