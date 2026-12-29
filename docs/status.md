@@ -27,7 +27,7 @@ its own doc, linked from the item.
 - Full site review: done 2026-12-22 on a production build of `main`. 21 findings: [site-review-2026-12-22.md](architecture/site-review-2026-12-22.md).
 - Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
 - Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
-- 2027 candidates in ballot order (step 5 of the Ballot build): started 2026-12-29 on `claude/ballot-2027-candidates`, local only. The Mac is on battery, so the worker runs only the tests it touches; the full checks wait until it is charging.
+- 2027 candidates in ballot order (step 5 of the Ballot build): built 2026-12-29 on `claude/ballot-2027-candidates` (6da148b), local only, not merged. Rows follow ECI's ballot number once its final list is out, and A to Z with no number before that. A missing list is called missing, never empty. The manager read the diff and found nothing to fix. Only the tests for these pages have run. Still to run once the Mac is charging: full lint, all tests, the build, and a look in Chrome at 360 and 1280 px.
 
 ## Next
 - `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
@@ -71,7 +71,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order, working.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order built, waiting for the full checks.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
