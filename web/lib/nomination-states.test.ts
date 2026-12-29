@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import NominationSeat from "../components/election/NominationSeat";
+import type { DeclaredSeat } from "./declared";
 import type { Election } from "./elections";
 import { listStage, type CandidateStatus, type NominationCandidate, type Nominations, type NominationSeat as Seat } from "./nominations";
 
@@ -23,14 +24,14 @@ const seatOf = (candidates: NominationCandidate[], change: Partial<Seat> = {}): 
   sourceUrl: "https://affidavit.eci.gov.in/example", papers: count(candidates), candidates, ...change,
 });
 
-function pageOn(day: string, seat: Seat) {
+function pageOn(day: string, seat: Seat, counted?: DeclaredSeat) {
   const nominations: Nominations = {
     schemaVersion: 1, electionId: election.id, changedOn: "2027-01-25", seats: [seat],
     source: { title: "Candidate affidavit portal", publisher: "Election Commission of India", url: "https://affidavit.eci.gov.in/", disclaimer: "The returning officer's list is final." },
   };
   mock.timers.enable({ apis: ["Date"], now: new Date(`${day}T06:00:00Z`) });
   try {
-    return renderToStaticMarkup(createElement(NominationSeat, { election, nominations, seat })).replace(/<!-- -->/g, "").replace(/&#x27;/g, "'");
+    return renderToStaticMarkup(createElement(NominationSeat, { election, nominations, seat, ...(counted ? { count: { seat: counted, source: nominations.source } } : {}) })).replace(/<!-- -->/g, "").replace(/&#x27;/g, "'");
   } finally {
     mock.timers.reset();
   }
@@ -120,4 +121,18 @@ test("after the poll a list from before the final one does not say who was on th
   assert.match(html, /ECI's final list for this seat is missing here/);
   assert.match(html, /Before the final list/);
   assert.doesNotMatch(html, /not out yet|can still be added|Ballot no\./);
+});
+
+test("once ECI declares the seat, an old list no longer speaks for it", () => {
+  const seat = seatOf([person("Asha Example", "accepted"), person("Mohan Sample", "filed")]);
+  const votes = (total: number) => ({ evm: total, postal: 0, total });
+  const html = pageOn("2027-03-11", seat, {
+    kind: "assembly", state: "Example", stateSlug: "example", number: 1, name: "Sample Town", slug: "sample-town", sourceUrl: "https://results.eci.gov.in/example", status: "declared",
+    result: {
+      readAt: "2027-03-10T10:00:00.000Z", uncontested: false, margin: 40, nota: votes(5), totals: votes(165),
+      candidates: [{ name: "Asha Example", sourceName: "ASHA EXAMPLE", party: "Example Party", votes: votes(100), ballot: null }, { name: "Mohan Sample", sourceName: "MOHAN SAMPLE", party: "Example Party", votes: votes(60), ballot: null }],
+    },
+  });
+  assert.match(html, /ECI has declared the result, below\./);
+  assert.doesNotMatch(html, /Before the final list|cannot say who was on the ballot|not final yet/);
 });

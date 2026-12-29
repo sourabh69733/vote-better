@@ -35,6 +35,7 @@ export default function NominationSeat({ election, nominations, seat, count }: {
   };
 
   function summary() {
+    if (result && stage !== "final") return <><strong>ECI has declared the result, below.</strong> Its final candidate list for this seat is missing here.</>;
     if (!papers) return <><strong>This seat&apos;s candidate list is missing here.</strong> This site could not read it from ECI. That does not mean nobody {voted ? "stood" : "is standing"}.</>;
     // The last list read was from before the final one, so nobody on it can be called a candidate on the ballot.
     if (voted && stage !== "final") return <><strong>ECI&apos;s final list for this seat is missing here.</strong> The seat has voted, but this site last read the list before it was final, so it cannot say who was on the ballot.</>;
@@ -93,7 +94,7 @@ export default function NominationSeat({ election, nominations, seat, count }: {
         </Part>
       )}
 
-      {pending.length > 0 && (
+      {pending.length > 0 && !result && (
         <Part headingId="pending-heading" title={voted ? "Before the final list" : stage === "checked" ? "Accepted so far" : "Filed so far"}
           lead={voted ? "In A to Z order. These nominations still stood when this site last read ECI's list. Some may not have reached the ballot."
             : "In A to Z order, not ballot order. ECI gives each candidate a ballot number only with the final list, and it is not out yet."}>
