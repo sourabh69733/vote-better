@@ -117,8 +117,9 @@ export const findDeclaredSeat = (electionId: string, stateSlug: string, slug: st
 export const countState = (seats: readonly DeclaredSeat[], status: SeatState) => seats.filter((seat) => seat.status === status).length;
 
 // True when no more results are expected soon: every seat is declared, or counting day is over and the only
-// seats left are ones ECI shows no count for. Seats won by party are shown only then, because a tally of
-// the seats declared so far reads as a result and is not one.
+// seats left are ones ECI shows no count for. The list of results (bye-elections and the largest states) shows
+// seats won by party only then, because a tally so far can read as the result. The board (lib/count-board.ts)
+// shows one while seats are still open, and says beside it how many are.
 export function isSettled(declared: Pick<DeclaredElection, "seats">, election: Pick<Election, "countingOn">, today: string): boolean {
   const declaredSeats = countState(declared.seats, "declared");
   if (declaredSeats === declared.seats.length) return true;

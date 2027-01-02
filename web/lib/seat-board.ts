@@ -15,6 +15,8 @@ export interface BoardSeat {
   didNotVote: number | null; times: string | null;
   // "May 2026" when the seat has voted again since this result.
   again: string | null;
+  // Only while this election is being counted, or just after: what an undeclared seat says instead of a winner, and a note.
+  count?: { open: string | null; note: string | null };
 }
 
 // Above this the keys are too long for a phone, so Uttar Pradesh (403) and Rajasthan (200) keep the list for now.

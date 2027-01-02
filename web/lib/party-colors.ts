@@ -26,7 +26,7 @@ const names: Record<string, string[]> = {
 };
 
 // Sources differ in case, spacing, dashes and brackets: "Shivsena", "Lok Janshakti Party(ram Vilas)".
-const plain = (name: string) => name.toLowerCase().replace(/^\s*the\s+/, "").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+export const plain = (name: string) => name.toLowerCase().replace(/^\s*the\s+/, "").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
 const colors = new Map(Object.entries(byCode));
 const byName = new Map(Object.entries(names).flatMap(([code, list]) => list.map((name) => [plain(name), byCode[code]] as const)));
