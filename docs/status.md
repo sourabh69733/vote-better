@@ -6,7 +6,7 @@ Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
-- `main` is at 8d51633 as of 2026-12-27. New work happens on `phase1`, which has everything in `main`.
+- `main` is at e186808 as of 2027-01-02. New work happens on `phase1`, which has everything in `main`.
 - Production readiness: merged into `main` 2026-12-25 (da4188f, [PR #12](https://github.com/sourabh69733/vote-better/pull/12)), CI passed on the PR. Next.js 16.5.3 and `npm audit` at 0, hosted sync skips the undecided Sansad sources, `deploy:check` and `deploy:upload` commands, full export down from 6 minutes to 6 seconds (worker's figure), result checks in the web tests, step by step deploy guide. All 2,570 sitemap pages load on the patched build. Rehearsed on local copies only: nothing has run on real Neon, R2, Vercel or GitHub.
 - Phase 1, better ways to show the data: five prototypes done 2026-12-25, now on `main` under `/mockups`, which returns 404 in a production build. Comparison: [phase1-data-views.md](architecture/phase1-data-views.md). It recommends the scrolling story for seat pages, tiles for state pages, 100 people for home, and 3D nowhere. The user picked the story, then the tiles, on 2026-12-25. Both are merged, and so is 100 people for home; the rest is not started.
 - Seat story and state tiles for Goa, Manipur, Punjab and Uttarakhand: merged into `main` 2026-12-25 (547cab2, [PR #13](https://github.com/sourabh69733/vote-better/pull/13)), CI passed on the PR. The numbers in all 287 seat stories match the raw result files, and all 2,570 sitemap pages load. Not tried on a real phone, Safari, Firefox or a screen reader. JavaScript per page is 150 to 153 KB (worker's figure), still over the 100 KB limit.
@@ -27,7 +27,7 @@ its own doc, linked from the item.
 - Full site review: done 2026-12-22 on a production build of `main`. 21 findings: [site-review-2026-12-22.md](architecture/site-review-2026-12-22.md).
 - Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
 - Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
-- 2027 candidates in ballot order (step 5 of the Ballot build): built and reviewed on `claude/ballot-2027-candidates` (b6c947c), local only, ready to merge. Rows follow ECI's ballot number once its final list is out, and A to Z with no number before that. A missing list is called missing, never empty. The manager read the diff and ran lint, 274 tests and the build on 2027-01-02, all pass. The worker checked 26 pages in Chrome at 360 and 1280 px, and at 200 percent text. Not tried on a real phone, Safari, a screen reader or a real 2027 list.
+- 2027 candidates in ballot order (step 5 of the Ballot build): merged into `main` 2027-01-02 (e186808, [PR #18](https://github.com/sourabh69733/vote-better/pull/18)), CI passed on the PR. Rows follow ECI's ballot number once its final list is out, and A to Z with no number before that. A missing list is called missing, never empty. Lint, 274 tests and the build pass. The worker checked 26 pages in Chrome at 360 and 1280 px, and at 200 percent text. Not tried on a real phone, Safari, a screen reader or a real 2027 list.
 
 ## Next
 - `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
@@ -51,7 +51,6 @@ its own doc, linked from the item.
 - Hosting and go-live: the user said "Not now" on 2026-12-28. Nothing has run on the real services yet.
 
 ## Need you
-- Merge the 2027 candidate rows into `main`? Best done before ECI announces the dates.
 - Go through the new pages on your own phone.
 - Try the new share cards on your own phone, and post one as an Instagram story.
 - Vercel plan: the free one allows about 70,000 first visits a month and can't be topped up. Pro is $20 a month. Decide before counting day.
@@ -72,7 +71,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order built and reviewed, idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order merged, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
