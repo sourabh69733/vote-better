@@ -28,7 +28,7 @@ its own doc, linked from the item.
 - Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
 - Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
 - 2027 candidates in ballot order (step 5 of the Ballot build): merged into `main` 2027-01-02 (e186808, [PR #18](https://github.com/sourabh69733/vote-better/pull/18)), CI passed on the PR. Rows follow ECI's ballot number once its final list is out, and A to Z with no number before that. A missing list is called missing, never empty. Lint, 274 tests and the build pass. The worker checked 26 pages in Chrome at 360 and 1280 px, and at 200 percent text. Not tried on a real phone, Safari, a screen reader or a real 2027 list.
-- Counting day on the state pages (step 6 of the Ballot build): started 2027-01-02 on `claude/ballot-counting-day`, local only. Seats on the grid fill in only once ECI declares them, for Goa, Manipur, Punjab and Uttarakhand.
+- Counting day on the state pages (step 6 of the Ballot build): built and reviewed 2027-01-02 on `claude/ballot-counting-day` (44a72ee), local only, ready to merge. For Goa, Manipur, Punjab and Uttarakhand, every seat is a key that says it is still being counted until ECI declares it, then shows the winner, party and margin. The manager read the diff, ran lint, 286 tests and the build, all pass, and looked at the worker's pictures of a made-up Goa count. The worker checked Goa and Punjab in Chrome at 360 and 1280 px and at 200 percent text. Not tried with a real count, or on a real phone, Safari or a screen reader. The results file can't tell a postponed poll from a count that has not started, and the page says so.
 
 ## Next
 - `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
@@ -52,6 +52,7 @@ its own doc, linked from the item.
 - Hosting and go-live: the user said "Not now" on 2026-12-28. Nothing has run on the real services yet.
 
 ## Need you
+- Merge the counting-day view into `main`? It shows seats won so far by party while other seats are still open, marked as not the final result. Until now the site held that tally back until the count ended, and bye-elections and the largest states still do.
 - Go through the new pages on your own phone.
 - Try the new share cards on your own phone, and post one as an Instagram story.
 - Vercel plan: the free one allows about 70,000 first visits a month and can't be topped up. Pro is $20 a month. Decide before counting day.
@@ -72,7 +73,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order merged; counting day on the state pages, working.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order merged; counting day on the state pages built and reviewed, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.
