@@ -59,7 +59,12 @@ export default function CountBoard({ election, declared, count, today }: { elect
 
       <noscript><style>{".b-needs-js { display: none !important; }"}</style></noscript>
       <h3 id="by-name" className="b-sub">Every seat</h3>
-      <p className="b-note">{open > 0 && "A dashed key has no result here. A winner appears only after ECI declares the seat, and this page never shows who is leading. "}Tap a seat for its candidates{count.declared ? <>, with their votes once it is declared</> : null}.</p>
+      <p className="b-note">
+        {open > 0 && "A dashed key has no result here. "}
+        {count.declared > 0 && `${open ? "The others have" : "Each key has"} the winner, their party and how many votes they won by. `}
+        {open > 0 && "Nobody is shown as leading. "}
+        Tap a seat for {count.declared ? "its candidates and their votes" : "its candidates"}.
+      </p>
       <SeatKeys seats={count.seats} parties={count.parties} year={(election.polls[0]?.date ?? declared.changedAt).slice(0, 4)} />
       <p className="b-src">{declared.source.disclaimer} ECI takes these pages down some months after the count. This site will replace these figures with the statistical report once it is out.</p>
     </section>

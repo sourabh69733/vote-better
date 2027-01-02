@@ -36,7 +36,7 @@ function draw(seats: DeclaredSeat[], today = DAY, pages = listed) {
   const text = html.replace(/<style>.*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   return { html, keys, text, count };
 }
-const LEADS = /\bleads?\b|\bleading (?!\. )|\bahead\b|projected|short of|trail/i;
+const LEADS = /\bleads?\b|\bleading\b|\bahead\b|projected|short of|trail/i;
 const MAJORITY = /majority/i;
 
 test("nothing declared: every seat is on a key that says so, and no party is named", () => {
@@ -65,7 +65,7 @@ test("part way through: only declared seats have a winner, and the rest say thei
     if (number <= 12) { assert.match(key, new RegExp(`Winner${number - 1} Example[\\s\\S]*by <b>1,0`)); assert.doesNotMatch(key, /data-state/); }
     else { assert.ok(key.includes(words.get(number) ?? "Still being counted"), key); assert.match(key, /data-state="counting"/); assert.doesNotMatch(key, /b-dot|Example|class="won"/); }
   }
-  assert.doesNotMatch(text.replace("this page never shows who is leading", ""), LEADS);
+  assert.doesNotMatch(text.replace("Nobody is shown as leading", ""), LEADS);
   assert.doesNotMatch(text, MAJORITY);
   assert.match(html, /href="https:\/\/results\.eci\.gov\.in\/ResultTest\/"/);
 });
@@ -146,4 +146,13 @@ test("the four states show every seat", () => {
     assert.equal(count.open.missing, total);
     assert.deepEqual(count.seats.map((seat) => seat.number), Array.from({ length: total }, (_, index) => index + 1));
   }
+});
+
+test("a state larger than Goa has its areas closed, each with how many are declared", () => {
+  const results = requireResults("punjab-assembly-2022");
+  const declared: DeclaredElection = { schemaVersion: 1, electionId: "punjab-assembly-2027", changedAt: "2027-03-10T10:45:00.000Z", source: { title: "", publisher: "", url: "https://results.eci.gov.in/", disclaimer: "" }, seats: [] };
+  const html = renderToStaticMarkup(createElement(CountBoard, { election, declared, count: countBoard(declared, results, [], election, DAY), today: DAY })).replace(/<!-- -->/g, "");
+  assert.equal(html.match(/<details class="d-group"><summary>/g)!.length, new Set(results.seats.map((seat) => seat.parliament!.slug)).size);
+  assert.match(html, /class="line">0 of \d+ declared/);
+  assert.equal(html.match(/class="b-key"/g)!.length, 117);
 });

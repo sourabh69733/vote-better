@@ -80,6 +80,10 @@
 /* On counting day a declared seat's key has its winner, party and margin, a line each. */
 .b-key .won { display: block; overflow-wrap: anywhere; }
 .b-key .won b { font-size: 1rem; }
+.b-keys.counted .b-key { align-content: start; }
+.d-group > .b-keys { margin: 2px 0 24px; }
+.b-needs-js + .d-group { margin-top: 18px; }
+.d-group:has(+ .b-note) { border-bottom: 1px solid var(--b-ink); }
 .b-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 24px; padding-bottom: 5px; border-bottom: 2px solid var(--b-ink); font-size: 1.25rem; }
 .b-group span { font-family: var(--font-body-face), sans-serif; font-stretch: 100%; font-weight: 400; font-size: .9rem; }
 

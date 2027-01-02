@@ -29,6 +29,10 @@ const EXPLAIN: Record<View, string> = {
 
 type Count = "all" | "declared" | "open";
 
+// A counted key has three more lines, so a state with more seats than Goa has its Lok Sabha areas closed at first.
+const MOST_OPEN = 40;
+const declaredOf = (seats: readonly BoardSeat[]) => `${seats.filter((seat) => seat.winner).length} of ${seats.length} declared`;
+
 // Every seat as a white key that opens it. The view picked is printed on each key as words and numbers:
 // nothing is filled with colour. Party colour is only the small dot beside a party's name.
 // While an election is being counted each key prints its winner and margin once the seat is declared, and until then
@@ -68,7 +72,7 @@ export default function SeatKeys({ seats, parties, gaps, year }: { seats: BoardS
         <>
           <span className="won">{seat.winner}</span>
           <span className="b-party"><i className="b-dot" style={{ background: party.color }} aria-hidden="true" />{party.short}</span>
-          <span className="won">{seat.margin === null ? "Uncontested" : <>by <b>{num(seat.margin)}</b> {seat.margin === 1 ? "vote" : "votes"}</>}</span>
+          <span className="won">{seat.margin === null ? "Uncontested" : <>by <b>{num(seat.margin)}</b></>}</span>
         </>
       );
     }
@@ -134,18 +138,33 @@ export default function SeatKeys({ seats, parties, gaps, year }: { seats: BoardS
         )}
       </div>
 
-      {groups.map((group) => !group.seats.length ? null : (
-        <section key={group.name} aria-label={`${group.name}, ${group.seats.length} ${group.seats.length === 1 ? "seat" : "seats"}`}>
-          <h3 className="b-group">{group.name} <span>{counting && only === "all" && !words.length ? `${group.seats.filter((seat) => seat.winner).length} of ${group.seats.length} declared` : `${group.seats.length} ${group.seats.length === 1 ? "seat" : "seats"}`}</span></h3>
-          <div className="b-keys">
+      {groups.map((group) => {
+        if (!group.seats.length) return null;
+        const size = `${group.seats.length} ${group.seats.length === 1 ? "seat" : "seats"}`;
+        const keys = (
+          <div className={counting ? "b-keys counted" : "b-keys"}>
             {group.seats.map((seat) => (
-              <Key key={seat.slug} href={seat.href} number={seat.number} name={seat.name} current={seat.slug === marked} counting={Boolean(seat.count?.open)} note={seat.count?.note ? seat.count.note : seat.again ? `Voted again, ${seat.again}` : undefined}>
+              <Key key={seat.slug} href={seat.href} number={seat.number} name={seat.name} current={seat.slug === marked} counting={Boolean(seat.count?.open)} note={seat.count?.note ?? (seat.again ? `Voted again, ${seat.again}` : undefined)}>
                 {printed(seat)}
               </Key>
             ))}
           </div>
-        </section>
-      ))}
+        );
+        if (counting && seats.length > MOST_OPEN && !sorted) {
+          return (
+            <details key={group.name} className="d-group" open={only !== "all" || words.length > 0}>
+              <summary><span className="title">{group.name}</span> <span className="count">{size}</span>{only === "all" && !words.length && <span className="line">{declaredOf(group.seats)}</span>}</summary>
+              {keys}
+            </details>
+          );
+        }
+        return (
+          <section key={group.name} aria-label={`${group.name}, ${size}`}>
+            <h3 className="b-group">{group.name} <span>{counting && only === "all" && !words.length && !sorted ? declaredOf(group.seats) : size}</span></h3>
+            {keys}
+          </section>
+        );
+      })}
       <p className="b-note">One key is one seat{areas.length > 1 && !sorted ? ", grouped by Lok Sabha seat" : ""}. This is not a map.</p>
       {again > 0 && (
         <p className="b-note"><b>{again} {again === 1 ? "seat has" : "seats have"} voted again</b> in a bye-election since {year}, so the MLA there may have changed. ECI has taken down those results, so they are not on this site yet.</p>
