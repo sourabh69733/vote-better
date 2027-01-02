@@ -1,19 +1,19 @@
 # Status
 
-Updated: 2026-12-27
+Updated: 2027-01-02
 
 Only the manager edits this file. One line per item. Longer detail goes in
 its own doc, linked from the item.
 
 ## Now
-- `main` is at 22956f6 as of 2026-12-27. New work happens on `phase1`, which has everything in `main`.
+- `main` is at 8d51633 as of 2026-12-27. New work happens on `phase1`, which has everything in `main`.
 - Production readiness: merged into `main` 2026-12-25 (da4188f, [PR #12](https://github.com/sourabh69733/vote-better/pull/12)), CI passed on the PR. Next.js 16.5.3 and `npm audit` at 0, hosted sync skips the undecided Sansad sources, `deploy:check` and `deploy:upload` commands, full export down from 6 minutes to 6 seconds (worker's figure), result checks in the web tests, step by step deploy guide. All 2,570 sitemap pages load on the patched build. Rehearsed on local copies only: nothing has run on real Neon, R2, Vercel or GitHub.
 - Phase 1, better ways to show the data: five prototypes done 2026-12-25, now on `main` under `/mockups`, which returns 404 in a production build. Comparison: [phase1-data-views.md](architecture/phase1-data-views.md). It recommends the scrolling story for seat pages, tiles for state pages, 100 people for home, and 3D nowhere. The user picked the story, then the tiles, on 2026-12-25. Both are merged, and so is 100 people for home; the rest is not started.
 - Seat story and state tiles for Goa, Manipur, Punjab and Uttarakhand: merged into `main` 2026-12-25 (547cab2, [PR #13](https://github.com/sourabh69733/vote-better/pull/13)), CI passed on the PR. The numbers in all 287 seat stories match the raw result files, and all 2,570 sitemap pages load. Not tried on a real phone, Safari, Firefox or a screen reader. JavaScript per page is 150 to 153 KB (worker's figure), still over the 100 KB limit.
 - Share cards in the Ballot look (share images, link previews, story player): merged into `main` 2026-12-26 (fe86a11, [PR #14](https://github.com/sourabh69733/vote-better/pull/14)), CI passed on the PR. The worker drew all 52,003 images and fixed the two that overflowed; the manager redrew 2,145 across all elections with no problem. Seat pages load 146.6 KB of JavaScript and state pages 150.2 KB, about 3 KB less than before. Not tried on a real phone, Safari, Firefox, a screen reader or a real Instagram upload. It also fixes an older bug: the "my area" card named the Rajasthan Assembly for 690 seats in the other five states.
 - Home page in the Ballot look: merged into `main` 2026-12-26 (fa7b31c, [PR #15](https://github.com/sourabh69733/vote-better/pull/15)), CI passed on the PR. Pick a state and seat, then see that seat as 100 people; until then it shows the closest seat of the five states (Wabgai, 50 votes) as an example. All 690 seats match the raw result files and their 1,380 links open. The privacy page has one new sentence, because the pick goes in the address and a state's results are fetched from our own site. JavaScript on arrival is 155.7 KB, from 158.3 (worker's figures), over the 100 KB limit. Not tried on a real phone, Safari, Firefox or a screen reader.
 - Header and footer in the Ballot look: merged into `main` 2026-12-27 (22956f6, [PR #16](https://github.com/sourabh69733/vote-better/pull/16)), CI passed on the PR. Reviewed: lint, 261 tests and the build pass, and the menu, keyboard, contact link and current section work in Chrome on a production build. 362 bytes less JavaScript per page (worker's figure). The phone menu now opens without JavaScript. Not tried on a real phone, Safari, Firefox or a screen reader.
-- Older pages in the Ballot look: built 2026-12-27 on `claude/ballot-rest` (25 commits, both parts, up to f5296d0), reviewed, not pushed or merged. Every public page now has the Ballot look. Lint, 262 tests and the build pass. The manager compared about 2,700 pages with the build on `main`: the only words lost are the initials beside names, and no figure or link is lost. Bricolage is gone, so most pages load 119 KB of fonts, from 197 (worker's figure). Also fixed: text at 200 percent running off the side, the "Profile sections" bar, and the jump on slow links. Cut: the strip of party colours above each Uttar Pradesh area, and links on the small margin lines, which repeat the list below them. Seen in Chrome only, not on a real phone, Safari, Firefox or a screen reader.
+- Older pages in the Ballot look: merged into `main` 2026-12-27 (8d51633, [PR #17](https://github.com/sourabh69733/vote-better/pull/17)), CI passed on the PR. Every public page now has the Ballot look. Lint, 262 tests and the build pass. The manager compared about 2,700 pages with the build on `main`: the only words lost are the initials beside names, and no figure or link is lost. Bricolage is gone, so most pages load 119 KB of fonts, from 197 (worker's figure). Also fixed: text at 200 percent running off the side, the "Profile sections" bar, and the jump on slow links. Cut: the strip of party colours above each Uttar Pradesh area, and links on the small margin lines, which repeat the list below them. Seen in Chrome only, not on a real phone, Safari, Firefox or a screen reader.
 - Data check 2026-12-25: all nine published result files pass (seat counts, vote totals, turnout, rank order, no duplicate addresses). One name in New Delhi 2024 has a hidden character. Data tests: 202 pass, 1 skipped.
 - 2027 rehearsal: done 2026-12-16, reviewed and merged into `phase0` (b35d43a). Gate passes after the merge.
 - One profile per MP: done 2026-12-16 on `phase0` (b583823 to d5ef703), reviewed, gate passes. Plan: [one-mp-profile.md](architecture/one-mp-profile.md).
@@ -27,6 +27,7 @@ its own doc, linked from the item.
 - Full site review: done 2026-12-22 on a production build of `main`. 21 findings: [site-review-2026-12-22.md](architecture/site-review-2026-12-22.md).
 - Site review fixes, items 1 to 7: merged into `main` 2026-12-22 (21c3497, [PR #9](https://github.com/sourabh69733/vote-better/pull/9)), CI passed on the PR. Checked on a production build: story Close button on a phone-size screen, 320 share links, the first quest, and the new wording. Not tried on a real phone, Safari or Firefox.
 - Launch basics (site review items 9 to 13, except monitoring): merged into `main` 2026-12-23 (fabe026, [PR #10](https://github.com/sourabh69733/vote-better/pull/10)), CI passed on the PR and on `main`. Contact and privacy pages, MIT licence, main addresses, link previews, preview bots allowed in `robots.txt`, and a Vercel production build stops without a site address. All 2,570 sitemap pages checked on a production build. No real app preview or Vercel deploy tried.
+- 2027 candidates in ballot order (step 5 of the Ballot build): built and reviewed on `claude/ballot-2027-candidates` (b6c947c), local only, ready to merge. Rows follow ECI's ballot number once its final list is out, and A to Z with no number before that. A missing list is called missing, never empty. The manager read the diff and ran lint, 274 tests and the build on 2027-01-02, all pass. The worker checked 26 pages in Chrome at 360 and 1280 px, and at 200 percent text. Not tried on a real phone, Safari, a screen reader or a real 2027 list.
 
 ## Next
 - `next dev` rewrites `web/AGENTS.md` since Next.js 16.5.3, so every checkout shows it as changed. Commit the new text once.
@@ -40,16 +41,18 @@ its own doc, linked from the item.
 - Kerala's May 2026 `resultsUrl` in `web/records/elections.ts` is reported dead, because ECI took the page down.
 - CPI(M)'s old codes, `CPM` (2014) and `CPIM` (2019), still show grey. `CPIM` can't simply be added: in 2014 and Punjab 2022 it means CPI(ML) Red Star.
 - Trinamool: both factions are grey while ECI decides who keeps the name. The Supreme Court has given it four months (exact start date not checked). Revisit the colour after the ruling.
-- Ballot build steps 5 to 10, apart from home (7) and the share images in step 8 (2027 candidates, counting day, quests, other pages, Uttar Pradesh and Hindi) come after steps 1 to 4. Ten steps in `docs/architecture/design-refresh.md` on the design branch. Election and seat pages measured 145 to 149 KB of JavaScript (worker's figure), over the 100 KB limit, as they were before this work.
-- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; not announced as of 2026-12-20; Goa's chief electoral officer expects the model code in January): follow the switch-on steps in `data/README.md`.
+- Ballot build steps still open after step 5: counting day on the keys (6), ink marks in place of quests (8), Uttar Pradesh and Hindi (10). Steps are in [design-refresh.md](architecture/design-refresh.md). Election and seat pages measured 145 to 149 KB of JavaScript (worker's figure), over the 100 KB limit, as they were before this work.
+- When ECI announces the 2027 schedule (Goa, Manipur, Punjab, Uttarakhand; likely January 2027; press expects the first half of the month; no announcement found on 2027-01-02; Goa's chief electoral officer expects the model code in January): follow the switch-on steps in `data/README.md`.
 - Phase B go-live once hosting exists. Steps in [deploy.md](operations/deploy.md). Before the site goes live, remove the ADR figures for 12 Jaipur candidates in `web/records/jaipur-disclosures.ts`, or have ADR's written yes. The user chose on 2026-12-17 to keep them in the repo until then, after being told the repo is public.
 - Phase D: read affidavit figures for 2024 winners by hand and review them (OCR is not trusted).
 
 ## Blocked
 - Public release of Sansad work, MPLADS works, PIN search and ADR figures: waits on the reuse decisions below. PIN search and the all-MP Sansad pages are off in production, but the Jaipur profiles show Sansad, MPLADS and MyNeta figures in a production build, and the rights pages show too. The user chose on 2026-12-24 not to hide them for now, so they go public if the site goes live before they are cleared.
+- Hosting and go-live: the user said "Not now" on 2026-12-28. Nothing has run on the real services yet.
 
 ## Need you
-- Merge `claude/ballot-rest` (all older pages in the new look) into `main`?
+- Merge the 2027 candidate rows into `main`? Best done before ECI announces the dates.
+- Go through the new pages on your own phone.
 - Try the new share cards on your own phone, and post one as an Instagram story.
 - Vercel plan: the free one allows about 70,000 first visits a month and can't be topped up. Pro is $20 a month. Decide before counting day.
 - When setting up hosting: let GitHub Actions open pull requests, and protect `main` with the three checks. Both are off now.
@@ -69,7 +72,7 @@ its own doc, linked from the item.
 
 ## Sessions
 - local_60e1bdf9: vote-better manager (this note), working.
-- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages done, idle.
+- local_f3e6cfa2: Plan a more creative website design, Ballot steps 1 to 4 merged; site review fixes merged; launch basics merged; seat story and state tiles merged; share cards in the Ballot look merged; home page redesign merged; header and footer merged; older pages merged; 2027 candidates in ballot order built and reviewed, idle.
 - local_2cd5c43c: Rehearse the 2027 polls on a full state, merged. Sync skip, 2027 gaps and page storage merged; party colours merged; 2027 results merged; production readiness merged, idle.
 - local_1c5a60e8: Give each MP one profile page, done.
 - local_ee739cef: Data pipeline automation reliability, the main build session behind PR #1, idle since 2026-11-21.

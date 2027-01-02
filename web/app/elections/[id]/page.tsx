@@ -14,7 +14,7 @@ import { Head, Reading } from "@/components/reading/Reading";
 import { isSettled, loadDeclared } from "@/lib/declared";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
 import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
-import { loadNominations } from "@/lib/nominations";
+import { ECI_LISTS, loadNominations } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { hasBoard, plainTitle } from "@/lib/seat-board";
 import { closestHref, upcomingDeck } from "@/lib/share/decks";
@@ -273,7 +273,7 @@ export default async function ElectionPage({ params }: PageProps) {
 
       {onBoard && !election.polls.length ? (
         <Status title="Dates not announced yet.">
-          {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}ECI usually announces dates four to six weeks before polling.{election.note ? ` ${election.note}` : ""}
+          {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}ECI usually announces dates four to six weeks before polling. Candidates can file only after that.{election.note ? ` ${election.note}` : ""}
         </Status>
       ) : (
         <Part headingId="schedule-heading" title="Schedule">
@@ -288,7 +288,7 @@ export default async function ElectionPage({ params }: PageProps) {
             </>
           ) : (
             <Gap title="Schedule not announced yet.">
-              {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}The Election Commission usually announces dates four to six weeks before polling. This page will show them once they are announced.
+              {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}The Election Commission usually announces dates four to six weeks before polling. This page will show them once they are announced. Candidates can file only after that.
             </Gap>
           )}
           {election.note && <p className="mt-4 max-w-[44rem]">{election.note}</p>}
@@ -296,9 +296,15 @@ export default async function ElectionPage({ params }: PageProps) {
       )}
 
       {declared && <DeclaredResults election={election} declared={declared} last={last?.results.seats} today={today} />}
+      {compare && !nominations && !declared && election.polls.length > 0 && (
+        <Gap title="Candidate lists are missing here." className="mt-9">
+          This site has not read them from ECI yet. That does not mean nobody {today > election.polls.at(-1)!.date ? "stood" : "is standing"}.{" "}
+          <a href={ECI_LISTS} target="_blank" rel="noopener noreferrer">See ECI&apos;s candidate lists ↗</a>
+        </Gap>
+      )}
       {boardFirst && <LastWinners election={election} folded={false} />}
       {compare && <LastTime election={election} />}
-      {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={last?.results.seats} />}
+      {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={last && { id: last.results.election.id, seats: last.results.seats }} />}
       {compare && !boardFirst && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
       {results ? <Results election={election} results={results} /> : status === "counted" && !declared && (
         <Gap title="Results not collected on this site yet." className="mt-9">

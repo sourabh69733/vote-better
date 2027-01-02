@@ -11,7 +11,7 @@ import SeatStory from "@/components/election/SeatStory";
 import QuestMark from "@/components/quests/QuestMark";
 import { declaredAfter } from "@/lib/declared";
 import { electionStatus, formatDay, todayIso } from "@/lib/elections";
-import { loadNominations, nominationSeatHref } from "@/lib/nominations";
+import { ECI_LISTS, listStage, loadNominations, nominationSeatHref } from "@/lib/nominations";
 import { partyColor } from "@/lib/party-colors";
 import { ELECTION_INFO, findSeat, formatNumber, latestResult, marginsInState, ordinal, pendingByElections, requireResults, seatHref, seatWinner, turnout, yearOf, type ResultElectionId, type ResultSeat } from "@/lib/results";
 import { votedAgain } from "@/lib/seat-board";
@@ -27,7 +27,28 @@ function nextVote(id: ResultElectionId, seat: ResultSeat) {
     .sort((a, b) => (a.termEndsOn ?? "").localeCompare(b.termEndsOn ?? ""))[0];
   if (!next) return undefined;
   const listed = loadNominations(next.id)?.seats.find((item) => item.kind === "assembly" && item.stateSlug === seat.stateSlug && item.number === seat.number);
-  return { year: (next.polls[0]?.date ?? next.termEndsOn)?.slice(0, 4), href: listed ? nominationSeatHref(next.id, listed) : `/elections/${next.id}`, listed: Boolean(listed) };
+  const lastPoll = next.polls.at(-1)?.date;
+  return {
+    year: (next.polls[0]?.date ?? next.termEndsOn)?.slice(0, 4), scheduled: next.polls.length > 0, voted: lastPoll !== undefined && todayIso() > lastPoll,
+    listed: listed && { href: nominationSeatHref(next.id, listed), stage: listStage(listed) },
+  };
+}
+
+// What is known about who stands next time. A list this site does not have is called missing: that is not the same as
+// nobody standing.
+function NextVote({ state, next }: { state: string; next: NonNullable<ReturnType<typeof nextVote>> }) {
+  const { listed, scheduled, voted, year } = next;
+  const lead = voted ? `${state} voted again in ${year}. That result is not on this site yet.` : `${state} votes again in ${year}.`;
+  if (listed && listed.stage !== "missing") {
+    return <>{lead} <Link href={listed.href}>{listed.stage === "none" ? "See its page: ECI has no nominations on its list yet" : voted ? "See who stood" : "See who is standing"}</Link>.</>;
+  }
+  if (!scheduled) return <>{lead} Candidates are not announced yet. They can file only after ECI announces the dates.</>;
+  return (
+    <>
+      {lead} This seat&apos;s candidate list is missing here. That does not mean nobody {voted ? "stood" : "is standing"}.{" "}
+      <a href={ECI_LISTS} target="_blank" rel="noopener noreferrer">See ECI&apos;s candidate lists ↗</a>
+    </>
+  );
 }
 
 // One assembly seat in a state small enough for keys: the result slip first, then how it was decided, then everyone who stood.
@@ -69,9 +90,7 @@ export default function AssemblySeat({ id, seat, actions }: { id: ResultElection
 
       {upcoming && (
         <Status title={`This is the ${year} result.`}>
-          {upcoming.listed
-            ? <>{seat.state} votes again in {upcoming.year}. <Link href={upcoming.href}>See who is standing</Link>.</>
-            : <>{seat.state} votes again in {upcoming.year}. Candidates are not announced yet.</>}
+          <NextVote state={seat.state} next={upcoming} />
         </Status>
       )}
       <SeatNotices id={id} seat={seat} />
