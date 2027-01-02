@@ -75,6 +75,9 @@
 /* The narrowest phones: "Independent" has to fit beside its dot. */
 @media (max-width: 340px) { .b-key .line { font-size: .85rem; } .b-key .line .b-party { gap: 5px; } }
 .b-key[data-state="counting"] { border-style: dashed; background: none; }
+/* On counting day a declared seat's key has its winner, party and margin, a line each. */
+.b-key .won { display: block; overflow-wrap: anywhere; }
+.b-key .won b { font-size: 1rem; }
 .b-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 24px; padding-bottom: 5px; border-bottom: 2px solid var(--b-ink); font-size: 1.25rem; }
 .b-group span { font-family: var(--font-body-face), sans-serif; font-stretch: 100%; font-weight: 400; font-size: .9rem; }
 
@@ -156,6 +159,9 @@
 .b-tally dt { flex: none; width: 6.5em; max-width: 30vw; font-weight: 700; overflow-wrap: anywhere; }
 .b-tally dd { min-width: 0; overflow-wrap: anywhere; }
 .b-status .b-link { display: flex; margin-bottom: -10px; }
+
+/* Counting day: how many seats have no result yet, and why. */
+.b-open { display: grid; gap: 6px; margin-top: 8px; max-width: 43rem; line-height: 1.5; }
 
 /* On a wide, tall screen the slip stays beside the story, which is longer. 80px clears the site's header. */
 @media (min-width: 768px) and (min-height: 900px) { .b-beside { position: sticky; top: 80px; align-self: start; } }

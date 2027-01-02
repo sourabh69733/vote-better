@@ -74,37 +74,43 @@ const seatPage = (id: string, slug: string, now = "2027-03-10T12:00:00Z") =>
 const COUNTING_DAY = "2027-03-10T12:00:00Z";
 const NEXT_DAY = "2027-03-11T06:00:00Z";
 
-test("while seats are still being counted the page gives no totals by party", async () => {
+test("on a state's page the count comes first, on one grid, with the last election below as a total only", async () => {
   const html = await election(COUNTING_DAY, midCount);
-  assert.match(html, /Results so far/);
-  assert.match(html, /ECI has declared 12 of 40 seats\./);
-  assert.match(html, />26<\/span> still being counted/);
-  assert.match(html, />1<\/span> declared, being checked/);
-  assert.match(html, />1<\/span> no count reported/);
-  assert.doesNotMatch(html, /Seats won by each party/);
-  assert.equal(html.match(/Asha Example<\/span><span[^>]*><span[^>]*><i[^>]*><\/i>Red Party/g)!.length, 12);
+  assert.match(html, /12 of 40 seats declared<\/h2>/);
   assert.match(html, /Last changed here 10 Mar 2027, 4:15 pm/);
-  assert.match(html, /Last time<\/h2>/);
-  assert.match(html, /All \d+ seats, as they voted in 2022/);
+  assert.equal(html.match(/class="b-key"/g)!.length, 40);
+  assert.doesNotMatch(html, /b-tile|as they voted in 2022/);
+  assert.ok(html.indexOf("declared-heading") < html.indexOf("Last time, in 2022</h2>"));
+  assert.ok(html.indexOf("Last time, in 2022</h2>") < html.indexOf("Schedule</h2>"));
+  assert.match(html, /href="\/elections\/goa-assembly-2022"/);
 });
 
-test("the day after, an unfinished count is not called counted, and the last election still shows", async () => {
+test("the tag follows the count, not the calendar", async () => {
+  const tag = (html: string) => html.match(/class="b-tag">([^<]+)/)![1];
+  assert.equal(tag(await election(NEXT_DAY, midCount)), "Counting");
+  assert.equal(tag(await election(COUNTING_DAY, seatsWith(() => "declared"))), "Counted");
+  const oneLeft = seatsWith((index) => (index ? "declared" : "no-count"));
+  assert.match(tag(await election(COUNTING_DAY, oneLeft)), /^Counting/, "on counting day the last seat may only be late");
+  assert.equal(tag(await election(NEXT_DAY, oneLeft)), "Counted");
   const html = await election(NEXT_DAY, midCount);
-  assert.match(html, />Counting<\/(span|b)>/);
-  assert.doesNotMatch(html, /Seats won by each party|Results not collected on this site yet/);
-  assert.match(html, /Last time<\/h2>/);
+  assert.doesNotMatch(html, /Results not collected on this site yet/);
   assert.doesNotMatch(html, /\/share\/upcoming\//, "that deck ends with the count, so its link would be dead");
 });
 
-test("seats by party appear once nothing more is being counted", async () => {
-  const all = await election(COUNTING_DAY, seatsWith(() => "declared"));
-  assert.match(all, /ECI has declared all 40 seats\./);
-  assert.match(all, /Seats won by each party[\s\S]*?Red Party<\/span><b[^>]*>40 seats/);
-  const oneLeft = seatsWith((index) => (index ? "declared" : "no-count"));
-  assert.doesNotMatch(await election(COUNTING_DAY, oneLeft), /Seats won by each party/, "on counting day the last seat may only be late");
-  const after = await election(NEXT_DAY, oneLeft);
-  assert.match(after, /ECI has declared 39 of 40 seats\.[\s\S]*Seats won by each party/);
-  assert.match(after, />Counted<\/(span|b)>/);
+test("a state too large for the board keeps its list, with seats by party only once nothing more is being counted", async () => {
+  const id = "uttar-pradesh-assembly-2027";
+  const up = elections.find((item) => item.id === id)!;
+  Object.assign(up, { announcedOn: "2027-01-10", polls: [{ date: "2027-02-14" }], countingOn: "2027-03-10" });
+  const all = loadResults("uttar-pradesh-assembly-2022")!.seats.map((seat) => ({ ...declaredSeat(base[0]), state: seat.state, stateSlug: seat.stateSlug, number: seat.number!, name: seat.name, slug: seat.slug }));
+  const some = all.map((seat, index): DeclaredSeat => (index < 12 ? seat : { ...seat, status: "counting", result: undefined }));
+  writeFileSync(join(folder, "records", "imported", "results", `${id}.json`), JSON.stringify({ ...file, electionId: id, seats: some }));
+  const draw = () => at(COUNTING_DAY, async () => plain(renderToStaticMarkup(await ElectionPage({ params: Promise.resolve({ id }) }))));
+  const part = await draw();
+  assert.match(part, /Results so far[\s\S]*ECI has declared 12 of 403 seats\./);
+  assert.doesNotMatch(part, /b-key|Seats won by each party/);
+  assert.match(part, /Who won each seat in 2022/);
+  loadDeclared(id)!.seats = all;
+  assert.match(await draw(), /ECI has declared all 403 seats\.[\s\S]*Seats won by each party[\s\S]*?Red Party<\/span><b[^>]*>403 seats/);
 });
 
 test("a declared seat shows every candidate's votes, the source and the time read", async () => {
