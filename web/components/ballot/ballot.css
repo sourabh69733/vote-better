@@ -59,6 +59,8 @@
 
 /* A key: one white, numbered key per seat, with one fact printed on it. */
 .b-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+/* With large text on a phone one key fills the row, so names are not broken into pieces. */
+@media (max-width: 18em) { .b-keys { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 600px) { .b-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .b-keys { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .b-key { display: grid; grid-template-columns: 2.6ch minmax(0, 1fr); gap: 1px 6px; align-content: center; min-height: 66px; padding: 8px 8px 8px 9px; background: var(--b-sheet); border: 2px solid var(--b-ink); color: var(--b-ink); }
