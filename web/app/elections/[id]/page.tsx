@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import CountBoard from "@/components/election/CountBoard";
 import DeclaredResults from "@/components/election/DeclaredResults";
 import MarginStrip from "@/components/election/MarginStrip";
 import NominationSeats from "@/components/election/NominationSeats";
@@ -11,6 +12,7 @@ import StateBoard from "@/components/election/StateBoard";
 import { Ballot, Party, Status } from "@/components/ballot/Ballot";
 import { Button, Crumbs, Figures, Gap, Part, SeatRow, Sources } from "@/components/data/Data";
 import { Head, Reading } from "@/components/reading/Reading";
+import { countBoard } from "@/lib/count-board";
 import { isSettled, loadDeclared } from "@/lib/declared";
 import { BODY_LABEL, STATUS_LABEL, electionStatus, formatDay, todayIso, type Election } from "@/lib/elections";
 import { seatHref, electionTotals, formatNumber, formatShort, isResultElection, leadingParties, loadResults, type ElectionResults, marginsInState, previousResult, seatWinner, statesOf } from "@/lib/results";
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 // Who won the last one: before a poll to show what is at stake, and beside the new results to compare with.
-function LastTime({ election }: { election: Election }) {
+function LastTime({ election, dated }: { election: Election; dated?: boolean }) {
   const last = previousResult(election);
   if (!last) return null;
   const top = leadingParties(last.parties);
@@ -53,7 +55,7 @@ function LastTime({ election }: { election: Election }) {
   const share = (value: number | null) => (value === null ? "" : `${value.toFixed(1)}%`);
   const href = last.election.siteHref ?? `/elections/${last.election.id}`;
   return (
-    <Part headingId="last-time-heading" title="Last time" lead={<>Seats won and share of the vote in {last.election.name.replace(/^General Election to /, "the ")}, counted {formatDay(last.election.countingOn!)}.</>}>
+    <Part headingId="last-time-heading" title={dated ? `Last time, in ${last.election.countingOn!.slice(0, 4)}` : "Last time"} lead={<>Seats won and share of the vote in {last.election.name.replace(/^General Election to /, "the ")}, counted {formatDay(last.election.countingOn!)}.</>}>
       <ul className="d-rows two">
         {top.map((party) => (
           <li key={party.code} className="d-row">
@@ -242,10 +244,12 @@ export default async function ElectionPage({ params }: PageProps) {
   const onBoard = results ? hasBoard(results) : Boolean(last && hasBoard(last.results));
   // Until there are candidates or new results to show, the board is the answer, so it comes first.
   const boardFirst = compare && onBoard && !nominations && !declared;
+  // A state on the board has its count on the keys. Larger states and bye-elections list the seats instead.
+  const count = declared && onBoard && last ? countBoard(declared, last.results, loadNominations(election.id)?.seats ?? [], election, today) : undefined;
   // The calendar alone says "Counted" from the next day, even while some seats are not declared.
-  const unfinished = declared && status === "counted" && !isSettled(declared, election, today);
+  const unfinished = declared && status === "counted" && !(count ? count.settled : isSettled(declared, election, today));
 
-  const tag = unfinished ? "Counting" : STATUS_LABEL[status];
+  const tag = unfinished ? "Counting" : STATUS_LABEL[count?.settled ? "counted" : status];
   const page = (
     <>
       {onBoard ? (
@@ -271,6 +275,8 @@ export default async function ElectionPage({ params }: PageProps) {
         </>
       )}
 
+      {count && <CountBoard election={election} declared={declared!} count={count} today={today} />}
+      {count && <LastTime election={election} dated />}
       {onBoard && !election.polls.length ? (
         <Status title="Dates not announced yet.">
           {election.termEndsOn ? `The current house's term ends in ${formatDay(election.termEndsOn)}. ` : ""}ECI usually announces dates four to six weeks before polling. Candidates can file only after that.{election.note ? ` ${election.note}` : ""}
@@ -295,7 +301,7 @@ export default async function ElectionPage({ params }: PageProps) {
         </Part>
       )}
 
-      {declared && <DeclaredResults election={election} declared={declared} last={last?.results.seats} today={today} />}
+      {declared && !count && <DeclaredResults election={election} declared={declared} last={last?.results.seats} today={today} />}
       {compare && !nominations && !declared && election.polls.length > 0 && (
         <Gap title="Candidate lists are missing here." className="mt-9">
           This site has not read them from ECI yet. That does not mean nobody {today > election.polls.at(-1)!.date ? "stood" : "is standing"}.{" "}
@@ -303,9 +309,9 @@ export default async function ElectionPage({ params }: PageProps) {
         </Gap>
       )}
       {boardFirst && <LastWinners election={election} folded={false} />}
-      {compare && <LastTime election={election} />}
+      {compare && !count && <LastTime election={election} />}
       {nominations && <NominationSeats electionId={election.id} nominations={nominations} last={last && { id: last.results.election.id, seats: last.results.seats }} />}
-      {compare && !boardFirst && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
+      {compare && !boardFirst && !count && <LastWinners election={election} folded={Boolean(nominations ?? declared)} />}
       {results ? <Results election={election} results={results} /> : status === "counted" && !declared && (
         <Gap title="Results not collected on this site yet." className="mt-9">
           {election.resultsUrl ? <a href={election.resultsUrl} target="_blank" rel="noopener noreferrer">See them on the ECI results site ↗</a> : "They are on the Election Commission's results site."}

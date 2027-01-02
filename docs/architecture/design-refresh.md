@@ -210,7 +210,7 @@ Each step can ship alone, and old and new pages can sit together.
 | 3 | **Built.** Assembly election page: keys with a number on each, the four views and their orders, both kept in the address. Short party names, each with its source, in `web/lib/party-names.ts` |
 | 4 | **Built.** The Board is removed |
 | 5 | **Built, [see below](#the-2027-candidates).** 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
-| 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
+| 6 | **Built, [see below](#counting-day).** Counting day on the keys, from the seat states in `lib/declared.ts`, for Goa, Manipur, Punjab and Uttarakhand |
 | 7 | **Built, [see below](#the-home-page).** Home: state, then seat, then the seat as 100 people |
 | 8 | **Share images built, see below.** Still open: ink marks in place of quests. The 48 hour pause is unchanged |
 | 9 | **Built.** [The reading pages](#the-reading-pages), then [the pages of figures](#the-pages-of-figures). Every public page now has the Ballot look, and Bricolage Grotesque is gone |
@@ -338,6 +338,31 @@ A seat's candidates are the same rows as "Everyone who stood" on a 2022 page. Ea
 - **Shared version.** Unchanged: number, name and party, with no party colour, and only from a final list. The 48 hour pause is unchanged.
 - **Tests** use made-up people in `web/lib/nomination-states.test.ts`. None are in `web/records`.
 
+## Counting day
+
+Once results for a 2027 election are read, the state's page starts with the count: how many seats are declared, who won them, why the others have no result, then every seat on a key.
+
+- **On the keys, not the tiles.** An open seat has to say its state in words, and a tile on a phone is about 50 px wide, too narrow for "Still being counted". Keys have the room, and they are links, so they work without JavaScript. Showing both would list every seat twice, so the tiles stay with finished elections.
+- **What a key says:**
+
+| Seat | On the key |
+| --- | --- |
+| Declared | The winner, their party and "by 1,955", the margin in votes |
+| Declared, with one candidate | The winner, their party and "Uncontested" |
+| Declared, then unmarked by ECI | As above, and "May change" |
+| Not declared | "Still being counted" |
+| Declared by ECI, held back by a check here | "Declared, being checked", with no name |
+| Nothing on ECI's results site | "No count reported" |
+| Left out of the results file | "Missing here" |
+
+- **Postponed polls.** The results file cannot tell a poll that was put off from a count that has not started. Both are "No count reported", and the page says it does not know which.
+- **Seats by party while seats are open.** The page adds up declared seats only, headed "Won so far", with "This is not the final result" and the number still open beside it. No leads, and no majority line until every seat is declared. Before step 6 there was no tally until the count ended. Bye-elections and the largest states still work that way.
+- **Last time's winners** are not on the page during a count. "Last time, in 2022" has the totals by party and a link to every 2022 seat. A seat with no page for this election opens its 2022 result, and its key says so.
+- **How fresh it is.** The time is when the figures last changed here, because the file does not record a check that found nothing new. The page says it is not live and can be hours behind.
+- **Long states.** With more than 40 seats the Lok Sabha areas start closed, each with how many are declared. Searching or filtering opens them.
+- **Cut from the old list:** winners of the last election seat by seat, one link away, and the full party name on each seat, which is in the tally above the keys. Turnout is not there because ECI's results site has no voter list.
+- **Tests** use made-up results in `web/lib/count-board.test.ts` and `web/lib/declared.test.ts`. None are in `web/records`.
+
 ## What was built for B
 
 Stopped on 2026-12-21 after step 5. Steps 6 to 12 are replaced by the build order for A.
@@ -369,6 +394,6 @@ Round one, for the record:
 - Only one screen was tried in Hindi, and no fluent reader has checked the words.
 - **The built Ballot pages** were checked by script in Chrome at 360, 390 and 1280 px with reduced motion: no sideways scroll on all 287 assembly seat pages of the four states at 360 px, one h1 each, no running animation, no console errors, a focus ring on every keyboard stop, Enter opens a candidate row, and each view and order shows on the keys and in the address. Not tried on a real phone, in Safari or Firefox, with a screen reader, or with JavaScript turned off in a browser (only the server HTML was checked).
 - **The 100 KB JavaScript limit in ui-plan.md is not met, and was not before this work.** Measured from the production build, gzipped: a page with no interactive part of its own, such as About, already loads 140 KB. Round one took the election pages from 145.0 to 149.3 KB and the seat pages from 144.7 to 146.5 KB. The Ballot build took them down to 147.2 and 145.7 KB. The shared 140 KB is what would have to shrink. Archivo adds 90 KB of font on these pages, on top of the site's two faces.
-- The counting-day state was tried on the Goa page with a made-up results file in a separate copy. It is the old list of results with the board folded below; the board itself does not show the count until step 7.
+- The counting-day state was tried on the Goa page with a made-up results file in a separate copy. That was the old list of results with the board folded below. The count is on the keys since step 6, [described above](#counting-day).
 - The October 2026 bye-elections are not drawn. All three directions use Goa 2022, so the comparison is fair; step 7 is where the bye-elections come in.
 - No voter has seen these. The five-resident test in `docs/research/jaipur-voter-test.md` has still not been run.
