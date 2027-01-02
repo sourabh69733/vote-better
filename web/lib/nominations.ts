@@ -58,6 +58,9 @@ export const NOT_ON_FINAL_LIST = {
   meaning: "ECI accepted this nomination, but the final list leaves it out. This happens when one person files under two parties, or for a party and as an independent, and stands under only one.",
 };
 
+// Where ECI lists candidates, for a seat this site has no list for.
+export const ECI_LISTS = "https://affidavit.eci.gov.in/";
+
 const STATUSES = Object.keys(CANDIDATE_STATUS);
 const directory = () => join(process.cwd(), "records", "imported", "nominations");
 
@@ -163,6 +166,13 @@ export function seatProgress(seat: NominationSeat): { count: number | null; labe
 // How many of these seats have ECI's final list of candidates.
 export const finalListCount = (seats: readonly NominationSeat[]) => seats.filter((seat) => contestingCount(seat) > 0).length;
 
+// The seats that voted last time and are not in the candidate lists at all. A list that leaves a seat out says nothing
+// about who is standing there, so the page has to show the gap.
+export function seatsWithoutList(seats: readonly NominationSeat[], last: readonly ResultSeat[] = []): ResultSeat[] {
+  const listed = new Set(seats.filter((seat) => seat.kind === "assembly").map((seat) => `${seat.stateSlug}/${seat.number}`));
+  return last.filter((seat) => seat.number !== null && !listed.has(`${seat.stateSlug}/${seat.number}`));
+}
+
 export interface SeatArea<T> { key: string; name: string; seats: T[] }
 
 // Assembly seats grouped by the Lok Sabha seat they lie in, taken from the same seat number in the last
@@ -179,15 +189,30 @@ export function groupByArea<T extends NamedSeat>(seats: readonly T[], last: read
   return [...areas.values()];
 }
 
+// How far ECI's list for a seat has got. "missing" is a list this site has never read, which says nothing about who is
+// standing. "none" is a list that was read and is empty. ECI gives ballot numbers only with the final list.
+export type ListStage = "missing" | "none" | "filing" | "checked" | "cleared" | "final";
+export function listStage(seat: NominationSeat): ListStage {
+  if (!seat.papers) return "missing";
+  const { ballot, pending } = candidateGroups(seat);
+  if (ballot.length) return "final";
+  if (!seat.papers.all) return "none";
+  if (!pending.length) return "cleared";
+  return pending.some((candidate) => candidate.status === "filed") ? "filing" : "checked";
+}
+
+const byName = (a: NominationCandidate, b: NominationCandidate) => a.name.localeCompare(b.name, "en-IN") || a.party.localeCompare(b.party, "en-IN");
+
 // Candidates grouped the way the page shows them: the ballot first, then those still waiting, then those out.
 // Once the final list is out nobody is waiting: an accepted paper that is not on it is out. That happens
 // when one person files for a party and again as an independent, and stands under only one of the two.
+// Only the ballot has an official order. Everyone else is in A to Z order, whatever their status.
 export function candidateGroups(seat: NominationSeat) {
-  const by = (...statuses: CandidateStatus[]) => seat.candidates.filter((candidate) => statuses.includes(candidate.status));
-  const ballot = by("contesting");
+  const by = (...statuses: CandidateStatus[]) => seat.candidates.filter((candidate) => statuses.includes(candidate.status)).sort(byName);
+  const ballot = seat.candidates.filter((candidate) => candidate.status === "contesting");
   const waiting = by("accepted", "filed");
   const gone = by("withdrawn", "rejected");
-  return ballot.length ? { ballot, pending: [], out: [...waiting, ...gone] } : { ballot, pending: waiting, out: gone };
+  return ballot.length ? { ballot, pending: [], out: [...waiting, ...gone].sort(byName) } : { ballot, pending: waiting, out: gone };
 }
 
 // The label beside a candidate who is not on the ballot.

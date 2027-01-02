@@ -46,12 +46,12 @@ export function Status({ title, children, strong, className = "" }: { title: Rea
   return <p className={`b-status ${strong ? "strong" : ""} ${className}`}><b>{title}</b>{children ? <> {children}</> : null}</p>;
 }
 
-// A row that opens. The whole row is the control: a number, what it is, one figure, and a quiet arrow.
-export function OpenRow({ n, main, side, children }: { n: ReactNode; main: ReactNode; side: ReactNode; children: ReactNode }) {
+// A row that opens. The whole row is the control: a number if it has one, what it is, one figure, and a quiet arrow.
+export function OpenRow({ n, main, side, children }: { n?: ReactNode; main: ReactNode; side: ReactNode; children: ReactNode }) {
   return (
-    <details className="b-row">
+    <details className={n === undefined ? "b-row bare" : "b-row"}>
       <summary>
-        <span className="n">{n}</span>
+        {n !== undefined && <span className="n">{n}</span>}
         <span className="who">{main}</span>
         <span className="side">{side}</span>
         <span className="arrow" aria-hidden="true" />

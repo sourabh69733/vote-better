@@ -5,12 +5,16 @@ import { join } from "node:path";
 import test, { mock } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import SeatPage from "../app/elections/[id]/[state]/[seat]/page";
 import ElectionPage from "../app/elections/[id]/page";
+import { elections } from "../records/elections";
 import { loadNominations, type Nominations } from "./nominations";
 import { loadResults, marginsInState, RESULT_ELECTIONS, statesOf } from "./results";
 import { resolveDeck } from "./share/decks";
 
 const render = async (id: string) => renderToStaticMarkup(await ElectionPage({ params: Promise.resolve({ id }) }));
+
+const seatPage = async (id: string, state: string, seat: string) => renderToStaticMarkup(await SeatPage({ params: Promise.resolve({ id, state, seat }) }));
 
 // A made-up candidate list for all of Punjab: the bye-election's candidates under every 2022 seat.
 const template = loadNominations("bye-elections-october-2026")!;
@@ -45,10 +49,43 @@ test("a state with candidate lists is searchable by area and still shows last ti
   assert.match(html, /group\/winners/);
 });
 
+test("a seat the candidate lists leave out keeps its row, which says the list is missing", async () => {
+  // Uttarakhand's made-up lists have the first 60 of its 70 seats.
+  const all = loadResults("uttarakhand-assembly-2022")!.seats;
+  const part: Nominations = {
+    ...template, electionId: "uttarakhand-assembly-2027",
+    seats: all.slice(0, 60).map((seat) => ({ ...listed, state: seat.state, stateSlug: seat.stateSlug, number: seat.number!, name: seat.name, slug: seat.slug.replace(/^\d+-/, "") })),
+  };
+  writeFileSync(join(folder, "records", "imported", "nominations", "uttarakhand-assembly-2027.json"), JSON.stringify(part));
+  const html = (await render("uttarakhand-assembly-2027")).replace(/<!-- -->/g, "");
+  const rows = html.slice(html.indexOf('id="candidate-list"'), html.indexOf('id="winners-heading"'));
+  assert.equal(rows.match(/data-search=/g)!.length, 70);
+  assert.equal(rows.match(/<span class="side">No list here yet/g)!.length, 10);
+  for (const seat of all.slice(60)) assert.ok(rows.includes(`href="/elections/uttarakhand-assembly-2022/uttarakhand/${seat.slug}"`), seat.name);
+  assert.match(html, /The final list is out in 60 of 70 seats\. 10 seats have no list here yet, marked below\. That does not mean nobody is standing there/);
+});
+
 test("before any candidate list, last time's winners are open on the page", async () => {
   const html = await render("goa-assembly-2027");
   assert.doesNotMatch(html, /id="candidate-list"|group\/winners/);
   assert.match(html, /id="winner-list"/);
+  assert.match(html, /Candidates can file only after that\./);
+  assert.doesNotMatch(html, /Candidate lists are missing here/);
+});
+
+test("once the dates are out, an election with no candidate list says it is missing", async () => {
+  // Goa's record with made-up dates, for this test only.
+  const goa = elections.find((election) => election.id === "goa-assembly-2027")!;
+  const record = { ...goa };
+  try {
+    Object.assign(goa, { announcedOn: "2026-12-10", polls: [{ date: "2027-01-20" }], countingOn: "2027-02-10" });
+    assert.match(await render(goa.id), /Candidate lists are missing here\.<\/strong>[\s\S]*That does not mean nobody (<!-- -->)?is standing/);
+    const seat = (await seatPage("goa-assembly-2022", "goa", "21-ponda")).replace(/<!-- -->/g, "").replace(/&#x27;/g, "'");
+    assert.match(seat, /Goa votes again in 2027\. This seat's candidate list is missing here\. That does not mean nobody is standing/);
+    assert.doesNotMatch(seat, /Candidates are not announced yet/);
+  } finally {
+    Object.assign(goa, { announcedOn: undefined, countingOn: undefined }, record);
+  }
 });
 
 test("a state's keys are a plain link for every seat, and say what the figures are", async () => {

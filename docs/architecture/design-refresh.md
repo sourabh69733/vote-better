@@ -209,7 +209,7 @@ Each step can ship alone, and old and new pages can sit together.
 | 2 | **Built.** Assembly seat page for Goa, Manipur, Punjab and Uttarakhand: a line on when the state votes next, the result slip, who didn't vote, then candidate rows. A slip for a seat that voted again says so |
 | 3 | **Built.** Assembly election page: keys with a number on each, the four views and their orders, both kept in the address. Short party names, each with its source, in `web/lib/party-names.ts` |
 | 4 | **Built.** The Board is removed |
-| 5 | 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
+| 5 | **Built, [see below](#the-2027-candidates).** 2027 candidates as rows in ballot order, from the nominations records. No party colours in the shared version |
 | 6 | Counting day on the keys, from the seat states in `lib/declared.ts` |
 | 7 | **Built, [see below](#the-home-page).** Home: state, then seat, then the seat as 100 people |
 | 8 | **Share images built, see below.** Still open: ink marks in place of quests. The 48 hour pause is unchanged |
@@ -314,6 +314,29 @@ Seats, compare, profiles, elections, 2027 candidates and declared results, my ar
 - **Development pages** (`/mps`, `/research`) keep their layout. The few old colour names left in `globals.css` are for them, and hold Ballot colours.
 
 Cut: the initials in a tinted square beside a name, the strip of party colours above each area of a large state, and the second set of seat links on the small margin lines, which screen readers met before the list of the same seats.
+
+## The 2027 candidates
+
+A seat's candidates are the same rows as "Everyone who stood" on a 2022 page. Each row opens to the person's status, papers filed, name as ECI writes it, ECI's list for the seat, and the day the list last changed here.
+
+- **Order.** ECI numbers candidates only on its final list. From then on the rows follow that number. Before it the rows are A to Z with no number, and the page says so. The site never works out a ballot order itself.
+- **What a voter can meet:**
+
+| State | What the page says |
+| --- | --- |
+| Dates not announced | Candidates can file only after that |
+| Dates out, no list here | The list is missing here. That does not mean nobody is standing |
+| ECI's list read, still empty | ECI's list has no nominations for this seat yet |
+| Nominations coming in | Not final. How many so far, A to Z |
+| All checked | Not final. They can still withdraw |
+| Everyone so far is out | Not final, and no nomination still stands. Never "uncontested" |
+| Final list | On the ballot, by ballot number. Withdrew and rejected are folded below |
+| One name on the final list | Uncontested, only when everyone else is out. No number, no winner |
+| Voted, but the final list was never read | It cannot say who was on the ballot |
+
+- **Gaps in a state's lists.** A seat that voted last time and is not in the lists keeps its row on the election page, marked "No list here yet". It opens the last result.
+- **Shared version.** Unchanged: number, name and party, with no party colour, and only from a final list. The 48 hour pause is unchanged.
+- **Tests** use made-up people in `web/lib/nomination-states.test.ts`. None are in `web/records`.
 
 ## What was built for B
 
